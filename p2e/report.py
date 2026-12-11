@@ -221,3 +221,42 @@ Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")
     return out
+
+
+def update_readme(results: Path, readme: Path) -> None:
+    """Replace the block between RESULTS:START and RESULTS:END with headline numbers."""
+    ev = _load(results, "eval") or {}
+    ex = _load(results, "export") or {}
+    rules = _load(results, "rules") or {}
+    cap = _load(results, "capacity") or {}
+    soak = _load(results, "soak") or {}
+    by = {r["model"].split(" ")[0]: r for r in ev.get("results", [])}
+    t, a, h = by.get("teacher", {}), by.get("edge_auto", {}), by.get("edge_human", {})
+    exp = {r["model"].split(" ")[-1]: r for r in ex.get("results", [])}
+    i8 = exp.get("openvino_int8", {})
+    lines = ["Measured on a 4-core CPU with no GPU, on the 200 human-labelled test images that no step ever trains "
+             "or tunes on. Full tables: the project page.", "",
+             "| Model | mAP@50 | mAP@50-95 |", "|---|---|---|"]
+    for label, r in [("Teacher YOLOE-26X (text prompts)", t), ("Distilled edge model YOLO26s, teacher labels", a),
+                     ("YOLO26s on human labels (baseline)", h), ("Distilled edge model, OpenVINO INT8", i8)]:
+        lines.append(f"| {label} | {_pct(r.get('map50'))} | {_pct(r.get('map50_95'))} |")
+    lines.append("")
+    if i8:
+        lines.append(f"- OpenVINO INT8: {_num(i8.get('ms_per_image'), 0)} ms per frame, {_num(i8.get('size_mb'), 1)} MB.")
+    if cap:
+        lines.append(f"- Cameras analysed in real time (5 fps each, p95 latency under 1 s): "
+                     f"{cap.get('max_cameras_motion_off')} with every frame analysed, "
+                     f"{cap.get('max_cameras_motion_on')} with the motion gate on the sample videos.")
+    for name, label in [("no_vest", "No vest"), ("no_helmet", "No hard hat")]:
+        r = (rules.get("rules") or {}).get(name)
+        if r:
+            w, o = r.get("with_verifier", {}), r.get("without_verifier", {})
+            lines.append(f"- {label} rule: precision {_pct(o.get('precision'))} → {_pct(w.get('precision'))} with the "
+                         f"crop verifier, recall {_pct(o.get('recall'))} → {_pct(w.get('recall'))}.")
+    if soak:
+        lines.append(f"- Soak: {soak.get('cameras')} cameras, {_num(soak.get('minutes'), 0)} minutes, network camera "
+                     f"killed and restarted mid-run: reconnect {soak.get('network_reconnect')}.")
+    text = readme.read_text()
+    start, end = "<!-- RESULTS:START -->", "<!-- RESULTS:END -->"
+    i, j = text.index(start) + len(start), text.index(end)
+    readme.write_text(text[:i] + "\n" + "\n".join(lines) + "\n" + text[j:])

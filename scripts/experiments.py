@@ -199,8 +199,9 @@ def step_capacity(args):
 
 
 def step_report(_):
-    from p2e.report import build_report
+    from p2e.report import build_report, update_readme
     build_report(RESULTS, ROOT / "docs" / "index.html")
+    update_readme(RESULTS, ROOT / "README.md")
 
 
 STEPS = {"data": step_data, "autolabel": step_autolabel, "gtdata": step_gtdata, "train": step_train,
