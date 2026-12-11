@@ -77,3 +77,17 @@ def test_spec_rejects_unknown_class(tmp_path):
                    "params: {subject: person, item: vest}}]\n")
     with pytest.raises(ValueError):
         load_spec(bad)
+
+
+def test_shadow_mode_logs_but_never_queues(tmp_path):
+    import json
+
+    import numpy as np
+
+    from p2e.runtime.alerts import AlertSink
+    sink = AlertSink(tmp_path, webhook_url="http://127.0.0.1:9/never", shadow=True)
+    frame = np.zeros((64, 64, 3), np.uint8)
+    sink.emit("cam", "no_vest", 1, np.array([1, 1, 20, 40]), 0.9, frame, verified=True)
+    rec = json.loads((tmp_path / "alerts.jsonl").read_text().splitlines()[0])
+    assert rec["shadow"] is True
+    assert sink._q.qsize() == 0 and sink.sent == 0

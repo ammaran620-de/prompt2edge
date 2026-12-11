@@ -54,6 +54,7 @@ class SiteConfig:
     verify_imgsz: int = 320
     alerts_dir: str = "runs/alerts"
     webhook_url: str | None = None
+    shadow: bool = False  # log alerts for review without sending them (new-site acceptance period)
 
     @staticmethod
     def load(path: str | Path) -> "SiteConfig":
@@ -111,7 +112,7 @@ class Engine:
         self.spec = load_spec(cfg.spec)
         self.detector = detector or Detector(cfg.model, imgsz=cfg.imgsz, conf=cfg.conf)
         self.verifier = CropVerifier(self.detector, self.spec, crop_imgsz=cfg.verify_imgsz) if cfg.verify else None
-        self.sink = AlertSink(cfg.alerts_dir, cfg.webhook_url)
+        self.sink = AlertSink(cfg.alerts_dir, cfg.webhook_url, shadow=cfg.shadow)
         self.cameras = {c.id: CameraState(c, self.spec, cfg) for c in cfg.cameras}
         self.started_at = 0.0
         self.batches = 0

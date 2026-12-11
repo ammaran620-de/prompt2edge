@@ -52,7 +52,9 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cpu
 pytest -q                                   # unit + end-to-end tests, no weights needed
 
-python scripts/experiments.py all           # downloads data, reproduces every published number
+python scripts/select_models.py teacher     # teacher choice; also: thresholds, latency
+python scripts/experiments.py all           # data, labels, training, accuracy, export, rules, capacity
+python scripts/soak.py --model work/train/edge_auto/weights/best_int8_openvino_model --videos data/substreams --minutes 20         # soak test with a network camera restart
 ```
 
 Run the live service on your own cameras:
@@ -69,7 +71,7 @@ P2E_SITE=configs/site.yaml uvicorn p2e.service:app --host 0.0.0.0 --port 8080
 2. Point auto-labelling at the client's own footage (videos are sampled and deduplicated):
    `python -m p2e.cli autolabel --spec configs/my.yaml --videos /footage --out work/my_ds`
 3. Train and export: `python -m p2e.cli train --data work/my_ds/data.yaml --name my_det` then `python -m p2e.cli export --weights work/train/my_det/weights/best.pt --data work/my_ds/data.yaml`
-4. Run in shadow mode, review alerts, then go live.
+4. Run with `shadow: true` in the site config (alerts are logged for review, nothing is sent), then go live.
 
 ## What is measured, and how
 
@@ -96,4 +98,4 @@ from those files only. Hardware and package versions are stored with each result
 ## Licence and attribution
 
 AGPL-3.0 (see `LICENSE`). Data: Ultralytics Construction-PPE dataset, Ultralytics team, CC BY 4.0;
-Intel IoT DevKit sample videos, CC BY 4.0. Models: Ultralytics YOLOE and YOLO11.
+Intel IoT DevKit sample videos, CC BY 4.0. Models: Ultralytics YOLOE-26X (teacher) and YOLO26s (edge model).

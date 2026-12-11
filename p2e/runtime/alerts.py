@@ -36,7 +36,10 @@ class Alert:
 
 class AlertSink:
     def __init__(self, out_dir: str | Path, webhook_url: str | None = None, max_queue: int = 500,
-                 timeout_s: float = 5.0, retries: int = 3) -> None:
+                 timeout_s: float = 5.0, retries: int = 3, shadow: bool = False) -> None:
+        # shadow mode: alerts are logged and kept for review but never sent, so a new site can be
+        # checked on its own footage before anyone is paged.
+        self.shadow = shadow
         self.out_dir = Path(out_dir)
         (self.out_dir / "snapshots").mkdir(parents=True, exist_ok=True)
         self.log_path = self.out_dir / "alerts.jsonl"
@@ -46,7 +49,7 @@ class AlertSink:
         self.sent = self.failed = self.dropped = 0
         self._q: queue.Queue = queue.Queue(maxsize=max_queue)
         self._lock = threading.Lock()
-        if webhook_url:
+        if webhook_url and not shadow:
             threading.Thread(target=self._deliver, name="webhook", daemon=True).start()
 
     def emit(self, camera_id: str, rule: str, track_id: int, box: np.ndarray, score: float,
@@ -61,11 +64,12 @@ class AlertSink:
         a = Alert(alert_id, camera_id, rule, int(track_id), [round(float(v), 1) for v in box], round(float(score), 3),
                   datetime.now(timezone.utc).isoformat(timespec="seconds"), snap.name, verified)
         rec = asdict(a)
+        rec["shadow"] = self.shadow
         with self._lock:
             with self.log_path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(rec) + "\n")
             self.recent = (self.recent + [rec])[-200:]
-        if self.webhook_url:
+        if self.webhook_url and not self.shadow:
             try:
                 self._q.put_nowait(rec)
             except queue.Full:

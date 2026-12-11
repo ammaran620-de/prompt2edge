@@ -20,5 +20,17 @@
     "cuda": false,
     "ultralytics": "8.4.233",
     "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1"
+  },
+  "edge_auto": {
+    "name": "edge_auto",
+    "data": "/root/work/autolabel_ppe/data.yaml",
+    "init_weights": "yolo26s.pt",
+    "epochs": 25,
+    "imgsz": 640,
+    "batch": 16,
+    "seed": 0,
+    "device": "cpu",
+    "train_seconds": 8195.6,
+    "best": "/root/work/train/edge_auto/weights/best.pt"
   }
 }

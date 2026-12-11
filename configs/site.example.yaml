@@ -11,6 +11,7 @@ verify: true             # zoomed second look before any alert
 verify_imgsz: 320
 alerts_dir: runs/alerts
 webhook_url: null        # e.g. https://your-vms.example/hooks/p2e
+shadow: true             # first weeks on a new site: log and review alerts, send nothing
 cameras:
   - id: yard-01
     source: /data/videos/worker-zone-detection.mp4

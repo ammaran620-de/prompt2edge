@@ -202,20 +202,22 @@ Both edge models: YOLO26s, 640 px, {html.escape(str((train.get('edge_auto') or {
 </ul>
 <pre>git clone {REPO}.git && cd prompt2edge
 pip install -r requirements.txt
-python scripts/experiments.py all            # reproduces every number on this page
+python scripts/select_models.py teacher      # teacher choice (also: thresholds, latency)
+python scripts/experiments.py all            # labels, training, accuracy, export, rules, capacity
+python scripts/soak.py --model work/train/edge_auto/weights/best_int8_openvino_model --videos data/substreams --minutes 20          # soak test with a network camera restart
 P2E_SITE=configs/site.example.yaml uvicorn p2e.service:app --port 8080</pre>
 </div></section>
 
 <section><div class=wrap>
 <h2>Honest limits</h2>
 <ul>
-<li>Accuracy is measured on a public dataset that mixes real and generated images. A new site needs its own check on its own footage before alerts go live; the engine supports a shadow period for exactly that.</li>
+<li>Accuracy is measured on a public dataset that mixes real and generated images. A new site needs its own check on its own footage before alerts go live; set <code>shadow: true</code> in the site config and the engine logs alerts for review without sending any.</li>
 <li>Capacity is measured on simulated cameras from public clips, on the CPU named below. Real cameras, codecs and scenes will change the numbers.</li>
 <li>The teacher is good at some items and weak at others; the per-class table shows where. Weak classes need a better prompt or a small human-checked set.</li>
 <li>Ultralytics components are AGPL-3.0, so this project is AGPL-3.0. Commercial closed-source use needs an Ultralytics licence.</li>
 </ul>
 <p class=muted>Measured on: {hw_line}. Page generated {datetime.now(timezone.utc).strftime('%d %b %Y %H:%M UTC')} from <code>results/*.json</code>.<br>
-Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0). Models: Ultralytics YOLOE and YOLO11.</p>
+Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0). Models: Ultralytics YOLOE-26X (teacher) and YOLO26s (edge model).</p>
 </div></section>
 </body></html>"""
     out.parent.mkdir(parents=True, exist_ok=True)
