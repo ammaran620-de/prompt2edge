@@ -76,7 +76,7 @@ def main() -> None:
     s.add_argument("--data", required=True)
     s.add_argument("--name", required=True)
     s.add_argument("--project", default="work/train")
-    s.add_argument("--weights", default="yolo11n.pt")
+    s.add_argument("--weights", default="yolo26s.pt")
     s.add_argument("--epochs", type=int, default=30)
     s.add_argument("--imgsz", type=int, default=640)
     s.add_argument("--batch", type=int, default=16)

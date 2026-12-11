@@ -49,7 +49,7 @@ def _run(model: str, spec: Path, videos: list[Path], n: int, motion: bool, secon
 
 
 def run_capacity(work: Path, substreams: Path, spec: Path, seconds: float = 60.0, model: str | None = None) -> dict:
-    model = model or str(next((work / "train" / "student_auto" / "weights").glob("best_int8_openvino_model")))
+    model = model or str(next((work / "train" / "edge_auto" / "weights").glob("best_int8_openvino_model")))
     videos = sorted(substreams.glob("*.mp4"))
     detector = Detector(model, imgsz=640, conf=0.35)
     alerts_dir = work / "capacity_alerts"

@@ -1,0 +1,93 @@
+{
+  "selection_set": "80 validation images from the training split (human labels); test set untouched",
+  "candidates": [
+    {
+      "map50": 0.7027,
+      "map50_95": 0.5184,
+      "per_class": {
+        "person": {
+          "gt": 174,
+          "ap50": 0.973,
+          "ap50_95": 0.7392
+        },
+        "helmet": {
+          "gt": 117,
+          "ap50": 0.801,
+          "ap50_95": 0.6451
+        },
+        "vest": {
+          "gt": 131,
+          "ap50": 0.6621,
+          "ap50_95": 0.4531
+        },
+        "forklift": {
+          "gt": 14,
+          "ap50": 0.3747,
+          "ap50_95": 0.2363
+        }
+      },
+      "model": "yoloe-11l-seg.pt",
+      "images": 80,
+      "ms_per_image": 313.2
+    },
+    {
+      "map50": 0.7094,
+      "map50_95": 0.5494,
+      "per_class": {
+        "person": {
+          "gt": 174,
+          "ap50": 0.9792,
+          "ap50_95": 0.8035
+        },
+        "helmet": {
+          "gt": 117,
+          "ap50": 0.876,
+          "ap50_95": 0.6731
+        },
+        "vest": {
+          "gt": 131,
+          "ap50": 0.6445,
+          "ap50_95": 0.4809
+        },
+        "forklift": {
+          "gt": 14,
+          "ap50": 0.3377,
+          "ap50_95": 0.2401
+        }
+      },
+      "model": "yoloe-26l-seg.pt",
+      "images": 80,
+      "ms_per_image": 329.6
+    },
+    {
+      "map50": 0.7984,
+      "map50_95": 0.6241,
+      "per_class": {
+        "person": {
+          "gt": 174,
+          "ap50": 0.9842,
+          "ap50_95": 0.8171
+        },
+        "helmet": {
+          "gt": 117,
+          "ap50": 0.8892,
+          "ap50_95": 0.7001
+        },
+        "vest": {
+          "gt": 131,
+          "ap50": 0.6482,
+          "ap50_95": 0.4931
+        },
+        "forklift": {
+          "gt": 14,
+          "ap50": 0.672,
+          "ap50_95": 0.4863
+        }
+      },
+      "model": "yoloe-26x-seg.pt",
+      "images": 80,
+      "ms_per_image": 670.6
+    }
+  ],
+  "chosen": "yoloe-26x-seg.pt"
+}

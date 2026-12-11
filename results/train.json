@@ -1,0 +1,24 @@
+{
+  "student_auto": {
+    "name": "student_auto",
+    "data": "/root/work/autolabel_ppe/data.yaml",
+    "init_weights": "yolo11n.pt",
+    "epochs": 25,
+    "imgsz": 640,
+    "batch": 16,
+    "seed": 0,
+    "device": "cpu",
+    "train_seconds": 3460.3,
+    "best": "/root/work/train/student_auto/weights/best.pt"
+  },
+  "hardware": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "torch": "2.15.0+cu132",
+    "cuda": false,
+    "ultralytics": "8.4.233",
+    "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1"
+  }
+}

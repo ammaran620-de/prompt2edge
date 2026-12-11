@@ -4,9 +4,9 @@ Steps (run in order, or `all`):
   data        download Ultralytics Construction-PPE (CC BY 4.0) and Intel sample videos (CC BY 4.0)
   autolabel   label the 800 training images from text prompts only (no human labels)
   gtdata      build the human-labelled training set for the supervised baseline (same split)
-  train       train two YOLO11n students: one on auto labels, one on human labels
-  eval        score teacher and both students on the 200 held-out human-labelled images
-  export      export the auto-label student to ONNX, OpenVINO FP32 and OpenVINO INT8; score each
+  train       train two distilled edge models (spec.student): one on teacher labels, one on human labels
+  eval        score the teacher and both edge models on the 200 held-out human-labelled images
+  export      export the teacher-label edge model to ONNX, OpenVINO FP32 and OpenVINO INT8; score each
   rules       person-level PPE violation precision/recall, with and without the crop verifier
   capacity    cameras per CPU at 5 analysed fps, with and without the motion gate
   report      write results/summary.json and regenerate docs/index.html
@@ -128,13 +128,14 @@ def step_gtdata(_):
 
 
 def step_train(args):
+    from p2e.config import load_spec
     from p2e.train import train_student
     runs = {}
-    for name, data in [("student_auto", WORK / "autolabel_ppe" / "data.yaml"),
-                       ("student_human", WORK / "human_ppe" / "data.yaml")]:
+    for name, data in [("edge_auto", WORK / "autolabel_ppe" / "data.yaml"),
+                       ("edge_human", WORK / "human_ppe" / "data.yaml")]:
         if args.only and name != args.only:
             continue
-        runs[name] = train_student(data, WORK / "train", name, weights="yolo11n.pt", epochs=args.epochs,
+        runs[name] = train_student(data, WORK / "train", name, weights=load_spec(SPEC).student, epochs=args.epochs,
                                    imgsz=640, batch=16, seed=0, workers=4)
     prev = json.loads((RESULTS / "train.json").read_text()) if (RESULTS / "train.json").exists() else {}
     prev.update(runs)
@@ -149,14 +150,14 @@ def step_eval(_):
     spec = load_spec(SPEC)
     imgs = test_images()
     res = []
-    # Teacher scored with a low floor so its precision-recall curve is complete, like the students'.
+    # Teacher scored with a low floor so its precision-recall curve is complete, like the edge models'.
     low = dataclasses.replace(spec, classes=[dataclasses.replace(c, teacher_conf=0.01) for c in spec.classes])
     res.append(evaluate(build_teacher(low).predict, imgs, CONSTRUCTION_PPE_MAP, spec.class_names,
                         f"teacher ({spec.teacher_weights}, text prompts)"))
-    for name in ("student_auto", "student_human"):
+    for name in ("edge_auto", "edge_human"):
         w = WORK / "train" / name / "weights" / "best.pt"
         res.append(evaluate(yolo_predictor(w), imgs, CONSTRUCTION_PPE_MAP, spec.class_names,
-                            f"{name} (YOLO11n, PyTorch FP32)"))
+                            f"{name} ({load_spec(SPEC).student}, PyTorch FP32)"))
     write("eval", {"test_set": "Construction-PPE val split, 200 images, human labels", "results": res,
                    "hardware": hardware()})
 
@@ -168,7 +169,7 @@ def step_export(_):
     from p2e.datasets import CONSTRUCTION_PPE_MAP
     from p2e.evaluate import evaluate, yolo_predictor
     spec = load_spec(SPEC)
-    best = WORK / "train" / "student_auto" / "weights" / "best.pt"
+    best = WORK / "train" / "edge_auto" / "weights" / "best.pt"
     out = []
     targets = [("onnx", {"format": "onnx", "simplify": True}),
                ("openvino_fp32", {"format": "openvino"}),
@@ -180,7 +181,7 @@ def step_export(_):
         secs = time.perf_counter() - t
         size = sum(p.stat().st_size for p in Path(path).rglob("*")) if Path(path).is_dir() else Path(path).stat().st_size
         m = evaluate(yolo_predictor(path), test_images(), CONSTRUCTION_PPE_MAP, spec.class_names,
-                     f"student_auto {label}")
+                     f"edge_auto {label}")
         m.update({"export_seconds": round(secs, 1), "size_mb": round(size / 1e6, 2), "path": str(path)})
         out.append(m)
     write("export", {"note": "INT8 calibration uses the auto-labelled training images only", "results": out,
@@ -210,7 +211,7 @@ STEPS = {"data": step_data, "autolabel": step_autolabel, "gtdata": step_gtdata, 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("step", choices=[*STEPS, "all"])
-    ap.add_argument("--epochs", type=int, default=30)
+    ap.add_argument("--epochs", type=int, default=25)
     ap.add_argument("--only", default=None, help="train only this run name")
     ap.add_argument("--seconds", type=float, default=60.0, help="capacity test length per setting")
     args = ap.parse_args()

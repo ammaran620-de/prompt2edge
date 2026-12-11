@@ -1,6 +1,6 @@
 """Render a short annotated demo clip (GIF for the project page) from a public sample video.
 
-Boxes are drawn exactly as the engine sees them: student detections, track ids,
+Boxes are drawn exactly as the engine sees them: edge-model detections, track ids,
 and red labels for people a rule currently flags. This is a visual demo only;
 the measured numbers live in results/*.json.
 """

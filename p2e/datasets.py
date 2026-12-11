@@ -50,7 +50,7 @@ def remap_dataset(src_images: str | Path, mapping: dict[int, str], class_names: 
                   out_dir: str | Path, val_fraction: float = 0.1, seed: int = 0) -> Path:
     """Copy a YOLO dataset keeping only mapped classes, with the same train/val
     split rule as auto-labelling, so the supervised baseline and the auto-label
-    student see exactly the same images."""
+    edge model see exactly the same images."""
     out_dir = Path(out_dir)
     if out_dir.exists():
         shutil.rmtree(out_dir)

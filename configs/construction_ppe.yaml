@@ -2,8 +2,8 @@
 # and when a worker is close to a forklift." No hand labels are used to build the detector.
 name: construction_ppe
 teacher: yoloe
-teacher_weights: yoloe-11l-seg.pt
-student: yolo11n.pt
+teacher_weights: yoloe-26x-seg.pt   # chosen in results/teacher_selection.json
+student: yolo26s.pt   # distilled edge model; chosen in results/architecture_latency.json
 imgsz: 640
 classes:
   - name: person

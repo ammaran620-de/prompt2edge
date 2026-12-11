@@ -2,7 +2,7 @@
 
 A spec names the classes to detect, the text prompts the open-vocabulary
 teacher uses for each class, the teacher thresholds, and the alert rules that
-run on top of the student detector.
+run on top of the distilled edge detector.
 """
 from __future__ import annotations
 
@@ -37,8 +37,8 @@ class DetectorSpec:
     classes: list[ClassSpec]
     rules: list[RuleSpec] = field(default_factory=list)
     teacher: str = "yoloe"                # yoloe | yoloworld | grounding_dino | coco
-    teacher_weights: str = "yoloe-11l-seg.pt"
-    student: str = "yolo11n.pt"
+    teacher_weights: str = "yoloe-26x-seg.pt"
+    student: str = "yolo26s.pt"
     imgsz: int = 640
     nms_iou: float = 0.6
 
@@ -64,8 +64,8 @@ def load_spec(path: str | Path) -> DetectorSpec:
     spec = DetectorSpec(
         name=raw["name"], classes=classes, rules=rules,
         teacher=raw.get("teacher", "yoloe"),
-        teacher_weights=raw.get("teacher_weights", "yoloe-11l-seg.pt"),
-        student=raw.get("student", "yolo11n.pt"),
+        teacher_weights=raw.get("teacher_weights", "yoloe-26x-seg.pt"),
+        student=raw.get("student", "yolo26s.pt"),
         imgsz=int(raw.get("imgsz", 640)), nms_iou=float(raw.get("nms_iou", 0.6)),
     )
     for rule in spec.rules:

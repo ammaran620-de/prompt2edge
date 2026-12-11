@@ -1,4 +1,4 @@
-"""Train the small student detector (Ultralytics YOLO) on a YOLO dataset."""
+"""Train the distilled edge model (Ultralytics YOLO) on a YOLO dataset."""
 from __future__ import annotations
 
 import json

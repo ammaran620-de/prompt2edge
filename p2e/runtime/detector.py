@@ -22,9 +22,15 @@ class Detector:
     def __call__(self, frames: list[np.ndarray], imgsz: int | None = None, conf: float | None = None) -> list[Detections]:
         if not frames:
             return []
+        kw = dict(imgsz=imgsz or self.imgsz, conf=self.conf if conf is None else conf, iou=self.iou,
+                  device=self.device, verbose=False)
         with self._lock:
-            results = self.model.predict(frames, imgsz=imgsz or self.imgsz, conf=self.conf if conf is None else conf,
-                                         iou=self.iou, device=self.device, verbose=False)
+            if self.weights.endswith(".pt"):
+                results = self.model.predict(frames, **kw)
+            else:
+                # Exported models (ONNX / OpenVINO) are built with a static batch of 1 and a
+                # fixed input size; feed frames one by one through the same compiled model.
+                results = [self.model.predict(f, **{**kw, "imgsz": self.imgsz})[0] for f in frames]
         out = []
         for r in results:
             b = r.boxes

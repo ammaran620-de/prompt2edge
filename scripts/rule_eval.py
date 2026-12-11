@@ -50,7 +50,7 @@ def _status(person: np.ndarray, gt: dict, region: str, ok_cls: int, bad_cls: int
 
 def run_rule_eval(work: Path, ppe_dir: Path, spec_path: Path, model: str | None = None, conf: float = 0.35) -> dict:
     spec = load_spec(spec_path)
-    weights = model or str(work / "train" / "student_auto" / "weights" / "best.pt")
+    weights = model or str(work / "train" / "edge_auto" / "weights" / "best.pt")
     det = Detector(weights, imgsz=640, conf=conf)
     verifier = CropVerifier(det, spec)
     rules = {r.name: r for r in spec.rules}

@@ -37,10 +37,12 @@ def build_report(results: Path, out: Path) -> Path:
     rules = _load(results, "rules") or {}
     cap = _load(results, "capacity") or {}
     soak = _load(results, "soak") or {}
+    tsel = _load(results, "teacher_selection") or {}
+    arch = _load(results, "architecture_latency") or {}
     hw = (cap.get("hardware") or ev.get("hardware") or train.get("hardware") or {})
 
     by = {r["model"].split(" ")[0]: r for r in ev.get("results", [])}
-    teacher, s_auto, s_human = by.get("teacher", {}), by.get("student_auto", {}), by.get("student_human", {})
+    teacher, s_auto, s_human = by.get("teacher", {}), by.get("edge_auto", {}), by.get("edge_human", {})
     ratio = (s_auto.get("map50") / s_human["map50"]) if s_auto.get("map50") and s_human.get("map50") else None
     exp = {r["model"].split(" ")[-1]: r for r in ex.get("results", [])}
     int8 = exp.get("openvino_int8", {})
@@ -48,9 +50,9 @@ def build_report(results: Path, out: Path) -> Path:
 
     classes = ["person", "helmet", "vest", "forklift"]
     acc_rows = []
-    for label, r in [("Open-vocabulary teacher (YOLOE-11L, text prompts)", teacher),
-                     ("Student trained on auto labels (YOLO11n)", s_auto),
-                     ("Student trained on human labels (YOLO11n, baseline)", s_human)]:
+    for label, r in [("Open-vocabulary teacher (YOLOE-26X, text prompts, labels only)", teacher),
+                     ("Distilled edge model, YOLO26s, trained on teacher labels", s_auto),
+                     ("Same YOLO26s trained on human labels (baseline)", s_human)]:
         pc = r.get("per_class", {})
         acc_rows.append([html.escape(label), _pct(r.get("map50")), _pct(r.get("map50_95"))]
                         + [_pct((pc.get(c) or {}).get("ap50")) for c in classes] + [_num(r.get("ms_per_image"), 0)])
@@ -79,6 +81,15 @@ def build_report(results: Path, out: Path) -> Path:
     cap_table = _table(["Cameras", "Motion gate", "Real time?", "Min fps served", "p95 latency ms",
                         "Frames sent to model", "CPU (all cores = 100% each)"], cap_rows) if cap_rows else "<p>pending</p>"
     max_off, max_on = cap.get("max_cameras_motion_off"), cap.get("max_cameras_motion_on")
+
+    tsel_table = _table(["Teacher candidate", "mAP@50 (held-in validation)", "s / image (CPU)"],
+                        [[html.escape(r["model"]) + (" <b>(chosen)</b>" if r["model"] == tsel.get("chosen") else ""),
+                          _pct(r.get("map50")), _num((r.get("ms_per_image") or 0) / 1000, 2)]
+                         for r in tsel.get("candidates", [])]) if tsel else "<p>pending</p>"
+    arch_table = _table(["Edge architecture", "Parameters", "ms / frame (PyTorch FP32, CPU)"],
+                        [[html.escape(r["model"]) + (" <b>(chosen)</b>" if r["model"] == "yolo26s.pt" else ""),
+                          f"{r['params_m']} M", _num(r["ms_per_image_pytorch_cpu"], 0)]
+                         for r in arch.get("results", [])]) if arch else "<p>pending</p>"
 
     soak_html = ""
     if soak:
@@ -130,16 +141,25 @@ a{{color:var(--accent)}}.btn{{display:inline-block;margin-top:22px;background:#7
 <h2>The problem it solves</h2>
 <p>Video analytics companies get the same two requests from every new client: "can it also detect <i>this</i>?", and "can it run on what we already have?". The first usually means days of labelling images by hand. The second usually means a GPU the client did not budget for. Prompt2Edge turns a written request into a working detector without hand labels, and proves on a measured CPU how many cameras that detector can watch in real time.</p>
 <div class=flow><div>1. Text prompts<br><i>"safety vest", "hard hat"</i></div><div>→</div><div>2. Open-vocabulary teacher<br><i>labels the client's own frames</i></div><div>→</div>
-<div>3. Small student<br><i>YOLO11n, trained on those labels</i></div><div>→</div><div>4. INT8 export<br><i>OpenVINO / ONNX</i></div><div>→</div>
+<div>3. Distilled edge model<br><i>YOLO26s, trained on those labels</i></div><div>→</div><div>4. INT8 export<br><i>OpenVINO / ONNX</i></div><div>→</div>
 <div>5. Multi-camera engine<br><i>motion gate, tracking, rules</i></div><div>→</div><div>6. Crop verifier<br><i>second look before alerting</i></div><div>→</div><div>7. Alerts<br><i>JSON, snapshot, webhook, /metrics</i></div></div>
 </div></section>
 
 <section><div class=wrap>
+<h2>Model choice, with numbers</h2>
+<p>This is knowledge distillation, the standard way production vision teams ship: a large open-vocabulary model is accurate but far too slow for many live cameras, so it only labels footage, and a compact detector learns from those labels and serves the cameras. Both models were chosen by measurement, not habit.</p>
+<p><b>Teacher.</b> Candidates scored on 80 human-labelled images from the training split. The 200-image test set was not used for any choice.</p>
+{tsel_table}
+<p><b>Edge model.</b> Bigger is more accurate but costs cameras: per-frame CPU time sets how many streams one box can serve. YOLO26s is four times the size of the nano model at about twice its cost; the medium model would cut camera capacity by about 2.4 times again.</p>
+{arch_table}
+</div></section>
+
+<section><div class=wrap>
 <h2>1. A detector with zero human labels</h2>
-<p>The 800 training images of the public Construction-PPE dataset were labelled only by the teacher, from text prompts. The human labels were used for two things only: training a baseline with the same recipe, and scoring every model on 200 held-out images that no model trained or tuned on.</p>
+<p>The 800 training images of the public Construction-PPE dataset were labelled only by the teacher, from text prompts. No human label was used to train the edge model. The human labels were used for two things only: training a baseline with the same recipe, and scoring every model on 200 held-out images that no model trained or tuned on.</p>
 {acc_table}
 <p class=muted>Teacher labelling: {html.escape(str(auto.get('images', 'pending')))} images in {_num(auto.get('seconds'), 0)} s on CPU, {html.escape(str(auto.get('boxes_per_class', {})))} boxes, human labels used: {html.escape(str(auto.get('human_labels_used', 'pending')))}.
-Both students: YOLO11n, 640 px, {html.escape(str((train.get('student_auto') or {}).get('epochs', 'pending')))} epochs, seed 0, same train/validation split.</p>
+Both edge models: YOLO26s, 640 px, {html.escape(str((train.get('edge_auto') or {}).get('epochs', 'pending')))} epochs, seed 0, same train/validation split.</p>
 </div></section>
 
 <section><div class=wrap>

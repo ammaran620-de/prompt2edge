@@ -22,8 +22,8 @@ did not budget for. Prompt2Edge answers both, and measures the answer instead of
 ## How it works
 
 ```
-text prompts ─► open-vocabulary teacher (YOLOE-11L) ─► auto-labelled client frames
-            ─► student detector (YOLO11n) ─► ONNX / OpenVINO INT8
+text prompts ─► open-vocabulary teacher (YOLOE-26X, picked on held-in data) ─► auto-labelled client frames
+            ─► distilled edge model (YOLO26s, picked on measured CPU speed) ─► ONNX / OpenVINO INT8
             ─► multi-camera engine: motion gate ─► batched inference ─► tracking ─► rules ─► crop verifier ─► alerts
 ```
 
@@ -76,7 +76,7 @@ P2E_SITE=configs/site.yaml uvicorn p2e.service:app --host 0.0.0.0 --port 8080
 `scripts/experiments.py` runs every step and writes `results/*.json`; `docs/index.html` is generated
 from those files only. Hardware and package versions are stored with each result.
 
-- **Accuracy:** Construction-PPE (Ultralytics, CC BY 4.0). Students train on the 800 training images,
+- **Accuracy:** Construction-PPE (Ultralytics, CC BY 4.0). Two YOLO26s edge models train on the 800 training images,
   one on teacher labels and one on human labels, same recipe and split. All models are scored on the
   200 validation images with human labels, which no model trains or tunes on.
 - **Speed:** one frame at a time on CPU for PyTorch, ONNX Runtime, OpenVINO FP32 and INT8.
@@ -88,7 +88,7 @@ from those files only. Hardware and package versions are stored with each result
 
 - The dataset mixes real and generated images; a new site needs its own check on its own footage.
 - Capacity comes from simulated cameras on one CPU; real cameras and scenes will change it.
-- Where the teacher is weak on a class, the student is too. The per-class table shows it.
+- Where the teacher is weak on a class, the distilled model is too. The per-class table shows it.
 - Ultralytics is AGPL-3.0, so this project is AGPL-3.0. Closed commercial use needs an Ultralytics licence.
 
 ## Licence and attribution

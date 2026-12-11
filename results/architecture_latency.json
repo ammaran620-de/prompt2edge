@@ -1,0 +1,25 @@
+{
+  "note": "PyTorch FP32, batch 1, 640 px, COCO weights (architecture speed only)",
+  "results": [
+    {
+      "model": "yolo11n.pt",
+      "params_m": 2.6,
+      "ms_per_image_pytorch_cpu": 37.8
+    },
+    {
+      "model": "yolo26n.pt",
+      "params_m": 2.6,
+      "ms_per_image_pytorch_cpu": 33.4
+    },
+    {
+      "model": "yolo26s.pt",
+      "params_m": 10.0,
+      "ms_per_image_pytorch_cpu": 74.7
+    },
+    {
+      "model": "yolo26m.pt",
+      "params_m": 21.9,
+      "ms_per_image_pytorch_cpu": 178.3
+    }
+  ]
+}

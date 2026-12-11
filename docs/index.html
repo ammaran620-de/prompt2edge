@@ -29,16 +29,25 @@ a{color:var(--accent)}.btn{display:inline-block;margin-top:22px;background:#7be0
 <h2>The problem it solves</h2>
 <p>Video analytics companies get the same two requests from every new client: "can it also detect <i>this</i>?", and "can it run on what we already have?". The first usually means days of labelling images by hand. The second usually means a GPU the client did not budget for. Prompt2Edge turns a written request into a working detector without hand labels, and proves on a measured CPU how many cameras that detector can watch in real time.</p>
 <div class=flow><div>1. Text prompts<br><i>"safety vest", "hard hat"</i></div><div>→</div><div>2. Open-vocabulary teacher<br><i>labels the client's own frames</i></div><div>→</div>
-<div>3. Small student<br><i>YOLO11n, trained on those labels</i></div><div>→</div><div>4. INT8 export<br><i>OpenVINO / ONNX</i></div><div>→</div>
+<div>3. Distilled edge model<br><i>YOLO26s, trained on those labels</i></div><div>→</div><div>4. INT8 export<br><i>OpenVINO / ONNX</i></div><div>→</div>
 <div>5. Multi-camera engine<br><i>motion gate, tracking, rules</i></div><div>→</div><div>6. Crop verifier<br><i>second look before alerting</i></div><div>→</div><div>7. Alerts<br><i>JSON, snapshot, webhook, /metrics</i></div></div>
 </div></section>
 
 <section><div class=wrap>
+<h2>Model choice, with numbers</h2>
+<p>This is knowledge distillation, the standard way production vision teams ship: a large open-vocabulary model is accurate but far too slow for many live cameras, so it only labels footage, and a compact detector learns from those labels and serves the cameras. Both models were chosen by measurement, not habit.</p>
+<p><b>Teacher.</b> Candidates scored on 80 human-labelled images from the training split. The 200-image test set was not used for any choice.</p>
+<table><thead><tr><th>Teacher candidate</th><th>mAP@50 (held-in validation)</th><th>s / image (CPU)</th></tr></thead><tbody><tr><td>yoloe-11l-seg.pt</td><td>70.3%</td><td>0.31</td></tr><tr><td>yoloe-26l-seg.pt</td><td>70.9%</td><td>0.33</td></tr><tr><td>yoloe-26x-seg.pt <b>(chosen)</b></td><td>79.8%</td><td>0.67</td></tr></tbody></table>
+<p><b>Edge model.</b> Bigger is more accurate but costs cameras: per-frame CPU time sets how many streams one box can serve. YOLO26s is four times the size of the nano model at about twice its cost; the medium model would cut camera capacity by about 2.4 times again.</p>
+<table><thead><tr><th>Edge architecture</th><th>Parameters</th><th>ms / frame (PyTorch FP32, CPU)</th></tr></thead><tbody><tr><td>yolo11n.pt</td><td>2.6 M</td><td>38</td></tr><tr><td>yolo26n.pt</td><td>2.6 M</td><td>33</td></tr><tr><td>yolo26s.pt <b>(chosen)</b></td><td>10.0 M</td><td>75</td></tr><tr><td>yolo26m.pt</td><td>21.9 M</td><td>178</td></tr></tbody></table>
+</div></section>
+
+<section><div class=wrap>
 <h2>1. A detector with zero human labels</h2>
-<p>The 800 training images of the public Construction-PPE dataset were labelled only by the teacher, from text prompts. The human labels were used for two things only: training a baseline with the same recipe, and scoring every model on 200 held-out images that no model trained or tuned on.</p>
-<table><thead><tr><th>Model</th><th>mAP@50</th><th>mAP@50-95</th><th>AP50 person</th><th>AP50 helmet</th><th>AP50 vest</th><th>AP50 forklift</th><th>ms / image (CPU)</th></tr></thead><tbody><tr><td>Open-vocabulary teacher (YOLOE-11L, text prompts)</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td></tr><tr><td>Student trained on auto labels (YOLO11n)</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td></tr><tr><td>Student trained on human labels (YOLO11n, baseline)</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td></tr></tbody></table>
+<p>The 800 training images of the public Construction-PPE dataset were labelled only by the teacher, from text prompts. No human label was used to train the edge model. The human labels were used for two things only: training a baseline with the same recipe, and scoring every model on 200 held-out images that no model trained or tuned on.</p>
+<table><thead><tr><th>Model</th><th>mAP@50</th><th>mAP@50-95</th><th>AP50 person</th><th>AP50 helmet</th><th>AP50 vest</th><th>AP50 forklift</th><th>ms / image (CPU)</th></tr></thead><tbody><tr><td>Open-vocabulary teacher (YOLOE-26X, text prompts, labels only)</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td></tr><tr><td>Distilled edge model, YOLO26s, trained on teacher labels</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td></tr><tr><td>Same YOLO26s trained on human labels (baseline)</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td><td>pending</td></tr></tbody></table>
 <p class=muted>Teacher labelling: 800 images in 384 s on CPU, {&#x27;person&#x27;: 1881, &#x27;helmet&#x27;: 1045, &#x27;vest&#x27;: 661, &#x27;forklift&#x27;: 201} boxes, human labels used: 0.
-Both students: YOLO11n, 640 px, pending epochs, seed 0, same train/validation split.</p>
+Both edge models: YOLO26s, 640 px, pending epochs, seed 0, same train/validation split.</p>
 </div></section>
 
 <section><div class=wrap>
@@ -87,7 +96,7 @@ P2E_SITE=configs/site.example.yaml uvicorn p2e.service:app --port 8080</pre>
 <li>The teacher is good at some items and weak at others; the per-class table shows where. Weak classes need a better prompt or a small human-checked set.</li>
 <li>Ultralytics components are AGPL-3.0, so this project is AGPL-3.0. Commercial closed-source use needs an Ultralytics licence.</li>
 </ul>
-<p class=muted>Measured on: CPU · ? logical cores · no GPU · Ultralytics ? · OpenVINO ?. Page generated 11 Dec 2026 06:19 UTC from <code>results/*.json</code>.<br>
+<p class=muted>Measured on: Intel(R) Xeon(R) Processor @ 2.10GHz · 4 logical cores · no GPU · Ultralytics 8.4.233 · OpenVINO 2026.5.1-23908-ab249a03430-releases/2026/5.1. Page generated 11 Dec 2026 07:24 UTC from <code>results/*.json</code>.<br>
 Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0). Models: Ultralytics YOLOE and YOLO11.</p>
 </div></section>
 </body></html>

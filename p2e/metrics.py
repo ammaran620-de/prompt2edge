@@ -1,6 +1,6 @@
 """Detection metrics computed the same way for every predictor.
 
-Teacher, auto-label student and fully supervised baseline are all scored by this
+Teacher, teacher-label edge model and human-label baseline are all scored by this
 one function on the same human-labelled test images, so their numbers are
 directly comparable. AP uses all-point interpolation (VOC2010+/COCO style).
 """
