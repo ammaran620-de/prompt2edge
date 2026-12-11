@@ -1,0 +1,431 @@
+{
+  "cameras": 5,
+  "minutes": 20.0,
+  "rss_mb_start": 1028.2,
+  "rss_mb_end": 1036.8,
+  "rss_mb_max": 1036.8,
+  "rss_series": [
+    [
+      15,
+      1018.3
+    ],
+    [
+      30,
+      1022.6
+    ],
+    [
+      45,
+      1023.1
+    ],
+    [
+      60,
+      1024.1
+    ],
+    [
+      75,
+      1025.7
+    ],
+    [
+      90,
+      1027.1
+    ],
+    [
+      105,
+      1027.7
+    ],
+    [
+      120,
+      1028.2
+    ],
+    [
+      135,
+      1028.6
+    ],
+    [
+      150,
+      1029.5
+    ],
+    [
+      165,
+      1030.2
+    ],
+    [
+      180,
+      1030.5
+    ],
+    [
+      195,
+      1030.9
+    ],
+    [
+      210,
+      1031.2
+    ],
+    [
+      225,
+      1031.6
+    ],
+    [
+      240,
+      1026.9
+    ],
+    [
+      255,
+      1026.9
+    ],
+    [
+      270,
+      1026.9
+    ],
+    [
+      285,
+      1027.0
+    ],
+    [
+      300,
+      1027.0
+    ],
+    [
+      315,
+      1027.0
+    ],
+    [
+      330,
+      1027.0
+    ],
+    [
+      345,
+      1027.1
+    ],
+    [
+      360,
+      1027.1
+    ],
+    [
+      375,
+      1027.1
+    ],
+    [
+      390,
+      1027.1
+    ],
+    [
+      405,
+      1027.2
+    ],
+    [
+      420,
+      1027.2
+    ],
+    [
+      435,
+      1027.5
+    ],
+    [
+      450,
+      1027.6
+    ],
+    [
+      465,
+      1027.6
+    ],
+    [
+      480,
+      1027.6
+    ],
+    [
+      495,
+      1027.7
+    ],
+    [
+      510,
+      1027.7
+    ],
+    [
+      525,
+      1031.2
+    ],
+    [
+      540,
+      1031.7
+    ],
+    [
+      555,
+      1031.9
+    ],
+    [
+      570,
+      1031.9
+    ],
+    [
+      585,
+      1032.2
+    ],
+    [
+      600,
+      1032.6
+    ],
+    [
+      615,
+      1032.9
+    ],
+    [
+      630,
+      1033.1
+    ],
+    [
+      645,
+      1033.5
+    ],
+    [
+      660,
+      1034.1
+    ],
+    [
+      675,
+      1034.8
+    ],
+    [
+      690,
+      1035.2
+    ],
+    [
+      705,
+      1035.6
+    ],
+    [
+      720,
+      1035.9
+    ],
+    [
+      735,
+      1036.2
+    ],
+    [
+      750,
+      1036.6
+    ],
+    [
+      765,
+      1036.6
+    ],
+    [
+      780,
+      1036.6
+    ],
+    [
+      795,
+      1036.6
+    ],
+    [
+      810,
+      1036.6
+    ],
+    [
+      825,
+      1036.6
+    ],
+    [
+      840,
+      1036.6
+    ],
+    [
+      855,
+      1036.6
+    ],
+    [
+      870,
+      1036.7
+    ],
+    [
+      885,
+      1036.7
+    ],
+    [
+      900,
+      1036.7
+    ],
+    [
+      915,
+      1036.7
+    ],
+    [
+      930,
+      1036.7
+    ],
+    [
+      945,
+      1036.7
+    ],
+    [
+      960,
+      1036.7
+    ],
+    [
+      975,
+      1036.7
+    ],
+    [
+      990,
+      1036.7
+    ],
+    [
+      1005,
+      1036.7
+    ],
+    [
+      1020,
+      1036.7
+    ],
+    [
+      1035,
+      1036.7
+    ],
+    [
+      1050,
+      1036.7
+    ],
+    [
+      1065,
+      1036.7
+    ],
+    [
+      1080,
+      1036.8
+    ],
+    [
+      1095,
+      1036.8
+    ],
+    [
+      1110,
+      1036.8
+    ],
+    [
+      1125,
+      1036.8
+    ],
+    [
+      1140,
+      1036.8
+    ],
+    [
+      1155,
+      1036.8
+    ],
+    [
+      1170,
+      1036.8
+    ],
+    [
+      1185,
+      1036.8
+    ],
+    [
+      1200,
+      1036.8
+    ]
+  ],
+  "alerts": 956,
+  "network_camera": {
+    "killed_at_s": 480.01559049599746,
+    "restarted_at_s": 510.0228693429999,
+    "frames_before_kill": 7203,
+    "frames_45s_after_restart": 7858,
+    "reconnects": 7,
+    "connected_at_end": true
+  },
+  "network_reconnect": "pass",
+  "status_at_end": {
+    "uptime_s": 1200.0,
+    "model": "best_int8_openvino_model",
+    "analysis_fps_target": 5,
+    "batches": 5850,
+    "inference_ms_p50": 136.8,
+    "verifier_checked": 966,
+    "verifier_rejected": 10,
+    "cameras": [
+      {
+        "id": "file00",
+        "connected": true,
+        "source_fps": 15.0,
+        "frames_read": 18001,
+        "reconnects": 0,
+        "last_error": "",
+        "analysed": 5841,
+        "analysed_fps_10s": 4.9,
+        "served_fps_10s": 4.9,
+        "skipped_motion": 0,
+        "candidates": 104,
+        "alerts": 103,
+        "latency_ms_p50": 175.9,
+        "latency_ms_p95": 235.6
+      },
+      {
+        "id": "file01",
+        "connected": true,
+        "source_fps": 15.0,
+        "frames_read": 18001,
+        "reconnects": 0,
+        "last_error": "",
+        "analysed": 2910,
+        "analysed_fps_10s": 2.9,
+        "served_fps_10s": 4.8,
+        "skipped_motion": 2932,
+        "candidates": 225,
+        "alerts": 219,
+        "latency_ms_p50": 194.0,
+        "latency_ms_p95": 258.3
+      },
+      {
+        "id": "file02",
+        "connected": true,
+        "source_fps": 15.0,
+        "frames_read": 18001,
+        "reconnects": 0,
+        "last_error": "",
+        "analysed": 3075,
+        "analysed_fps_10s": 2.2,
+        "served_fps_10s": 4.9,
+        "skipped_motion": 2766,
+        "candidates": 126,
+        "alerts": 126,
+        "latency_ms_p50": 192.8,
+        "latency_ms_p95": 253.5
+      },
+      {
+        "id": "file03",
+        "connected": true,
+        "source_fps": 15.0,
+        "frames_read": 18001,
+        "reconnects": 0,
+        "last_error": "",
+        "analysed": 5820,
+        "analysed_fps_10s": 4.9,
+        "served_fps_10s": 4.9,
+        "skipped_motion": 21,
+        "candidates": 409,
+        "alerts": 406,
+        "latency_ms_p50": 176.4,
+        "latency_ms_p95": 251.0
+      },
+      {
+        "id": "net00",
+        "connected": true,
+        "source_fps": 15.0,
+        "frames_read": 17533,
+        "reconnects": 7,
+        "last_error": "cannot open http://127.0.0.1:18090/cam",
+        "analysed": 5680,
+        "analysed_fps_10s": 4.9,
+        "served_fps_10s": 4.9,
+        "skipped_motion": 0,
+        "candidates": 102,
+        "alerts": 102,
+        "latency_ms_p50": 175.5,
+        "latency_ms_p95": 246.5
+      }
+    ]
+  },
+  "definition": "Soak and reconnect test.\n\nRuns the full engine for a long period with several file cameras plus one\nnetwork camera (an MPEG-TS over HTTP stream served by a local ffmpeg). Midway,\nthe network stream is killed and restarted, as when a camera or NVR reboots.\nPass = the camera reconnects on its own and frames resume, and memory stays flat."
+}

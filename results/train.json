@@ -32,5 +32,17 @@
     "device": "cpu",
     "train_seconds": 8195.6,
     "best": "/root/work/train/edge_auto/weights/best.pt"
+  },
+  "edge_human": {
+    "name": "edge_human",
+    "data": "/root/work/human_ppe/data.yaml",
+    "init_weights": "yolo26s.pt",
+    "epochs": 25,
+    "imgsz": 640,
+    "batch": 16,
+    "seed": 0,
+    "device": "cpu",
+    "train_seconds": 8465.7,
+    "best": "/root/work/train/edge_human/weights/best.pt"
   }
 }

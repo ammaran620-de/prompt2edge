@@ -95,17 +95,28 @@ def build_report(results: Path, out: Path) -> Path:
                           f"{r['params_m']} M", _num(r["ms_per_image_pytorch_cpu"], 0)]
                          for r in arch.get("results", [])]) if arch else "<p>pending</p>"
 
+    ovb = (_load(results, "ov_bench") or {}).get("results") or []
+    int8_note = ""
+    if len(ovb) == 3:
+        f32, bf16, i8 = ovb
+        int8_note = (f"Timing the network alone (OpenVINO, batch 1, median of {i8['runs']} runs): true FP32 {_num(f32['median_ms'])} ms, "
+                     f"default {_num(bf16['median_ms'])} ms, INT8 {_num(i8['median_ms'])} ms. This Xeon has AMX, so OpenVINO already runs "
+                     f"the FP32 model in bfloat16 by default; that, not INT8, is where the 2x comes from here. INT8 still buys a model four "
+                     f"times smaller.")
+
     soak_html = ""
     if soak:
         soak_html = (f"<p>Soak test: {soak.get('cameras')} cameras for {_num(soak.get('minutes'), 0)} minutes. "
                      f"Resident memory went from {_num(soak.get('rss_mb_start'), 0)} MB to {_num(soak.get('rss_mb_end'), 0)} MB; "
-                     f"{soak.get('alerts')} alerts written; network camera killed and restarted mid-run (a camera or NVR reboot): reconnect {html.escape(str(soak.get('network_reconnect', 'not run')))}.</p>")
+                     f"{soak.get('alerts')} alerts written (the public clips show people in everyday clothes, so nearly everyone breaks the PPE rules; the count shows the pipeline holding up under load, not a false-alarm rate); network camera killed and restarted mid-run (a camera or NVR reboot): reconnect {html.escape(str(soak.get('network_reconnect', 'not run')))}.</p>")
 
     hero_stats = [
-        (str(max_on) if max_on is not None else "pending", "cameras analysed in real time on one 4-core CPU, no GPU"),
+        (str(max_on) if max_on is not None else "pending", f"cameras at 5 analysed fps each on one 4-core CPU, no GPU ({max_off} with the motion gate off)"),
         (_pct(ratio), "of the human-labelled model's accuracy, with no hand-labelled training images"),
-        (_num(auto.get("seconds", 0) / 60, 1) + " min" if auto else "pending", "to label 800 images from text prompts"),
-        (_num(int8.get("ms_per_image"), 0) + " ms" if int8 else "pending", "per frame with OpenVINO INT8 on CPU"),
+        (("+" + _num(100 * (s_auto["map50"] - teacher["map50"]), 1) + " pts") if s_auto.get("map50") and teacher.get("map50")
+         else "pending", "mAP@50 above its own teacher, at a tenth of the teacher's CPU cost"),
+        (_num(int8.get("ms_per_image"), 0) + " ms" if int8 else "pending",
+         "per frame with OpenVINO INT8 on CPU, " + (_num(int8.get("size_mb"), 0) + " MB model" if int8 else "")),
     ]
     hero = "".join(f"<div class=stat><b>{html.escape(v)}</b><span>{html.escape(t)}</span></div>" for v, t in hero_stats)
     hw_line = html.escape(f"{hw.get('cpu', 'CPU')} · {hw.get('cpu_count', '?')} logical cores · no GPU · "
@@ -164,6 +175,7 @@ a{{color:var(--accent)}}.btn{{display:inline-block;margin-top:22px;background:#7
 <h2>1. A detector with zero human labels</h2>
 <p>The 800 training images of the public Construction-PPE dataset were labelled only by the teacher, from text prompts. No human label was used to train the edge model; 80 labelled images from the training split were used only to choose the teacher and its thresholds. The human labels were used for two things only: training a baseline with the same recipe, and scoring every model on 200 held-out images that no model trained or tuned on.</p>
 {acc_table}
+<p>The distilled model scores higher than the teacher that labelled its data. A likely reason: the teacher's mistakes vary from image to image, so a detector trained on 800 of them learns the common pattern and averages much of that noise away. The gap to the human-labelled baseline sits mostly in the vest and forklift classes, the two the teacher labels worst; those are where a small human-checked set would pay off first.</p>
 <p class=muted>Teacher labelling: {html.escape(str(auto.get('images', 'pending')))} images in {_num(auto.get('seconds'), 0)} s on CPU, {html.escape(str(auto.get('boxes_per_class', {})))} boxes, human labels used: {html.escape(str(auto.get('human_labels_used', 'pending')))}.
 Both edge models: YOLO26s, 640 px, {html.escape(str((train.get('edge_auto') or {}).get('epochs', 'pending')))} epochs, seed 0, same train/validation split.</p>
 </div></section>
@@ -171,6 +183,7 @@ Both edge models: YOLO26s, 640 px, {html.escape(str((train.get('edge_auto') or {
 <section><div class=wrap>
 <h2>2. Fast enough for a CPU</h2>
 {exp_table}
+<p>INT8 keeps accuracy within a point and makes the model about four times smaller, but on this CPU it is barely faster than the default OpenVINO build. {int8_note}</p>
 <p class=muted>Latency is one frame at a time on the hardware below, so it matches how a single camera frame is served. INT8 calibration used auto-labelled training images only.</p>
 </div></section>
 
@@ -204,7 +217,7 @@ Both edge models: YOLO26s, 640 px, {html.escape(str((train.get('edge_auto') or {
 pip install -r requirements.txt
 python scripts/select_models.py teacher      # teacher choice (also: thresholds, latency)
 python scripts/experiments.py all            # labels, training, accuracy, export, rules, capacity
-python scripts/soak.py --model work/train/edge_auto/weights/best_int8_openvino_model --videos data/substreams --minutes 20          # soak test with a network camera restart
+python scripts/ov_bench.py                   # network-only FP32 / bfloat16 / INT8 timing\npython scripts/soak.py --model work/train/edge_auto/weights/best_int8_openvino_model --videos data/substreams --minutes 20          # soak test with a network camera restart
 P2E_SITE=configs/site.example.yaml uvicorn p2e.service:app --port 8080</pre>
 </div></section>
 

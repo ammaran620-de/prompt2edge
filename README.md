@@ -10,7 +10,20 @@ verifier and alerts.
 Project page with every measured number: **https://ammaran620-de.github.io/prompt2edge/**
 
 <!-- RESULTS:START -->
-Results are filled in from `results/*.json` by `python scripts/experiments.py report`.
+Measured on a 4-core CPU with no GPU, on the 200 human-labelled test images that no step ever trains or tunes on. Full tables: the project page.
+
+| Model | mAP@50 | mAP@50-95 |
+|---|---|---|
+| Teacher YOLOE-26X (text prompts) | 72.5% | 55.6% |
+| Distilled edge model YOLO26s, teacher labels | 82.7% | 61.0% |
+| YOLO26s on human labels (baseline) | 89.8% | 71.5% |
+| Distilled edge model, OpenVINO INT8 | 82.0% | 61.3% |
+
+- OpenVINO INT8: 33 ms per frame, 10.4 MB.
+- Cameras analysed in real time (5 fps each, p95 latency under 1 s): 4 with every frame analysed, 6 with the motion gate on the sample videos.
+- No vest rule: precision 56.3% → 80.0% with the crop verifier, recall 85.1% → 79.3%.
+- No hard hat rule: precision 80.7% → 86.9% with the crop verifier, recall 81.1% → 76.0%.
+- Soak: 5 cameras, 20 minutes, network camera killed and restarted mid-run: reconnect pass.
 <!-- RESULTS:END -->
 
 ## Why this exists
@@ -54,6 +67,7 @@ pytest -q                                   # unit + end-to-end tests, no weight
 
 python scripts/select_models.py teacher     # teacher choice; also: thresholds, latency
 python scripts/experiments.py all           # data, labels, training, accuracy, export, rules, capacity
+python scripts/ov_bench.py                  # network-only FP32 / bfloat16 / INT8 timing
 python scripts/soak.py --model work/train/edge_auto/weights/best_int8_openvino_model --videos data/substreams --minutes 20         # soak test with a network camera restart
 ```
 

@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 
-def train_student(data_yaml: str | Path, out_dir: str | Path, name: str, weights: str = "yolo11n.pt",
+def train_student(data_yaml: str | Path, out_dir: str | Path, name: str, weights: str = "yolo26s.pt",
                   epochs: int = 30, imgsz: int = 640, batch: int = 16, seed: int = 0,
                   device: str | None = None, workers: int = 4, patience: int = 15) -> dict:
     import torch

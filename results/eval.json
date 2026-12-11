@@ -1,0 +1,102 @@
+{
+  "test_set": "Construction-PPE val split, 200 images, human labels",
+  "results": [
+    {
+      "map50": 0.7254,
+      "map50_95": 0.556,
+      "per_class": {
+        "person": {
+          "gt": 481,
+          "ap50": 0.9714,
+          "ap50_95": 0.8251
+        },
+        "helmet": {
+          "gt": 294,
+          "ap50": 0.8322,
+          "ap50_95": 0.6191
+        },
+        "vest": {
+          "gt": 340,
+          "ap50": 0.638,
+          "ap50_95": 0.4714
+        },
+        "forklift": {
+          "gt": 73,
+          "ap50": 0.4599,
+          "ap50_95": 0.3082
+        }
+      },
+      "model": "teacher (yoloe-26x-seg.pt, text prompts)",
+      "images": 200,
+      "ms_per_image": 661.3
+    },
+    {
+      "map50": 0.8267,
+      "map50_95": 0.6101,
+      "per_class": {
+        "person": {
+          "gt": 481,
+          "ap50": 0.9662,
+          "ap50_95": 0.7872
+        },
+        "helmet": {
+          "gt": 294,
+          "ap50": 0.8644,
+          "ap50_95": 0.6481
+        },
+        "vest": {
+          "gt": 340,
+          "ap50": 0.7894,
+          "ap50_95": 0.5969
+        },
+        "forklift": {
+          "gt": 73,
+          "ap50": 0.6867,
+          "ap50_95": 0.4081
+        }
+      },
+      "model": "edge_auto (yolo26s.pt, PyTorch FP32)",
+      "images": 200,
+      "ms_per_image": 71.2
+    },
+    {
+      "map50": 0.8978,
+      "map50_95": 0.7153,
+      "per_class": {
+        "person": {
+          "gt": 481,
+          "ap50": 0.9674,
+          "ap50_95": 0.8224
+        },
+        "helmet": {
+          "gt": 294,
+          "ap50": 0.8767,
+          "ap50_95": 0.6974
+        },
+        "vest": {
+          "gt": 340,
+          "ap50": 0.9279,
+          "ap50_95": 0.749
+        },
+        "forklift": {
+          "gt": 73,
+          "ap50": 0.8193,
+          "ap50_95": 0.5925
+        }
+      },
+      "model": "edge_human (yolo26s.pt, PyTorch FP32)",
+      "images": 200,
+      "ms_per_image": 70.8
+    }
+  ],
+  "hardware": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "torch": "2.15.0+cu132",
+    "cuda": false,
+    "ultralytics": "8.4.233",
+    "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1"
+  }
+}
