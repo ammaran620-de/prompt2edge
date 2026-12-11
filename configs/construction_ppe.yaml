@@ -8,16 +8,16 @@ imgsz: 640
 classes:
   - name: person
     prompts: [person, worker]
-    teacher_conf: 0.30
+    teacher_conf: 0.60   # F1-best on held-in images, results/teacher_thresholds.json
   - name: helmet
     prompts: [hard hat, safety helmet]
-    teacher_conf: 0.20
+    teacher_conf: 0.03   # F1-best on held-in images, results/teacher_thresholds.json
   - name: vest
     prompts: [safety vest, high visibility vest]
-    teacher_conf: 0.20
+    teacher_conf: 0.02   # F1-best on held-in images, results/teacher_thresholds.json
   - name: forklift
     prompts: [forklift]
-    teacher_conf: 0.25
+    teacher_conf: 0.05   # F1-best on held-in images, results/teacher_thresholds.json
 rules:
   - name: no_helmet
     kind: missing_item

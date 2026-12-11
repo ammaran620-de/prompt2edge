@@ -76,6 +76,8 @@ P2E_SITE=configs/site.yaml uvicorn p2e.service:app --host 0.0.0.0 --port 8080
 `scripts/experiments.py` runs every step and writes `results/*.json`; `docs/index.html` is generated
 from those files only. Hardware and package versions are stored with each result.
 
+- **Human input:** 80 labelled images (10% of the training split) choose the teacher and set its per-class
+  thresholds. No human label trains the edge model. The 200-image test set is never used for any choice.
 - **Accuracy:** Construction-PPE (Ultralytics, CC BY 4.0). Two YOLO26s edge models train on the 800 training images,
   one on teacher labels and one on human labels, same recipe and split. All models are scored on the
   200 validation images with human labels, which no model trains or tunes on.

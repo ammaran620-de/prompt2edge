@@ -3,14 +3,14 @@
   "teacher": "yoloe",
   "images": 800,
   "val_images": 80,
-  "images_without_boxes": 8,
+  "images_without_boxes": 0,
   "boxes_per_class": {
-    "person": 1881,
-    "helmet": 1045,
-    "vest": 661,
-    "forklift": 201
+    "person": 1838,
+    "helmet": 1178,
+    "vest": 1122,
+    "forklift": 364
   },
-  "seconds": 384.4,
-  "images_per_second": 2.08,
+  "seconds": 803.3,
+  "images_per_second": 1.0,
   "human_labels_used": 0
 }

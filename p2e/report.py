@@ -38,6 +38,7 @@ def build_report(results: Path, out: Path) -> Path:
     cap = _load(results, "capacity") or {}
     soak = _load(results, "soak") or {}
     tsel = _load(results, "teacher_selection") or {}
+    thr = _load(results, "teacher_thresholds") or {}
     arch = _load(results, "architecture_latency") or {}
     hw = (cap.get("hardware") or ev.get("hardware") or train.get("hardware") or {})
 
@@ -86,6 +87,9 @@ def build_report(results: Path, out: Path) -> Path:
                         [[html.escape(r["model"]) + (" <b>(chosen)</b>" if r["model"] == tsel.get("chosen") else ""),
                           _pct(r.get("map50")), _num((r.get("ms_per_image") or 0) / 1000, 2)]
                          for r in tsel.get("candidates", [])]) if tsel else "<p>pending</p>"
+    thr_table = _table(["Class", "Teacher threshold", "Precision", "Recall"],
+                       [[html.escape(k), _num(v["chosen"]["threshold"], 2), _pct(v["chosen"]["precision"]),
+                         _pct(v["chosen"]["recall"])] for k, v in (thr.get("classes") or {}).items()]) if thr else ""
     arch_table = _table(["Edge architecture", "Parameters", "ms / frame (PyTorch FP32, CPU)"],
                         [[html.escape(r["model"]) + (" <b>(chosen)</b>" if r["model"] == "yolo26s.pt" else ""),
                           f"{r['params_m']} M", _num(r["ms_per_image_pytorch_cpu"], 0)]
@@ -99,7 +103,7 @@ def build_report(results: Path, out: Path) -> Path:
 
     hero_stats = [
         (str(max_on) if max_on is not None else "pending", "cameras analysed in real time on one 4-core CPU, no GPU"),
-        (_pct(ratio), "of the human-labelled model's accuracy, with zero human labels"),
+        (_pct(ratio), "of the human-labelled model's accuracy, with no hand-labelled training images"),
         (_num(auto.get("seconds", 0) / 60, 1) + " min" if auto else "pending", "to label 800 images from text prompts"),
         (_num(int8.get("ms_per_image"), 0) + " ms" if int8 else "pending", "per frame with OpenVINO INT8 on CPU"),
     ]
@@ -150,13 +154,15 @@ a{{color:var(--accent)}}.btn{{display:inline-block;margin-top:22px;background:#7
 <p>This is knowledge distillation, the standard way production vision teams ship: a large open-vocabulary model is accurate but far too slow for many live cameras, so it only labels footage, and a compact detector learns from those labels and serves the cameras. Both models were chosen by measurement, not habit.</p>
 <p><b>Teacher.</b> Candidates scored on 80 human-labelled images from the training split. The 200-image test set was not used for any choice.</p>
 {tsel_table}
+<p>Each teacher scores its classes on a different scale, so a fixed cut-off can starve a class of labels. Per-class thresholds were set for best F1 on the same 80 images. Those 80 labelled images are the only human input in the whole pipeline; none of them trains the edge model.</p>
+{thr_table}
 <p><b>Edge model.</b> Bigger is more accurate but costs cameras: per-frame CPU time sets how many streams one box can serve. YOLO26s is four times the size of the nano model at about twice its cost; the medium model would cut camera capacity by about 2.4 times again.</p>
 {arch_table}
 </div></section>
 
 <section><div class=wrap>
 <h2>1. A detector with zero human labels</h2>
-<p>The 800 training images of the public Construction-PPE dataset were labelled only by the teacher, from text prompts. No human label was used to train the edge model. The human labels were used for two things only: training a baseline with the same recipe, and scoring every model on 200 held-out images that no model trained or tuned on.</p>
+<p>The 800 training images of the public Construction-PPE dataset were labelled only by the teacher, from text prompts. No human label was used to train the edge model; 80 labelled images from the training split were used only to choose the teacher and its thresholds. The human labels were used for two things only: training a baseline with the same recipe, and scoring every model on 200 held-out images that no model trained or tuned on.</p>
 {acc_table}
 <p class=muted>Teacher labelling: {html.escape(str(auto.get('images', 'pending')))} images in {_num(auto.get('seconds'), 0)} s on CPU, {html.escape(str(auto.get('boxes_per_class', {})))} boxes, human labels used: {html.escape(str(auto.get('human_labels_used', 'pending')))}.
 Both edge models: YOLO26s, 640 px, {html.escape(str((train.get('edge_auto') or {}).get('epochs', 'pending')))} epochs, seed 0, same train/validation split.</p>

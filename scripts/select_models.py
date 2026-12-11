@@ -46,6 +46,55 @@ def select_teacher(candidates: list[str]) -> dict:
             "candidates": out, "chosen": best["model"]}
 
 
+def calibrate_thresholds(weights: str) -> dict:
+    """Per-class teacher confidence threshold that maximises F1 (IoU 0.5) on the
+    same held-in validation images. Different teachers score differently, so a
+    threshold that suits one can starve another of labels."""
+    from p2e.datasets import read_yolo_labels
+    from p2e.metrics import box_iou
+
+    spec = load_spec(SPEC)
+    imgs = list_images(WORK / "human_ppe" / "images" / "val")
+    ident = {i: n for i, n in enumerate(spec.class_names)}
+    s = dataclasses.replace(spec, teacher_weights=weights,
+                            classes=[dataclasses.replace(c, teacher_conf=0.01) for c in spec.classes])
+    teacher = build_teacher(s, "yoloe")
+    frames = [cv2.imread(str(p)) for p in imgs]
+    gts = [read_yolo_labels(p, ident, spec.class_names, (f.shape[1], f.shape[0])) for p, f in zip(imgs, frames)]
+    preds = []
+    for i in range(0, len(frames), 8):
+        preds.extend(teacher.predict(frames[i:i + 8]))
+    grid = np.round(np.concatenate([[0.01, 0.02, 0.03, 0.04], np.arange(0.05, 0.91, 0.05)]), 2)
+    out = {}
+    for c, name in enumerate(spec.class_names):
+        rows = []
+        for t in grid:
+            tp = fp = fn = 0
+            for (gb, gc), d in zip(gts, preds):
+                g = gb[gc == c]
+                m = (d.classes == c) & (d.scores >= t)
+                pb = d.boxes[m][np.argsort(-d.scores[m])]
+                ious = box_iou(pb, g)
+                used = set()
+                for k in range(len(pb)):
+                    cand = [j for j in range(len(g)) if j not in used and ious[k, j] >= 0.5]
+                    if cand:
+                        used.add(max(cand, key=lambda j: ious[k, j]))
+                        tp += 1
+                    else:
+                        fp += 1
+                fn += len(g) - len(used)
+            prec = tp / max(tp + fp, 1)
+            rec = tp / max(tp + fn, 1)
+            f1 = 2 * prec * rec / max(prec + rec, 1e-9)
+            rows.append({"threshold": float(t), "precision": round(prec, 3), "recall": round(rec, 3), "f1": round(f1, 3)})
+        best = max(rows, key=lambda r: r["f1"])
+        out[name] = {"chosen": best, "curve": rows}
+        print(name, best, flush=True)
+    return {"teacher": weights, "selection_set": f"{len(imgs)} held-in validation images (human labels); test untouched",
+            "classes": out}
+
+
 def latency(models: list[str], n: int = 40) -> dict:
     from ultralytics import YOLO
 
@@ -67,11 +116,15 @@ def latency(models: list[str], n: int = 40) -> dict:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["teacher", "latency"])
+    ap.add_argument("what", choices=["teacher", "thresholds", "latency"])
     ap.add_argument("--models", nargs="+", required=True)
     a = ap.parse_args()
-    res = select_teacher(a.models) if a.what == "teacher" else latency(a.models)
+    if a.what == "teacher":
+        res, name = select_teacher(a.models), "teacher_selection"
+    elif a.what == "thresholds":
+        res, name = calibrate_thresholds(a.models[0]), "teacher_thresholds"
+    else:
+        res, name = latency(a.models), "architecture_latency"
     (ROOT / "results").mkdir(exist_ok=True)
-    name = "teacher_selection" if a.what == "teacher" else "architecture_latency"
     (ROOT / "results" / f"{name}.json").write_text(json.dumps(res, indent=2))
-    print(json.dumps({k: v for k, v in res.items() if k != "candidates"}, indent=2))
+    print(json.dumps({k: v for k, v in res.items() if k not in ("candidates", "classes")}, indent=2))
