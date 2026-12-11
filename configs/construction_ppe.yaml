@@ -1,0 +1,30 @@
+# Client request, written as text: "Alert when a worker has no hard hat or no vest,
+# and when a worker is close to a forklift." No hand labels are used to build the detector.
+name: construction_ppe
+teacher: yoloe
+teacher_weights: yoloe-11l-seg.pt
+student: yolo11n.pt
+imgsz: 640
+classes:
+  - name: person
+    prompts: [person, worker]
+    teacher_conf: 0.30
+  - name: helmet
+    prompts: [hard hat, safety helmet]
+    teacher_conf: 0.20
+  - name: vest
+    prompts: [safety vest, high visibility vest]
+    teacher_conf: 0.20
+  - name: forklift
+    prompts: [forklift]
+    teacher_conf: 0.25
+rules:
+  - name: no_helmet
+    kind: missing_item
+    params: {subject: person, item: helmet, region: top, min_overlap: 0.3}
+  - name: no_vest
+    kind: missing_item
+    params: {subject: person, item: vest, region: torso, min_overlap: 0.3}
+  - name: person_near_forklift
+    kind: proximity
+    params: {subject: person, other: forklift, max_gap_heights: 0.5}

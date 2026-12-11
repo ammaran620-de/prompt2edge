@@ -1,0 +1,193 @@
+"""Multi-camera analysis engine.
+
+One scheduler thread serves every camera. Each camera is analysed at a target
+rate (for example 5 frames per second, which is enough for safety rules); the
+motion gate skips frames where nothing changes; frames that are due are batched
+into one detector call. Tracking, rules, the crop verifier and alerts follow.
+"""
+from __future__ import annotations
+
+import dataclasses
+import logging
+import threading
+import time
+from collections import deque
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import yaml
+
+from p2e.config import DetectorSpec, RuleSpec, load_spec
+from p2e.runtime.alerts import AlertSink
+from p2e.runtime.detector import Detector
+from p2e.runtime.motion import MotionGate
+from p2e.runtime.rules import RuleEngine
+from p2e.runtime.streams import CameraStream
+from p2e.runtime.tracker import IouTracker
+from p2e.runtime.verifier import CropVerifier
+
+log = logging.getLogger("p2e.engine")
+
+
+@dataclass
+class CameraConfig:
+    id: str
+    source: str
+    rules: list[str] | None = None          # subset of spec rule names; None = all
+    zones: dict[str, list[list[float]]] = field(default_factory=dict)  # rule name -> polygon
+
+
+@dataclass
+class SiteConfig:
+    spec: str
+    model: str
+    cameras: list[CameraConfig]
+    imgsz: int = 640
+    conf: float = 0.35
+    analysis_fps: float = 5.0
+    max_batch: int = 8
+    motion: bool = True
+    motion_keepalive_s: float = 2.0
+    verify: bool = True
+    verify_imgsz: int = 320
+    alerts_dir: str = "runs/alerts"
+    webhook_url: str | None = None
+
+    @staticmethod
+    def load(path: str | Path) -> "SiteConfig":
+        raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+        base = Path(path).resolve().parent
+        cams = [CameraConfig(id=str(c["id"]), source=str(c["source"]), rules=c.get("rules"),
+                             zones=c.get("zones") or {}) for c in raw.pop("cameras")]
+        cfg = SiteConfig(cameras=cams, **raw)
+        for attr in ("spec", "model"):
+            p = Path(getattr(cfg, attr))
+            if not p.is_absolute() and (base / p).exists():
+                setattr(cfg, attr, str((base / p).resolve()))
+        return cfg
+
+
+class CameraState:
+    def __init__(self, cam: CameraConfig, spec: DetectorSpec, cfg: SiteConfig) -> None:
+        self.cfg = cam
+        self.stream = CameraStream(cam.id, cam.source)
+        self.gate = MotionGate(keepalive_s=cfg.motion_keepalive_s) if cfg.motion else None
+        self.tracker = IouTracker()
+        rules: list[RuleSpec] = [dataclasses.replace(r, params=dict(r.params)) for r in spec.rules
+                                 if cam.rules is None or r.name in cam.rules]
+        for r in rules:
+            if r.name in cam.zones:
+                r.params = {**r.params, "polygon": cam.zones[r.name]}
+        self.rules = RuleEngine(spec, rules)
+        self.last_slot = 0.0
+        self.analysed = 0
+        self.skipped_motion = 0
+        self.alerts = 0
+        self.candidates = 0
+        self.latency_ms: deque = deque(maxlen=500)
+        self.analysed_at: deque = deque(maxlen=200)
+        self.served_at: deque = deque(maxlen=200)  # analysed or deliberately skipped by the motion gate
+
+    def snapshot(self) -> dict[str, Any]:
+        lat = np.array(self.latency_ms) if self.latency_ms else np.array([0.0])
+        now = time.monotonic()
+        recent = [t for t in self.analysed_at if now - t <= 10.0]
+        served = [t for t in self.served_at if now - t <= 10.0]
+        s = self.stream.stats
+        return {"id": self.cfg.id, "connected": s.connected, "source_fps": round(s.fps_measured, 1),
+                "frames_read": s.frames_read, "reconnects": s.reconnects, "last_error": s.last_error,
+                "analysed": self.analysed, "analysed_fps_10s": round(len(recent) / 10.0, 2),
+                "served_fps_10s": round(len(served) / 10.0, 2),
+                "skipped_motion": self.skipped_motion, "candidates": self.candidates, "alerts": self.alerts,
+                "latency_ms_p50": round(float(np.percentile(lat, 50)), 1),
+                "latency_ms_p95": round(float(np.percentile(lat, 95)), 1)}
+
+
+class Engine:
+    def __init__(self, cfg: SiteConfig, detector: Detector | None = None) -> None:
+        self.cfg = cfg
+        self.spec = load_spec(cfg.spec)
+        self.detector = detector or Detector(cfg.model, imgsz=cfg.imgsz, conf=cfg.conf)
+        self.verifier = CropVerifier(self.detector, self.spec, crop_imgsz=cfg.verify_imgsz) if cfg.verify else None
+        self.sink = AlertSink(cfg.alerts_dir, cfg.webhook_url)
+        self.cameras = {c.id: CameraState(c, self.spec, cfg) for c in cfg.cameras}
+        self.started_at = 0.0
+        self.batches = 0
+        self.inference_ms: deque = deque(maxlen=500)
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+
+    def start(self) -> "Engine":
+        for c in self.cameras.values():
+            c.stream.start()
+        self.started_at = time.monotonic()
+        self._thread = threading.Thread(target=self._loop, name="engine", daemon=True)
+        self._thread.start()
+        return self
+
+    def stop(self) -> None:
+        self._stop.set()
+        if self._thread:
+            self._thread.join(10)
+        for c in self.cameras.values():
+            c.stream.stop()
+
+    def status(self) -> dict[str, Any]:
+        inf = np.array(self.inference_ms) if self.inference_ms else np.array([0.0])
+        return {"uptime_s": round(time.monotonic() - self.started_at, 1) if self.started_at else 0.0,
+                "model": Path(self.cfg.model).name, "analysis_fps_target": self.cfg.analysis_fps,
+                "batches": self.batches, "inference_ms_p50": round(float(np.percentile(inf, 50)), 1),
+                "verifier_checked": self.verifier.checked if self.verifier else 0,
+                "verifier_rejected": self.verifier.rejected if self.verifier else 0,
+                "cameras": [c.snapshot() for c in self.cameras.values()]}
+
+    # -- scheduler ------------------------------------------------------------
+    def _loop(self) -> None:
+        period = 1.0 / self.cfg.analysis_fps
+        while not self._stop.is_set():
+            now = time.monotonic()
+            batch = []
+            for cam in self.cameras.values():
+                if now - cam.last_slot < period:
+                    continue
+                pkt = cam.stream.latest()
+                if pkt is None:
+                    continue
+                cam.last_slot = now
+                if cam.gate is not None and not cam.gate.should_run(pkt.frame, cam.tracker.active, now):
+                    cam.skipped_motion += 1
+                    cam.served_at.append(now)
+                    continue
+                batch.append((cam, pkt))
+                if len(batch) >= self.cfg.max_batch:
+                    break
+            if not batch:
+                self._stop.wait(0.003)
+                continue
+            try:
+                self._process(batch)
+            except Exception:  # noqa: BLE001 - one bad batch must not kill the engine
+                log.exception("batch failed")
+
+    def _process(self, batch) -> None:
+        t0 = time.monotonic()
+        dets = self.detector([pkt.frame for _, pkt in batch])
+        self.inference_ms.append((time.monotonic() - t0) * 1000)
+        self.batches += 1
+        for (cam, pkt), det in zip(batch, dets):
+            tracks = cam.tracker.update(det.boxes, det.scores, det.classes)
+            h, w = pkt.frame.shape[:2]
+            for cand in cam.rules.update(tracks, (w, h)):
+                cam.candidates += 1
+                ok = self.verifier.confirm(pkt.frame, cand.rule, cand.track, tracks) if self.verifier else True
+                if ok:
+                    cam.alerts += 1
+                    self.sink.emit(cam.cfg.id, cand.rule.name, cand.track.track_id, cand.track.box,
+                                   cand.track.score, pkt.frame, verified=self.verifier is not None)
+            done = time.monotonic()
+            cam.analysed += 1
+            cam.analysed_at.append(done)
+            cam.served_at.append(done)
+            cam.latency_ms.append((done - pkt.captured_at) * 1000)

@@ -1,0 +1,16 @@
+{
+  "spec": "construction_ppe",
+  "teacher": "yoloe",
+  "images": 800,
+  "val_images": 80,
+  "images_without_boxes": 8,
+  "boxes_per_class": {
+    "person": 1881,
+    "helmet": 1045,
+    "vest": 661,
+    "forklift": 201
+  },
+  "seconds": 384.4,
+  "images_per_second": 2.08,
+  "human_labels_used": 0
+}

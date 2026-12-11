@@ -1,0 +1,7 @@
+-r requirements.txt
+# Teacher (text prompts) and training extras
+clip @ git+https://github.com/ultralytics/CLIP.git
+nncf==3.5.0
+onnxslim==0.1.99
+pytest==9.2.0
+httpx==0.29.0
