@@ -150,7 +150,7 @@ class Engine:
     def status(self) -> dict[str, Any]:
         inf = np.array(self.inference_ms) if self.inference_ms else np.array([0.0])
         return {"uptime_s": round(time.monotonic() - self.started_at, 1) if self.started_at else 0.0,
-                "model": Path(self.cfg.model).name, "analysis_fps_target": self.cfg.analysis_fps,
+                "model": getattr(self.detector, "label", None) or Path(self.cfg.model).name, "analysis_fps_target": self.cfg.analysis_fps,
                 "shadow": self.cfg.shadow,
                 "batches": self.batches, "inference_ms_p50": round(float(np.percentile(inf, 50)), 1),
                 "verifier_checked": self.verifier.checked if self.verifier else 0,

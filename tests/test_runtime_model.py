@@ -53,3 +53,20 @@ def test_init_writes_a_site_that_loads(tmp_path):
     cmd_init(Namespace(path=str(site), force=False))
     cfg = SiteConfig.load(site)
     assert cfg.shadow is True and cfg.cameras and cfg.model.endswith("model")
+
+
+def test_dashboard_script_parses(tmp_path):
+    """The dashboard is one Python string; a stray escape can break its JavaScript silently."""
+    import re
+    import shutil
+    import subprocess
+
+    import pytest
+
+    from p2e.service import DASHBOARD
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node not installed")
+    js = tmp_path / "dash.js"
+    js.write_text(re.search(r"<script>(.*)</script>", DASHBOARD, re.S).group(1))
+    subprocess.run([node, "--check", str(js)], check=True)

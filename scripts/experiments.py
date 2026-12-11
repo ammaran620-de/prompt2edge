@@ -172,7 +172,10 @@ def step_export(args):
     prev = json.loads((RESULTS / "export.json").read_text()).get("results", []) if (RESULTS / "export.json").exists() else []
     out = {r["model"]: r for r in prev}
     # INT8 calibration uses each model's own training images (teacher-labelled or human-labelled).
-    for run, calib in [("edge_auto", "autolabel_ppe"), ("edge_human", "human_ppe")]:
+    runs = [("edge_auto", "autolabel_ppe"), ("edge_human", "human_ppe")]
+    if args.only and args.only not in dict(runs):  # further runs trained on the human labels
+        runs.append((args.only, "human_ppe"))
+    for run, calib in runs:
         if args.only and run != args.only:
             continue
         best = WORK / "train" / run / "weights" / "best.pt"

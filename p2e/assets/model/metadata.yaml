@@ -1,3 +1,4 @@
+p2e_label: YOLO26s INT8 (OpenVINO)
 description: Ultralytics YOLO26s model (Prompt2Edge PPE detector) trained on Ultralytics Construction-PPE human labels, 4 classes
 author: Ultralytics
 date: "2026-12-11T13:50:22.339447+00:00"

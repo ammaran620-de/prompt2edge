@@ -104,58 +104,109 @@ def live(cam_id: str):
 
 
 DASHBOARD = """<!doctype html><html lang=en><head><meta charset=utf-8>
-<meta name=viewport content="width=device-width,initial-scale=1"><title>Prompt2Edge</title>
+<meta name=viewport content="width=device-width,initial-scale=1"><title>Prompt2Edge · site safety</title>
 <style>
-body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1115;color:#e7e9ee}
-header{display:flex;align-items:center;gap:16px;padding:14px 22px;background:#161a21;border-bottom:1px solid #232833}
-h1{font-size:18px;margin:0}.pill{padding:3px 10px;border-radius:99px;font-size:12px;background:#232833;color:#aab}
-.pill.shadow{background:#3b3214;color:#f2c94c}.pill.ok{background:#12301f;color:#6fe3a1}.pill.bad{background:#3a1717;color:#ff8a8a}
-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding:18px 22px}
-.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:14px}
-.cam{background:#161a21;border:1px solid #232833;border-radius:10px;overflow:hidden}
-.cam img{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;background:#000}
-.cam .meta{display:flex;justify-content:space-between;padding:8px 12px;color:#aab;font-size:13px}
-.cam b{color:#e7e9ee}aside{background:#161a21;border:1px solid #232833;border-radius:10px;padding:12px}
-aside h2{font-size:14px;margin:2px 0 10px}.al{display:flex;gap:10px;margin-bottom:10px;align-items:center}
-.al img{width:96px;border-radius:6px}.al span{font-size:12px;color:#aab}.al b{color:#ff8a8a}
-.empty{color:#778;font-size:13px}a{color:#7be0b5}
-@media(max-width:900px){main{grid-template-columns:1fr}}
+:root{--bg:#0d1014;--panel:#151a21;--line:#232a35;--text:#e8ebf0;--mute:#97a0ae;--ok:#5fd99a;--bad:#ff7d7d;--warn:#f2c94c;--acc:#7cc4ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 22px;background:#12161ccc;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0 8px 0 0;letter-spacing:.2px}h1 small{color:var(--mute);font-weight:400}
+.pill{padding:3px 10px;border-radius:99px;font-size:12px;background:var(--line);color:var(--mute);white-space:nowrap}
+.pill.ok{background:#11301f;color:var(--ok)}.pill.bad{background:#3a1717;color:var(--bad)}.pill.warn{background:#3b3214;color:var(--warn)}
+.sp{flex:1}header a{color:var(--mute);text-decoration:none;font-size:12px}header a:hover{color:var(--text)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;padding:16px 22px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);font-size:12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;padding:16px 22px 22px}
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px;align-content:start}
+.cam{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cam.alerting{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.view{position:relative;background:#000;aspect-ratio:16/9}.view img{width:100%;height:100%;object-fit:contain;display:block}
+.off{position:absolute;inset:0;display:none;place-items:center;text-align:center;background:#000c;color:var(--bad);padding:20px}
+.cam.down .off{display:grid}.off small{display:block;color:var(--mute);margin-top:6px}
+.title{display:flex;align-items:center;gap:8px;padding:9px 12px 0}.dot{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.cam.down .dot{background:var(--bad)}.title b{flex:1}.title em{font-style:normal;color:var(--bad);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 12px 11px;color:var(--mute);font-size:12px}
+.stats b{display:block;color:var(--text);font-size:13px;font-variant-numeric:tabular-nums}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;align-self:start;position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto}
+aside h2{font-size:14px;margin:2px 0 8px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:none;color:var(--mute);border-radius:99px;padding:3px 10px;font-size:12px;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#0d1014}
+.al{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:center}
+.al img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;cursor:zoom-in;background:#000}
+.al b{color:var(--bad);text-transform:capitalize}.al span{display:block;font-size:12px;color:var(--mute)}
+.empty{color:var(--mute);font-size:13px;padding:8px 0}
+#lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:9;cursor:zoom-out}#lb img{max-width:94vw;max-height:88vh;border-radius:8px}
+#lb p{color:var(--text);text-align:center;margin:10px 0 0}
+@media(max-width:960px){main{grid-template-columns:1fr}aside{position:static;max-height:none}.cams{grid-template-columns:1fr}}
 </style></head><body>
-<header><h1>Prompt2Edge</h1><span id=health class=pill>…</span><span id=mode class=pill></span>
-<span class=pill id=perf></span><span style="flex:1"></span><a href="/metrics">metrics</a><a href="/status">status</a></header>
-<main><section class=cams id=cams></section><aside><h2>Alerts</h2><div id=alerts class=empty>No alerts yet.</div></aside></main>
+<header><h1>Prompt2Edge <small>site safety</small></h1><span id=health class=pill>connecting…</span><span id=mode class=pill></span>
+<span id=model class=pill></span><span class=sp></span><a href="/status">status</a><a href="/metrics">metrics</a><a href="/health">health</a></header>
+<section class=kpis>
+<div class=kpi><b id=k-up>–</b><span>cameras online</span></div>
+<div class=kpi><b id=k-al>–</b><span>alerts since start</span></div>
+<div class=kpi><b id=k-ms>–</b><span>model time per frame (median)</span></div>
+<div class=kpi><b id=k-vr>–</b><span>false alarms stopped by the second look</span></div>
+<div class=kpi><b id=k-ut>–</b><span>running for</span></div>
+</section>
+<main><section class=cams id=cams></section>
+<aside><h2>Alerts</h2><div class=chips id=chips></div><div id=alerts><div class=empty>No alerts yet. People without a hard hat or vest show up here with a snapshot.</div></div></aside></main>
+<div id=lb><div><img alt=""><p></p></div></div>
 <script>
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nice = r => String(r).replace(/_/g,' ');
+const dur = s => { s=Math.floor(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h? h+'h '+m+'m' : m? m+'m '+(s%60)+'s' : s+'s'; };
+let filter = 'all', lastAlerts = [], alertingCams = new Set();
 async function tick(){
   try{
     const s = await (await fetch('/status')).json();
-    const up = s.cameras.filter(c=>c.connected).length;
-    const h = document.getElementById('health');
-    h.textContent = up + '/' + s.cameras.length + ' cameras up'; h.className = 'pill ' + (up==s.cameras.length?'ok':'bad');
-    const m = document.getElementById('mode');
-    m.textContent = s.shadow ? 'shadow mode: alerts logged, not sent' : 'live: alerts sent';
-    m.className = 'pill ' + (s.shadow ? 'shadow' : 'ok');
-    document.getElementById('perf').textContent = 'model ' + s.inference_ms_p50 + ' ms/frame · verifier stopped ' + s.verifier_rejected + ' of ' + s.verifier_checked;
-    const box = document.getElementById('cams');
-    for (const c of s.cameras){
-      let el = document.getElementById('cam-'+c.id);
+    const cams = s.cameras, up = cams.filter(c=>c.connected).length;
+    const h = $('health'); h.textContent = up + ' of ' + cams.length + ' cameras online'; h.className = 'pill ' + (up==cams.length?'ok':'bad');
+    const m = $('mode'); m.textContent = s.shadow ? 'shadow mode · alerts logged, not sent' : 'live · alerts sent'; m.className = 'pill ' + (s.shadow?'warn':'ok');
+    $('model').textContent = 'model ' + s.model;
+    $('k-up').textContent = up + ' / ' + cams.length;
+    $('k-al').textContent = cams.reduce((a,c)=>a+c.alerts,0);
+    $('k-ms').textContent = s.inference_ms_p50 + ' ms';
+    $('k-vr').textContent = s.verifier_rejected + ' of ' + s.verifier_checked;
+    $('k-ut').textContent = dur(s.uptime_s);
+    const box = $('cams');
+    for (const c of cams){
+      let el = $('cam-'+c.id);
       if(!el){ el = document.createElement('div'); el.className='cam'; el.id='cam-'+c.id;
-        el.innerHTML = '<img alt="">'+'<div class=meta></div>'; box.appendChild(el); }
-      el.querySelector('img').src = '/cameras/' + encodeURIComponent(c.id) + '/live.jpg?t=' + Date.now();
-      el.querySelector('.meta').innerHTML = '<span><b>' + esc(c.id) + '</b> · ' + (c.connected?'up':'DOWN') + '</span><span>' +
-        c.analysed_fps_10s + ' fps · p95 ' + c.latency_ms_p95 + ' ms · alerts <b>' + c.alerts + '</b></span>';
+        el.innerHTML = '<div class=title><i class=dot></i><b></b><em></em></div><div class=view><img alt=""><div class=off></div></div><div class=stats></div>';
+        box.appendChild(el); }
+      el.classList.toggle('down', !c.connected); el.classList.toggle('alerting', alertingCams.has(c.id));
+      el.querySelector('.title b').textContent = c.id;
+      el.querySelector('.title em').textContent = alertingCams.has(c.id) ? 'violation in the last minute' : '';
+      el.querySelector('.off').innerHTML = 'Camera offline · reconnecting<small>' + esc(c.last_error || 'no frames yet') + '</small>';
+      if (c.connected) el.querySelector('img').src = '/cameras/' + encodeURIComponent(c.id) + '/live.jpg?t=' + Date.now();
+      el.querySelector('.stats').innerHTML =
+        '<div><b>' + c.served_fps_10s + '</b>fps checked</div><div><b>' + c.latency_ms_p95 + ' ms</b>p95 delay</div>' +
+        '<div><b>' + c.reconnects + '</b>reconnects</div><div><b>' + c.alerts + '</b>alerts</div>';
     }
-  }catch(e){}
+  }catch(e){ $('health').textContent='service unreachable'; $('health').className='pill bad'; }
+}
+function render(){
+  const rules = [...new Set(lastAlerts.map(x=>x.rule))];
+  $('chips').innerHTML = rules.length ? ['all',...rules].map(r => '<button class="chip' + (r==filter?' on':'') + '" data-r="' + esc(r) + '">' +
+    esc(r=='all'?'all':nice(r)) + ' · ' + (r=='all'?lastAlerts.length:lastAlerts.filter(x=>x.rule==r).length) + '</button>').join('') : '';
+  const shown = lastAlerts.filter(x => filter=='all' || x.rule==filter);
+  if (!shown.length) return;
+  $('alerts').innerHTML = shown.map(x => '<div class=al><img loading=lazy src="/snapshots/' + encodeURIComponent(x.snapshot) + '" data-cap="' +
+    esc(nice(x.rule) + ' · ' + x.camera_id + ' · ' + x.at_utc.replace('T',' ').slice(0,19) + ' UTC') + '"><div><b>' + esc(nice(x.rule)) +
+    '</b><span>' + esc(x.camera_id) + '</span><span>' + esc(x.at_utc.replace('T',' ').slice(0,19)) + ' UTC' + (x.shadow?' · shadow':'') + '</span></div></div>').join('');
 }
 async function alerts(){
   try{
-    const a = await (await fetch('/alerts?limit=20')).json();
-    if(!a.length) return;
-    document.getElementById('alerts').innerHTML = a.map(x => '<div class=al><img src="/snapshots/' + encodeURIComponent(x.snapshot) +
-      '"><div><b>' + esc(x.rule.replace('_',' ')) + '</b><br><span>' + esc(x.camera_id) + ' · ' + esc(x.at_utc.replace('T',' ').slice(0,19)) +
-      (x.shadow?' · shadow':'') + '</span></div></div>').join('');
+    lastAlerts = await (await fetch('/alerts?limit=60')).json();
+    const now = Date.now(); alertingCams = new Set(lastAlerts.filter(x => now - Date.parse(x.at_utc) < 60000).map(x=>x.camera_id));
+    render();
   }catch(e){}
 }
+$('chips').onclick = e => { const r = e.target.dataset.r; if (r){ filter = r; render(); } };
+$('alerts').onclick = e => { if (e.target.tagName=='IMG'){ $('lb').querySelector('img').src = e.target.src; $('lb').querySelector('p').textContent = e.target.dataset.cap; $('lb').style.display='grid'; } };
+$('lb').onclick = () => $('lb').style.display='none';
+document.onkeydown = e => { if (e.key=='Escape') $('lb').style.display='none'; };
 tick(); alerts(); setInterval(tick, 1000); setInterval(alerts, 3000);
 </script></body></html>"""
 

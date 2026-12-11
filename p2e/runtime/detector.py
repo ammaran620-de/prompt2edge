@@ -68,6 +68,7 @@ class OpenVINODetector:
         meta_file = xml.parent / "metadata.yaml"
         meta = yaml.safe_load(meta_file.read_text()) if meta_file.exists() else {}
         self.names = {int(k): v for k, v in (meta.get("names") or {}).items()}
+        self.label = meta.get("p2e_label") or xml.parent.name
         size = meta.get("imgsz") or [640, 640]
         self.model_size = int(size[0] if isinstance(size, (list, tuple)) else size)
         self.imgsz = imgsz or self.model_size
