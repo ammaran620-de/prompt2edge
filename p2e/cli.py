@@ -1,5 +1,11 @@
-"""Command line for building a detector for a new client.
+"""Prompt2Edge command line.
 
+Run it:
+  p2e demo                                  # bundled model + sample camera, dashboard on :8080
+  p2e init site.yaml                        # write a site config for your own cameras
+  p2e serve --site site.yaml [--port 8080]  # run your cameras
+
+Build a new detector (needs: pip install "prompt2edge[train]"):
   python -m p2e.cli autolabel --spec configs/my.yaml (--images DIR | --videos DIR) --out work/my_ds
   python -m p2e.cli train     --data work/my_ds/data.yaml --name my_det [--epochs 30]
   python -m p2e.cli export    --weights work/train/my_det/weights/best.pt --data work/my_ds/data.yaml
@@ -51,8 +57,47 @@ def cmd_export(a) -> None:
 def cmd_serve(a) -> None:
     import uvicorn
 
-    os.environ["P2E_SITE"] = a.site
-    uvicorn.run("p2e.service:app", host=a.host, port=a.port, log_level="info")
+    os.environ["P2E_SITE"] = str(Path(a.site).resolve())
+    print(f"Prompt2Edge dashboard: http://localhost:{a.port}/   (health: /health, metrics: /metrics)")
+    uvicorn.run("p2e.service:app", host=a.host, port=a.port, log_level="warning")
+
+
+SITE_TEMPLATE = """# Prompt2Edge site config. One site = one detector + its rules + a list of cameras.
+spec: builtin             # bundled PPE spec (classes, thresholds, rules); or a path to your own
+model: builtin            # bundled YOLO26s INT8 OpenVINO model; or a path to an exported model folder
+analysis_fps: 5           # analysed frames per second per camera
+motion: true              # skip the model on static scenes (with a keep-alive every 2 s)
+verify: true              # zoomed second look before any alert
+shadow: {shadow}            # true = log alerts for review but send nothing (first weeks on a new site)
+alerts_dir: {alerts}
+webhook_url: null         # e.g. https://your-vms/hooks/p2e (POSTs one JSON per alert)
+cameras:
+  - id: {cam_id}
+    source: {source}
+  # - id: gate-02
+  #   source: rtsp://user:pass@192.168.1.64:554/Streaming/Channels/102   # use the camera's sub-stream
+  #   rules: [no_helmet, no_vest]                                         # default: all rules
+"""
+
+
+def cmd_init(a) -> None:
+    out = Path(a.path)
+    if out.exists() and not a.force:
+        raise SystemExit(f"{out} exists (use --force to overwrite)")
+    from p2e.assets import DEMO_VIDEO
+    out.write_text(SITE_TEMPLATE.format(shadow="true ", alerts="runs/alerts", cam_id="demo-01", source=DEMO_VIDEO))
+    print(f"wrote {out}: edit the cameras, then run  p2e serve --site {out}")
+
+
+def cmd_demo(a) -> None:
+    from p2e.assets import DEMO_VIDEO
+    work = Path(a.workdir)
+    work.mkdir(parents=True, exist_ok=True)
+    site = work / "demo_site.yaml"
+    site.write_text(SITE_TEMPLATE.format(shadow="true ", alerts=str((work / "alerts").resolve()),
+                                         cam_id="demo-01", source=DEMO_VIDEO))
+    a.site = str(site)
+    cmd_serve(a)
 
 
 def main() -> None:
@@ -91,7 +136,18 @@ def main() -> None:
     s.add_argument("--imgsz", type=int, default=640)
     s.set_defaults(fn=cmd_export)
 
-    s = sub.add_parser("serve")
+    s = sub.add_parser("demo", help="run the bundled model on the bundled sample clip")
+    s.add_argument("--host", default="0.0.0.0")
+    s.add_argument("--port", type=int, default=8080)
+    s.add_argument("--workdir", default="p2e-demo")
+    s.set_defaults(fn=cmd_demo)
+
+    s = sub.add_parser("init", help="write a site config to edit")
+    s.add_argument("path", nargs="?", default="site.yaml")
+    s.add_argument("--force", action="store_true")
+    s.set_defaults(fn=cmd_init)
+
+    s = sub.add_parser("serve", help="run the engine and dashboard for a site config")
     s.add_argument("--site", required=True)
     s.add_argument("--host", default="0.0.0.0")
     s.add_argument("--port", type=int, default=8080)

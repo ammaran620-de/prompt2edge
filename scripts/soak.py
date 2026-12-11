@@ -36,7 +36,7 @@ def run(model: str, videos: list[Path], file_cams: int, minutes: float, out_dir:
     cams = [CameraConfig(id=f"file{i:02d}", source=str(videos[i % len(videos)])) for i in range(file_cams)]
     cams.append(CameraConfig(id="net00", source=f"http://127.0.0.1:{PORT}/cam"))
     shutil.rmtree(out_dir, ignore_errors=True)
-    cfg = SiteConfig(spec=str(ROOT / "configs" / "construction_ppe.yaml"), model=model, cameras=cams,
+    cfg = SiteConfig(spec=str(ROOT / "p2e" / "assets" / "ppe.yaml"), model=model, cameras=cams,
                      analysis_fps=5, motion=True, verify=True, alerts_dir=str(out_dir))
     eng = Engine(cfg).start()
     proc = psutil.Process()
@@ -79,8 +79,8 @@ if __name__ == "__main__":
     import argparse
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", required=True)
-    ap.add_argument("--videos", required=True)
+    ap.add_argument("--model", default=str(ROOT / "p2e" / "assets" / "model"))
+    ap.add_argument("--videos", default=str(ROOT / "data" / "substreams"))
     ap.add_argument("--file-cams", type=int, default=4)
     ap.add_argument("--minutes", type=float, default=20)
     a = ap.parse_args()

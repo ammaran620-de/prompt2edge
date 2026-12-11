@@ -162,29 +162,33 @@ def step_eval(_):
                    "hardware": hardware()})
 
 
-def step_export(_):
+def step_export(args):
     from ultralytics import YOLO
 
     from p2e.config import load_spec
     from p2e.datasets import CONSTRUCTION_PPE_MAP
     from p2e.evaluate import evaluate, yolo_predictor
     spec = load_spec(SPEC)
-    best = WORK / "train" / "edge_auto" / "weights" / "best.pt"
-    out = []
-    targets = [("onnx", {"format": "onnx", "simplify": True}),
-               ("openvino_fp32", {"format": "openvino"}),
-               ("openvino_int8", {"format": "openvino", "int8": True,
-                                  "data": str(WORK / "autolabel_ppe" / "data.yaml"), "fraction": 1.0})]
-    for label, kw in targets:
-        t = time.perf_counter()
-        path = YOLO(str(best)).export(imgsz=640, **kw)
-        secs = time.perf_counter() - t
-        size = sum(p.stat().st_size for p in Path(path).rglob("*")) if Path(path).is_dir() else Path(path).stat().st_size
-        m = evaluate(yolo_predictor(path), test_images(), CONSTRUCTION_PPE_MAP, spec.class_names,
-                     f"edge_auto {label}")
-        m.update({"export_seconds": round(secs, 1), "size_mb": round(size / 1e6, 2), "path": str(path)})
-        out.append(m)
-    write("export", {"note": "INT8 calibration uses the auto-labelled training images only", "results": out,
+    prev = json.loads((RESULTS / "export.json").read_text()).get("results", []) if (RESULTS / "export.json").exists() else []
+    out = {r["model"]: r for r in prev}
+    # INT8 calibration uses each model's own training images (teacher-labelled or human-labelled).
+    for run, calib in [("edge_auto", "autolabel_ppe"), ("edge_human", "human_ppe")]:
+        if args.only and run != args.only:
+            continue
+        best = WORK / "train" / run / "weights" / "best.pt"
+        targets = [("onnx", {"format": "onnx", "simplify": True}),
+                   ("openvino_fp32", {"format": "openvino"}),
+                   ("openvino_int8", {"format": "openvino", "int8": True,
+                                      "data": str(WORK / calib / "data.yaml"), "fraction": 1.0})]
+        for label, kw in targets:
+            t = time.perf_counter()
+            path = YOLO(str(best)).export(imgsz=640, **kw)
+            secs = time.perf_counter() - t
+            size = sum(p.stat().st_size for p in Path(path).rglob("*")) if Path(path).is_dir() else Path(path).stat().st_size
+            m = evaluate(yolo_predictor(path), test_images(), CONSTRUCTION_PPE_MAP, spec.class_names, f"{run} {label}")
+            m.update({"export_seconds": round(secs, 1), "size_mb": round(size / 1e6, 2), "path": str(path)})
+            out[m["model"]] = m
+    write("export", {"note": "INT8 calibration uses each model's own training images only", "results": list(out.values()),
                      "hardware": hardware()})
 
 
@@ -195,7 +199,8 @@ def step_rules(_):
 
 def step_capacity(args):
     from scripts.capacity import run_capacity
-    write("capacity", {**run_capacity(WORK, DATA / "substreams", SPEC, seconds=args.seconds), "hardware": hardware()})
+    write("capacity", {**run_capacity(WORK, DATA / "substreams", ROOT / "p2e" / "assets" / "ppe.yaml", seconds=args.seconds),
+                       "hardware": hardware()})
 
 
 def step_report(_):

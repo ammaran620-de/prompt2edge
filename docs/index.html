@@ -1,109 +1,125 @@
 <!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
-<title>Prompt2Edge: new CCTV detectors from a text prompt, on a plain CPU</title>
-<meta name=description content="Type a safety rule, get a detector that runs on the CPU boxes clients already own. Measured, reproducible, open source.">
+<title>Prompt2Edge: PPE and forklift safety alerts on the CPUs you already have</title>
+<meta name=description content="Hard hat, vest and forklift-proximity alerts from existing CCTV, on a plain CPU. pip install, one command, live dashboard.">
 <style>
-:root{--ink:#14161a;--muted:#5b6270;--line:#e3e6eb;--accent:#0b6e4f;--bg:#fafbfc}
-*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:#fff}
-header{background:var(--ink);color:#fff;padding:56px 24px 40px}.wrap{max-width:1060px;margin:0 auto}
-h1{font-size:clamp(28px,4vw,44px);line-height:1.15;margin:0 0 12px}header p{color:#c9ced8;font-size:19px;max-width:760px;margin:0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:32px}
-.stat{background:#1f232a;border-radius:10px;padding:16px}.stat b{display:block;font-size:30px;color:#7be0b5}.stat span{color:#c9ced8;font-size:14px}
-section{padding:36px 24px;border-bottom:1px solid var(--line)}h2{font-size:24px;margin:0 0 12px}
+:root{--ink:#14161a;--muted:#5b6270;--line:#e3e6eb;--accent:#0b6e4f;--bg:#f6f7f9}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:#fff}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header{background:#0f1115;color:#fff;padding:48px 0 36px}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.1;margin:0 0 14px}header p.lead{color:#c9ced8;font-size:20px;max-width:760px;margin:0 0 22px}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;align-items:start}
+video{width:100%;border-radius:12px;border:1px solid #2a2f3a;background:#000}
+.stats{display:grid;gap:12px}.stat{background:#181c23;border:1px solid #262b35;border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:34px;line-height:1.1;color:#7be0b5}.stat span{color:#c9ced8;font-size:14px}
+.btns{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}.btn{display:inline-block;padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}
+.btn.p{background:#7be0b5;color:#0f1115}.btn.s{border:1px solid #3a404c;color:#e7e9ee}
+section{padding:40px 0;border-bottom:1px solid var(--line)}h2{font-size:26px;margin:0 0 14px}h3{font-size:18px;margin:22px 0 8px}
 p,li{max-width:820px}.muted{color:var(--muted);font-size:14px}
-table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:block;overflow-x:auto}
+pre{background:#0f1115;color:#e7e9ee;border-radius:10px;padding:16px;overflow-x:auto;font-size:14px;line-height:1.5}
+code{background:#eef0f3;border-radius:4px;padding:1px 5px;font-size:14px}pre code{background:none;padding:0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px}.card b{display:block;margin-bottom:4px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
 th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;white-space:nowrap}th{background:var(--bg)}
-.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}.flow div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px}
-.flow i{color:var(--muted);font-style:normal}code,pre{background:#f3f4f6;border-radius:6px}pre{padding:14px;overflow-x:auto;font-size:13px}
-.gallery img{width:32%;min-width:240px;margin:4px;border-radius:6px;border:1px solid var(--line)}.demo{max-width:100%;border-radius:8px}
-a{color:var(--accent)}.btn{display:inline-block;margin-top:22px;background:#7be0b5;color:var(--ink);padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+figure{margin:0}figure img{width:100%;border-radius:8px;border:1px solid var(--line)}figcaption{font-size:13px;color:var(--muted)}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0}summary{cursor:pointer;font-weight:600}
+a{color:var(--accent)}@media(max-width:860px){.hero{grid-template-columns:1fr}}
 </style></head><body>
 <header><div class=wrap>
 <h1>Prompt2Edge</h1>
-<p>Type a safety rule in plain words. Get a detector trained on your own camera footage, compressed to INT8, running live on the CPU boxes clients already own, with alerts a human can trust.</p>
-<div class=stats><div class=stat><b>6</b><span>cameras at 5 analysed fps each on one 4-core CPU, no GPU (4 with the motion gate off)</span></div><div class=stat><b>92.1%</b><span>of the human-labelled model&#x27;s accuracy, with no hand-labelled training images</span></div><div class=stat><b>+10.1 pts</b><span>mAP@50 above its own teacher, at a tenth of the teacher&#x27;s CPU cost</span></div><div class=stat><b>33 ms</b><span>per frame with OpenVINO INT8 on CPU, 10 MB model</span></div></div>
-<a class=btn href="https://github.com/ammaran620-de/prompt2edge">View the code on GitHub</a>
+<p class=lead>Hard hat, vest and forklift-proximity alerts from the CCTV cameras a site already has, running on a plain CPU. Install it with pip, point it at your cameras, and it alerts only after a second look.</p>
+<div class=hero>
+<div><video src="assets/demo.mp4" poster="assets/demo_poster.jpg" autoplay muted loop playsinline controls></video>
+<p class=muted style="color:#9aa3b2">The engine's real alert logic on the bundled sample clip (76 s of workers in hard hats and vests).
+Green means compliant. Alerts raised: <b style="color:#fff">0</b>; the second look stopped 7 would-be false alarms.</p></div>
+<div class=stats><div class=stat><b>89.8%</b><span>detection accuracy (mAP@50) of the shipped INT8 model on 200 held-out construction images</span></div><div class=stat><b>8</b><span>cameras on one 4-core CPU with no GPU, at the 4.5 fps pass mark (6 with headroom, 4 with every frame analysed)</span></div><div class=stat><b>88%</b><span>of no-hard-hat alerts are real violations (85% for no vest), checked person by person on held-out images</span></div></div>
+</div>
+<div class=btns><a class="btn p" href="#install">Install</a><a class="btn s" href="https://github.com/ammaran620-de/prompt2edge">Code on GitHub</a></div>
 </div></header>
 
-<section><div class=wrap>
-<h2>The problem it solves</h2>
-<p>Video analytics companies get the same two requests from every new client: "can it also detect <i>this</i>?", and "can it run on what we already have?". The first usually means days of labelling images by hand. The second usually means a GPU the client did not budget for. Prompt2Edge turns a written request into a working detector without hand labels, and proves on a measured CPU how many cameras that detector can watch in real time.</p>
-<div class=flow><div>1. Text prompts<br><i>"safety vest", "hard hat"</i></div><div>→</div><div>2. Open-vocabulary teacher<br><i>labels the client's own frames</i></div><div>→</div>
-<div>3. Distilled edge model<br><i>YOLO26s, trained on those labels</i></div><div>→</div><div>4. INT8 export<br><i>OpenVINO / ONNX</i></div><div>→</div>
-<div>5. Multi-camera engine<br><i>motion gate, tracking, rules</i></div><div>→</div><div>6. Crop verifier<br><i>second look before alerting</i></div><div>→</div><div>7. Alerts<br><i>JSON, snapshot, webhook, /metrics</i></div></div>
+<section id=install><div class=wrap>
+<h2>Install and run</h2>
+<p>Runs on Linux, Windows or macOS with Python 3.10 or newer. No GPU and no PyTorch: the shipped model is a 10 MB OpenVINO INT8 file.</p>
+<pre><code>pip install git+https://github.com/ammaran620-de/prompt2edge
+p2e demo                      # bundled model + sample camera, dashboard at http://localhost:8080
+
+p2e init site.yaml            # write a config, add your RTSP sub-streams
+p2e serve --site site.yaml</code></pre>
+<p>Or with Docker, which needs no Python on the host:</p>
+<pre><code>git clone https://github.com/ammaran620-de/prompt2edge.git && cd prompt2edge
+docker compose up             # dashboard at http://localhost:8080</code></pre>
+<p class=muted>Every push runs three checks in GitHub Actions: the tests on Python 3.10 to 3.13, a fresh <code>pip install</code> of the built package followed by <code>p2e demo</code> and a health check, and a Docker build with the same health check.</p>
 </div></section>
 
 <section><div class=wrap>
-<h2>Model choice, with numbers</h2>
-<p>This is knowledge distillation, the standard way production vision teams ship: a large open-vocabulary model is accurate but far too slow for many live cameras, so it only labels footage, and a compact detector learns from those labels and serves the cameras. Both models were chosen by measurement, not habit.</p>
-<p><b>Teacher.</b> Candidates scored on 80 human-labelled images from the training split. The 200-image test set was not used for any choice.</p>
-<table><thead><tr><th>Teacher candidate</th><th>mAP@50 (held-in validation)</th><th>s / image (CPU)</th></tr></thead><tbody><tr><td>yoloe-11l-seg.pt</td><td>70.3%</td><td>0.31</td></tr><tr><td>yoloe-26l-seg.pt</td><td>70.9%</td><td>0.33</td></tr><tr><td>yoloe-26x-seg.pt <b>(chosen)</b></td><td>79.8%</td><td>0.67</td></tr></tbody></table>
-<p>Each teacher scores its classes on a different scale, so a fixed cut-off can starve a class of labels. Per-class thresholds were set for best F1 on the same 80 images. Those 80 labelled images are the only human input in the whole pipeline; none of them trains the edge model.</p>
-<table><thead><tr><th>Class</th><th>Teacher threshold</th><th>Precision</th><th>Recall</th></tr></thead><tbody><tr><td>person</td><td>0.60</td><td>99.4%</td><td>93.7%</td></tr><tr><td>helmet</td><td>0.03</td><td>91.9%</td><td>87.2%</td></tr><tr><td>vest</td><td>0.02</td><td>87.2%</td><td>62.6%</td></tr><tr><td>forklift</td><td>0.05</td><td>55.0%</td><td>78.6%</td></tr></tbody></table>
-<p><b>Edge model.</b> Bigger is more accurate but costs cameras: per-frame CPU time sets how many streams one box can serve. YOLO26s is four times the size of the nano model at about twice its cost; the medium model would cut camera capacity by about 2.4 times again.</p>
-<table><thead><tr><th>Edge architecture</th><th>Parameters</th><th>ms / frame (PyTorch FP32, CPU)</th></tr></thead><tbody><tr><td>yolo11n.pt</td><td>2.6 M</td><td>38</td></tr><tr><td>yolo26n.pt</td><td>2.6 M</td><td>33</td></tr><tr><td>yolo26s.pt <b>(chosen)</b></td><td>10.0 M</td><td>75</td></tr><tr><td>yolo26m.pt</td><td>21.9 M</td><td>178</td></tr></tbody></table>
+<h2>What it does</h2>
+<div class=grid3>
+<div class=card><b>Safety rules</b>No hard hat, no vest, person near a forklift, person inside a drawn zone. Per-camera rule lists and zones in one YAML file.</div>
+<div class=card><b>Alerts people trust</b>A rule must hold in 5 of the last 8 analysed frames, then a zoomed second look re-checks the person before anything is sent. One alert per person per 30 s.</div>
+<div class=card><b>Many cameras, one CPU</b>A thread per camera, newest frame wins, a motion gate skips empty scenes, and cameras reconnect on their own after a network drop.</div>
+<div class=card><b>Live dashboard</b>Annotated live view per camera, alert feed with snapshots, and a shadow-mode badge.</div>
+<div class=card><b>Fits existing systems</b>Webhook per alert (JSON), JSON Lines log, snapshots, Prometheus <code>/metrics</code> and <code>/health</code> for Docker or a load balancer.</div>
+<div class=card><b>Shadow mode</b>For the first weeks on a new site, alerts are logged for review and nothing is sent, so precision can be checked on that site before going live.</div>
+</div>
 </div></section>
 
 <section><div class=wrap>
-<h2>1. A detector with zero human labels</h2>
-<p>The 800 training images of the public Construction-PPE dataset were labelled only by the teacher, from text prompts. No human label was used to train the edge model; 80 labelled images from the training split were used only to choose the teacher and its thresholds. The human labels were used for two things only: training a baseline with the same recipe, and scoring every model on 200 held-out images that no model trained or tuned on.</p>
-<table><thead><tr><th>Model</th><th>mAP@50</th><th>mAP@50-95</th><th>AP50 person</th><th>AP50 helmet</th><th>AP50 vest</th><th>AP50 forklift</th><th>ms / image (CPU)</th></tr></thead><tbody><tr><td>Open-vocabulary teacher (YOLOE-26X, text prompts, labels only)</td><td>72.5%</td><td>55.6%</td><td>97.1%</td><td>83.2%</td><td>63.8%</td><td>46.0%</td><td>661</td></tr><tr><td>Distilled edge model, YOLO26s, trained on teacher labels</td><td>82.7%</td><td>61.0%</td><td>96.6%</td><td>86.4%</td><td>78.9%</td><td>68.7%</td><td>71</td></tr><tr><td>Same YOLO26s trained on human labels (baseline)</td><td>89.8%</td><td>71.5%</td><td>96.7%</td><td>87.7%</td><td>92.8%</td><td>81.9%</td><td>71</td></tr></tbody></table>
-<p>The distilled model scores higher than the teacher that labelled its data. A likely reason: the teacher's mistakes vary from image to image, so a detector trained on 800 of them learns the common pattern and averages much of that noise away. The gap to the human-labelled baseline sits mostly in the vest and forklift classes, the two the teacher labels worst; those are where a small human-checked set would pay off first.</p>
-<p class=muted>Teacher labelling: 800 images in 803 s on CPU, {&#x27;person&#x27;: 1838, &#x27;helmet&#x27;: 1178, &#x27;vest&#x27;: 1122, &#x27;forklift&#x27;: 364} boxes, human labels used: 0.
-Both edge models: YOLO26s, 640 px, 25 epochs, seed 0, same train/validation split.</p>
+<h2>Alerts on real site images</h2>
+<p>The full pipeline (detector, rules, zoomed second look) on held-out Construction-PPE test images it never trained on. 5 of these 6 examples match the human labels exactly; the last one is a mixed case. Across all 200 test images, 88% of no-hard-hat alerts and 85% of no-vest alerts were real violations.</p>
+<div class=gallery><figure><img src='assets/alert_1.jpg' alt='alert example' loading=lazy><figcaption>matches the human labels</figcaption></figure><figure><img src='assets/alert_2.jpg' alt='alert example' loading=lazy><figcaption>matches the human labels</figcaption></figure><figure><img src='assets/alert_3.jpg' alt='alert example' loading=lazy><figcaption>matches the human labels</figcaption></figure><figure><img src='assets/alert_4.jpg' alt='alert example' loading=lazy><figcaption>matches the human labels</figcaption></figure><figure><img src='assets/alert_5.jpg' alt='alert example' loading=lazy><figcaption>matches the human labels</figcaption></figure><figure><img src='assets/alert_6.jpg' alt='alert example' loading=lazy><figcaption>mixed: not every alert matches the human labels</figcaption></figure></div>
 </div></section>
 
 <section><div class=wrap>
-<h2>2. Fast enough for a CPU</h2>
-<table><thead><tr><th>Runtime</th><th>mAP@50</th><th>ms / image (batch 1)</th><th>Model size</th></tr></thead><tbody><tr><td>PyTorch FP32 (.pt)</td><td>82.7%</td><td>71</td><td>–</td></tr><tr><td>ONNX Runtime FP32</td><td>82.2%</td><td>74</td><td>38.2 MB</td></tr><tr><td>OpenVINO FP32</td><td>82.3%</td><td>30</td><td>38.3 MB</td></tr><tr><td>OpenVINO INT8</td><td>82.0%</td><td>33</td><td>10.4 MB</td></tr></tbody></table>
-<p>INT8 keeps accuracy within a point and makes the model about four times smaller, but on this CPU it is barely faster than the default OpenVINO build. Timing the network alone (OpenVINO, batch 1, median of 200 runs): true FP32 54.2 ms, default 24.4 ms, INT8 22.5 ms. This Xeon has AMX, so OpenVINO already runs the FP32 model in bfloat16 by default; that, not INT8, is where the 2x comes from here. INT8 still buys a model four times smaller.</p>
-<p class=muted>Latency is one frame at a time on the hardware below, so it matches how a single camera frame is served. INT8 calibration used auto-labelled training images only.</p>
+<h2>Measured, not claimed</h2>
+<p>All numbers below come from scripts in the repo and the JSON files they write in <code>results/</code>. Test images are the 200 human-labelled validation images of the public Construction-PPE dataset; nothing was trained or tuned on them.</p>
+
+<h3>Detection accuracy</h3>
+<div class=tw><table><thead><tr><th>Model</th><th>mAP@50</th><th>mAP@50-95</th><th>AP50 person</th><th>AP50 helmet</th><th>AP50 vest</th><th>AP50 forklift</th><th>Size</th></tr></thead><tbody><tr><td>Shipped model: YOLO26s, OpenVINO INT8</td><td>89.8%</td><td>70.8%</td><td>96.8%</td><td>87.8%</td><td>92.7%</td><td>82.2%</td><td>10.4 MB</td></tr><tr><td>Same model, OpenVINO FP32</td><td>89.7%</td><td>71.3%</td><td>96.8%</td><td>87.4%</td><td>92.8%</td><td>81.7%</td><td>38.3 MB</td></tr><tr><td>Same model, PyTorch FP32</td><td>89.8%</td><td>71.5%</td><td>96.7%</td><td>87.7%</td><td>92.8%</td><td>81.9%</td><td>–</td></tr></tbody></table></div>
+
+<h3>Alerts, person by person</h3>
+<p>Each labelled person is a violator, compliant, or unknown (occluded; left out). The threshold for each class and the rule overlaps were tuned on 80 held-in training images only (person 0.6, hard hat 0.35, vest 0.25).</p>
+<div class=tw><table><thead><tr><th>Alert</th><th>Pipeline</th><th>Precision</th><th>Recall</th><th>False alarms</th><th>Violators in labels</th></tr></thead><tbody><tr><td>No hard hat</td><td>detector + rule</td><td>85.2%</td><td>78.9%</td><td>24</td><td>175</td></tr><tr><td>No hard hat</td><td>+ zoomed second look</td><td>88.1%</td><td>76.0%</td><td>18</td><td>175</td></tr><tr><td>No vest</td><td>detector + rule</td><td>85.0%</td><td>75.2%</td><td>16</td><td>121</td></tr><tr><td>No vest</td><td>+ zoomed second look</td><td>85.2%</td><td>71.1%</td><td>15</td><td>121</td></tr></tbody></table></div>
+<p class=muted>Still images have no debounce. On video a rule must also hold in 5 of 8 frames, which removes one-frame mistakes, so these still-image numbers are the harder test.</p>
+
+<h3>Cameras per CPU</h3>
+<p>Simulated cameras play public CCTV sample clips at 640×360, 15 fps (a typical analytics sub-stream), in real time. A level passes when every camera is served at 4.5 fps or more with p95 latency under 1 s. Decoding, tracking, rules, the second look, alert writing and the live view all run inside the measured process, using the shipped runtime and model.</p>
+<div class=tw><table><thead><tr><th>Cameras</th><th>Motion gate</th><th>Keeps up?</th><th>Min fps served</th><th>p95 latency ms</th><th>CPU (400% = all 4 cores)</th></tr></thead><tbody><tr><td>1</td><td>off</td><td>yes</td><td>5.00</td><td>109</td><td>77%</td></tr><tr><td>2</td><td>off</td><td>yes</td><td>4.90</td><td>109</td><td>147%</td></tr><tr><td>4</td><td>off</td><td>yes</td><td>4.90</td><td>252</td><td>296%</td></tr><tr><td>6</td><td>off</td><td>no</td><td>4.20</td><td>353</td><td>338%</td></tr><tr><td>1</td><td>on</td><td>yes</td><td>4.90</td><td>103</td><td>65%</td></tr><tr><td>2</td><td>on</td><td>yes</td><td>4.90</td><td>146</td><td>101%</td></tr><tr><td>4</td><td>on</td><td>yes</td><td>4.90</td><td>212</td><td>205%</td></tr><tr><td>6</td><td>on</td><td>yes</td><td>4.80</td><td>286</td><td>297%</td></tr><tr><td>8</td><td>on</td><td>yes</td><td>4.50</td><td>372</td><td>309%</td></tr><tr><td>12</td><td>on</td><td>no</td><td>0.90</td><td>390</td><td>354%</td></tr></tbody></table></div>
+<p>Soak test: 5 cameras for 20 minutes. Memory went from 333 MB to 348 MB. A network camera was killed mid-run and restarted (like a camera or NVR reboot) and reconnected on its own: pass.</p>
+
+<h3>Speed of the model itself</h3>
+<p>Network only, one frame, OpenVINO on this CPU: FP32 55.6 ms, default build 25.3 ms. This Xeon has AMX, so OpenVINO already runs in bfloat16 by default; INT8 matches that speed here and makes the model four times smaller (10 MB vs 38 MB) with the same accuracy.</p>
 </div></section>
 
 <section><div class=wrap>
-<h2>3. Cameras per CPU box</h2>
-<p>Each simulated camera plays a public CCTV-style clip at 640×360, 15 fps (a typical analytics sub-stream), paced to real time. The engine must serve every camera at 5 analysed frames per second with p95 latency under 1 second. Decoding, tracking, rules, the verifier and alert writing all run inside the measured process.</p>
-<p><b>Result: 4 cameras without the motion gate, 6 cameras with it</b> on one 4-core CPU.</p>
-<table><thead><tr><th>Cameras</th><th>Motion gate</th><th>Real time?</th><th>Min fps served</th><th>p95 latency ms</th><th>Frames sent to model</th><th>CPU (all cores = 100% each)</th></tr></thead><tbody><tr><td>1</td><td>off</td><td>pass</td><td>5.00</td><td>102</td><td>100.0%</td><td>72%</td></tr><tr><td>2</td><td>off</td><td>pass</td><td>5.00</td><td>106</td><td>100.0%</td><td>149%</td></tr><tr><td>4</td><td>off</td><td>pass</td><td>4.90</td><td>181</td><td>100.0%</td><td>258%</td></tr><tr><td>6</td><td>off</td><td>fail</td><td>4.30</td><td>310</td><td>100.0%</td><td>364%</td></tr><tr><td>1</td><td>on</td><td>pass</td><td>5.00</td><td>102</td><td>100.0%</td><td>72%</td></tr><tr><td>2</td><td>on</td><td>pass</td><td>4.90</td><td>151</td><td>76.8%</td><td>110%</td></tr><tr><td>4</td><td>on</td><td>pass</td><td>4.90</td><td>212</td><td>74.8%</td><td>211%</td></tr><tr><td>6</td><td>on</td><td>pass</td><td>4.70</td><td>285</td><td>81.4%</td><td>321%</td></tr><tr><td>8</td><td>on</td><td>fail</td><td>4.00</td><td>407</td><td>72.8%</td><td>344%</td></tr></tbody></table>
-<p>Soak test: 5 cameras for 20 minutes. Resident memory went from 1028 MB to 1037 MB; 956 alerts written (the public clips show people in everyday clothes, so nearly everyone breaks the PPE rules; the count shows the pipeline holding up under load, not a false-alarm rate); network camera killed and restarted mid-run (a camera or NVR reboot): reconnect pass.</p>
+<h2>On a Jetson or GPU server</h2>
+<p>The detector is a standard Ultralytics YOLO26s, so the same weights export to ONNX and then to a TensorRT engine, for example <code>yolo export model=best.pt format=engine half=True</code> on the Jetson itself, or <code>trtexec</code> from the ONNX file, or an <code>nvinfer</code> element in a DeepStream pipeline. The engine, rules, verifier and alerts do not depend on the backend: a TensorRT detector only has to return boxes, scores and classes like the OpenVINO one. This path is <b>not tested here</b>, because this project was built and measured on a machine with no GPU; the CPU numbers above are the ones measured.</p>
 </div></section>
 
 <section><div class=wrap>
-<h2>4. Fewer false alarms</h2>
-<p>Operators stop trusting a system that pages them for nothing. Before an alert goes out, the zoomed crop verifier re-checks the person at higher resolution, where small items like vests and hard hats are visible. Scored per person on the 200 held-out human-labelled images; people the labels mark as occluded are left out.</p>
-<table><thead><tr><th>Rule</th><th>Pipeline</th><th>Precision</th><th>Recall</th><th>False alarms</th><th>Violators in truth</th></tr></thead><tbody><tr><td>Worker without vest</td><td>full frame only</td><td>56.3%</td><td>85.1%</td><td>80</td><td>121</td></tr><tr><td>Worker without vest</td><td>+ zoomed crop verifier</td><td>80.0%</td><td>79.3%</td><td>24</td><td>121</td></tr><tr><td>Worker without hard hat</td><td>full frame only</td><td>80.7%</td><td>81.1%</td><td>34</td><td>175</td></tr><tr><td>Worker without hard hat</td><td>+ zoomed crop verifier</td><td>86.9%</td><td>76.0%</td><td>20</td><td>175</td></tr></tbody></table>
-<div class=gallery><img src='assets/alert_1.jpg' alt='alert snapshot'><img src='assets/alert_2.jpg' alt='alert snapshot'><img src='assets/alert_3.jpg' alt='alert snapshot'><img src='assets/alert_4.jpg' alt='alert snapshot'><img src='assets/alert_5.jpg' alt='alert snapshot'><img src='assets/alert_6.jpg' alt='alert snapshot'></div>
-<img class=demo src='assets/demo.gif' alt='live demo'>
+<h2>New detector from a text prompt</h2>
+<p>When a client asks for a new item, Prompt2Edge can build a first detector with no hand labels: an open-vocabulary model (YOLOE-26X) labels the client's frames from a text prompt, and the same YOLO26s learns from those labels. On this dataset that reaches 82.7% mAP@50, 92% of the human-labelled model, and 10 points above the teacher that made its labels. It is a fast first version, not the shipped model: vest and forklift are where hand-checked labels still win.</p>
+<div class=tw><table><thead><tr><th>Model</th><th>mAP@50</th><th>AP50 vest</th><th>AP50 forklift</th></tr></thead><tbody><tr><td>Teacher, YOLOE-26X with text prompts</td><td>72.5%</td><td>63.8%</td><td>46.0%</td></tr><tr><td>YOLO26s trained on teacher labels only</td><td>82.7%</td><td>78.9%</td><td>68.7%</td></tr><tr><td>YOLO26s trained on human labels (shipped)</td><td>89.8%</td><td>92.8%</td><td>81.9%</td></tr></tbody></table></div>
+<details><summary>How the models were chosen</summary>
+<p>Teacher candidates were scored on 80 held-in labelled images; the test set was not used for any choice.</p><div class=tw><table><thead><tr><th>Teacher candidate</th><th>mAP@50 (held-in)</th><th>s / image</th></tr></thead><tbody><tr><td>yoloe-11l-seg.pt</td><td>70.3%</td><td>0.31</td></tr><tr><td>yoloe-26l-seg.pt</td><td>70.9%</td><td>0.33</td></tr><tr><td>yoloe-26x-seg.pt (chosen)</td><td>79.8%</td><td>0.67</td></tr></tbody></table></div>
+<p>The edge architecture sets how many cameras one CPU can serve. YOLO26s is four times the size of the nano model at about twice its cost; the medium model would cut capacity by about 2.4 times again.</p><div class=tw><table><thead><tr><th>Architecture</th><th>Parameters</th><th>ms / frame (PyTorch FP32)</th></tr></thead><tbody><tr><td>yolo11n.pt</td><td>2.6 M</td><td>38</td></tr><tr><td>yolo26n.pt</td><td>2.6 M</td><td>33</td></tr><tr><td>yolo26s.pt (chosen)</td><td>10.0 M</td><td>75</td></tr><tr><td>yolo26m.pt</td><td>21.9 M</td><td>178</td></tr></tbody></table></div>
+<pre><code>pip install "prompt2edge[train] @ git+https://github.com/ammaran620-de/prompt2edge"
+p2e autolabel --spec my_spec.yaml --videos /footage --out work/my_ds
+p2e train --data work/my_ds/data.yaml --name my_det
+p2e export --weights work/train/my_det/weights/best.pt --data work/my_ds/data.yaml</code></pre>
+</details>
 </div></section>
 
 <section><div class=wrap>
-<h2>Built to run, not just to demo</h2>
+<h2>Limits</h2>
 <ul>
-<li>One thread per camera with automatic reconnect and back-off; newest frame wins, so analysis never lags behind live video.</li>
-<li>One scheduler batches frames from all cameras; the motion gate skips empty scenes, with a keep-alive so a still person is not missed.</li>
-<li>Debounced rules (k of n frames) and per-person cooldowns, so one bad frame never pages anyone.</li>
-<li>HTTP service: <code>/health</code> for Docker and load balancers, Prometheus <code>/metrics</code>, <code>/status</code>, <code>/alerts</code>, snapshots and a small live dashboard.</li>
-<li>Webhook delivery on its own thread with retries and a bounded queue, so a dead receiver cannot stall video.</li>
-<li>Unit and end-to-end tests run on every push in GitHub Actions on a plain CPU runner.</li>
+<li>The test set is public and mixes real and generated images. A new site needs its own check on its own cameras: run it in shadow mode first and review the alerts.</li>
+<li>Camera capacity was measured with public sample clips on the CPU below; real cameras, codecs and busy scenes will change it.</li>
+<li>On still images 24% of hard-hat violators and 29% of vest violators are missed, mostly small or partly hidden people.</li>
+<li>Ultralytics is AGPL-3.0, so this project is AGPL-3.0. Closed-source commercial use needs an Ultralytics licence.</li>
 </ul>
-<pre>git clone https://github.com/ammaran620-de/prompt2edge.git && cd prompt2edge
-pip install -r requirements.txt
-python scripts/select_models.py teacher      # teacher choice (also: thresholds, latency)
-python scripts/experiments.py all            # labels, training, accuracy, export, rules, capacity
-python scripts/ov_bench.py                   # network-only FP32 / bfloat16 / INT8 timing
-python scripts/soak.py --model work/train/edge_auto/weights/best_int8_openvino_model --videos data/substreams --minutes 20          # soak test with a network camera restart
-P2E_SITE=configs/site.example.yaml uvicorn p2e.service:app --port 8080</pre>
-</div></section>
-
-<section><div class=wrap>
-<h2>Honest limits</h2>
-<ul>
-<li>Accuracy is measured on a public dataset that mixes real and generated images. A new site needs its own check on its own footage before alerts go live; set <code>shadow: true</code> in the site config and the engine logs alerts for review without sending any.</li>
-<li>Capacity is measured on simulated cameras from public clips, on the CPU named below. Real cameras, codecs and scenes will change the numbers.</li>
-<li>The teacher is good at some items and weak at others; the per-class table shows where. Weak classes need a better prompt or a small human-checked set.</li>
-<li>Ultralytics components are AGPL-3.0, so this project is AGPL-3.0. Commercial closed-source use needs an Ultralytics licence.</li>
-</ul>
-<p class=muted>Measured on: Intel(R) Xeon(R) Processor @ 2.10GHz · 4 logical cores · no GPU · Ultralytics 8.4.233 · OpenVINO 2026.5.1-23908-ab249a03430-releases/2026/5.1. Page generated 11 Dec 2026 13:14 UTC from <code>results/*.json</code>.<br>
-Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0). Models: Ultralytics YOLOE-26X (teacher) and YOLO26s (edge model).</p>
+<p class=muted>Measured on Intel(R) Xeon(R) Processor @ 2.10GHz · 4 logical cores · no GPU · OpenVINO 2026.5.1. Page built 11 Dec 2026 14:43 UTC from <code>results/*.json</code>.
+Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0). Models: YOLO26s (shipped) and YOLOE-26X (teacher), Ultralytics.</p>
 </div></section>
 </body></html>

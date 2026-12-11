@@ -1,115 +1,142 @@
 # Prompt2Edge
 
-**New CCTV detectors from a text prompt, running on the CPU boxes clients already own.**
+**Hard hat, vest and forklift-proximity alerts from the CCTV cameras a site already has, on a plain CPU.**
 
-Type a safety rule in plain words ("safety vest", "hard hat", "forklift"). Prompt2Edge labels your own
-camera frames with an open-vocabulary model, trains a small detector on those labels, compresses it to
-INT8, and runs it live on many cameras at once on a plain CPU, with debounced rules, a second-look
-verifier and alerts.
+![Prompt2Edge running the bundled sample clip: workers in hard hats and vests stay green, no alerts](docs/assets/demo.gif)
 
-Project page with every measured number: **https://ammaran620-de.github.io/prompt2edge/**
+Install it with pip, point it at your camera sub-streams, and open the dashboard. A rule has to hold for
+several frames and pass a zoomed second look before an alert goes out. No GPU, no PyTorch at runtime:
+the shipped model is a 10 MB OpenVINO INT8 file.
 
-<!-- RESULTS:START -->
-Measured on a 4-core CPU with no GPU, on the 200 human-labelled test images that no step ever trains or tunes on. Full tables: the project page.
+Project page with demo video and every measured number: **https://ammaran620-de.github.io/prompt2edge/**
 
-| Model | mAP@50 | mAP@50-95 |
-|---|---|---|
-| Teacher YOLOE-26X (text prompts) | 72.5% | 55.6% |
-| Distilled edge model YOLO26s, teacher labels | 82.7% | 61.0% |
-| YOLO26s on human labels (baseline) | 89.8% | 71.5% |
-| Distilled edge model, OpenVINO INT8 | 82.0% | 61.3% |
+## Install and run
 
-- OpenVINO INT8: 33 ms per frame, 10.4 MB.
-- Cameras analysed in real time (5 fps each, p95 latency under 1 s): 4 with every frame analysed, 6 with the motion gate on the sample videos.
-- No vest rule: precision 56.3% → 80.0% with the crop verifier, recall 85.1% → 79.3%.
-- No hard hat rule: precision 80.7% → 86.9% with the crop verifier, recall 81.1% → 76.0%.
-- Soak: 5 cameras, 20 minutes, network camera killed and restarted mid-run: reconnect pass.
-<!-- RESULTS:END -->
+```bash
+pip install git+https://github.com/ammaran620-de/prompt2edge
+p2e demo                      # bundled model + sample camera, dashboard at http://localhost:8080
 
-## Why this exists
-
-Every video-analytics client asks two things: *"can it also detect this?"* and *"can it run on what we
-already have?"*. The first usually costs days of hand labelling; the second usually means a GPU the client
-did not budget for. Prompt2Edge answers both, and measures the answer instead of claiming it.
-
-## How it works
-
-```
-text prompts ─► open-vocabulary teacher (YOLOE-26X, picked on held-in data) ─► auto-labelled client frames
-            ─► distilled edge model (YOLO26s, picked on measured CPU speed) ─► ONNX / OpenVINO INT8
-            ─► multi-camera engine: motion gate ─► batched inference ─► tracking ─► rules ─► crop verifier ─► alerts
+p2e init site.yaml            # write a config, add your RTSP sub-streams
+p2e serve --site site.yaml
 ```
 
-| Part | File | What it does |
-|---|---|---|
-| Detector spec | `configs/*.yaml`, `p2e/config.py` | Classes, prompts per class, teacher thresholds, alert rules |
-| Teachers | `p2e/teachers.py` | YOLOE, YOLO-World, Grounding DINO behind one interface; prompt variants merged per class |
-| Auto-labelling | `p2e/autolabel.py`, `p2e/frames.py` | Image folders or CCTV videos (deduplicated samples) to a YOLO dataset, with stats |
-| Training | `p2e/train.py` | Ultralytics YOLO training, seeded, timed |
-| Evaluation | `p2e/metrics.py`, `p2e/evaluate.py` | One mAP implementation for every model, on human-labelled held-out images |
-| Camera streams | `p2e/runtime/streams.py` | Thread per camera, newest frame wins, reconnect with back-off (files, RTSP, HTTP, webcams) |
-| Motion gate | `p2e/runtime/motion.py` | Skips the model on static scenes, keep-alive so still people are not missed |
-| Tracking | `p2e/runtime/tracker.py` | IoU tracker giving stable ids for debouncing and cooldowns |
-| Rules | `p2e/runtime/rules.py` | Missing item (vest, helmet), proximity (person near forklift), zone presence; k-of-n debounce, cooldown |
-| Verifier | `p2e/runtime/verifier.py` | Re-checks each candidate on a zoomed crop before alerting |
-| Alerts | `p2e/runtime/alerts.py` | JSON Lines, annotated snapshot, webhook with retries on its own thread |
-| Engine | `p2e/runtime/engine.py` | One scheduler, per-camera target rate, batching across cameras, per-camera metrics |
-| Service | `p2e/service.py` | `/health`, `/metrics` (Prometheus), `/status`, `/alerts`, `/snapshots`, live dashboard |
-
-## Quick start (CPU)
+With Docker (no Python on the host):
 
 ```bash
 git clone https://github.com/ammaran620-de/prompt2edge.git && cd prompt2edge
-python -m venv .venv && . .venv/bin/activate
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements-dev.txt --extra-index-url https://download.pytorch.org/whl/cpu
-pytest -q                                   # unit + end-to-end tests, no weights needed
-
-python scripts/select_models.py teacher     # teacher choice; also: thresholds, latency
-python scripts/experiments.py all           # data, labels, training, accuracy, export, rules, capacity
-python scripts/ov_bench.py                  # network-only FP32 / bfloat16 / INT8 timing
-python scripts/soak.py --model work/train/edge_auto/weights/best_int8_openvino_model --videos data/substreams --minutes 20         # soak test with a network camera restart
+docker compose up             # dashboard at http://localhost:8080
 ```
 
-Run the live service on your own cameras:
+Python 3.10 or newer. CI installs the built package in a clean environment and runs `p2e demo` and a
+health check, and builds and runs the Docker image, on every push.
+
+## Results
+
+<!-- RESULTS:START -->
+Measured on a 4-core CPU with no GPU. Accuracy is on 200 held-out human-labelled images that nothing was trained or tuned on. Full tables on the project page.
+
+| | Result |
+|---|---|
+| Detection accuracy, shipped INT8 model | 89.8% mAP@50 (hard hat 87.8%, vest 92.7%, forklift 82.2%) |
+| Model size | 10.4 MB (OpenVINO INT8) |
+| No-hard-hat alerts | precision 88.1%, recall 76.0% |
+| No-vest alerts | precision 85.2%, recall 71.1% |
+| Cameras per 4-core CPU (5 fps target, 4.5 fps pass mark) | 8 with the motion gate (6 with headroom), 4 with every frame analysed |
+| Soak test | 5 cameras, 20 min, memory 333 to 348 MB, network camera reconnect pass |
+| New detector from text prompts only (no hand labels) | 82.7% mAP@50 |
+<!-- RESULTS:END -->
+
+## What it does
+
+- **Rules:** no hard hat, no vest, person near a forklift, person inside a drawn zone. Per-camera rule lists and zones.
+- **Alerts people trust:** a rule must hold in 5 of the last 8 analysed frames, then a zoomed crop is re-checked
+  before anything is sent. One alert per person per 30 s. Thresholds per class, tuned on held-in data.
+- **Many cameras, one CPU:** a thread per camera (newest frame wins), automatic reconnect with back-off, a motion
+  gate that skips empty scenes with a keep-alive, one scheduler for all cameras.
+- **Dashboard:** live annotated view per camera, alert feed with snapshots, shadow-mode badge.
+- **Integration:** webhook per alert (JSON, retries, bounded queue), JSON Lines log, snapshots,
+  Prometheus `/metrics`, `/health` for Docker and load balancers, `/status`, `/alerts`.
+- **Shadow mode:** `shadow: true` logs alerts for review and sends nothing, for the first weeks on a new site.
+
+## Site config
+
+```yaml
+spec: builtin             # bundled PPE classes, thresholds and rules (or a path to your own)
+model: builtin            # bundled YOLO26s INT8 (or a path to an exported OpenVINO folder)
+analysis_fps: 5
+motion: true
+verify: true
+shadow: true
+webhook_url: null
+cameras:
+  - id: gate-02
+    source: rtsp://user:pass@192.168.1.64:554/Streaming/Channels/102   # sub-stream
+    rules: [no_helmet, no_vest]
+  - id: dock-03
+    source: rtsp://...
+    zones:
+      person_near_forklift: [[0.1, 0.5], [0.9, 0.5], [0.9, 1.0], [0.1, 1.0]]
+```
+
+## On a Jetson or GPU server (not tested here)
+
+The detector is a standard Ultralytics YOLO26s, so the same weights export to ONNX and then to TensorRT
+(`yolo export model=best.pt format=engine half=True` on the device, `trtexec` from ONNX, or `nvinfer` in DeepStream).
+The engine, rules, verifier and alerts only need a detector that returns boxes, scores and classes, so a TensorRT
+backend is a drop-in next to the OpenVINO one. This was not tested: everything here was built and measured without a GPU.
+
+## A new detector from a text prompt
+
+When a client asks for a new item, a first detector can be built with no hand labels: an open-vocabulary
+model (YOLOE-26X) labels the client's own frames from text prompts, and YOLO26s learns from those labels.
+On this dataset that model reaches 92% of the human-labelled model's accuracy. It is a fast first version;
+the shipped model is trained on human labels.
 
 ```bash
-cp configs/site.example.yaml configs/site.yaml   # add your RTSP sub-streams
-P2E_SITE=configs/site.yaml uvicorn p2e.service:app --host 0.0.0.0 --port 8080
-# or: docker compose up --build
+pip install "prompt2edge[train] @ git+https://github.com/ammaran620-de/prompt2edge"
+p2e autolabel --spec my_spec.yaml --videos /footage --out work/my_ds
+p2e train --data work/my_ds/data.yaml --name my_det
+p2e export --weights work/train/my_det/weights/best.pt --data work/my_ds/data.yaml
 ```
 
-## A new detector for a new client
+## Reproduce every number
 
-1. Write a spec: copy `configs/construction_ppe.yaml`, change the class names and prompts.
-2. Point auto-labelling at the client's own footage (videos are sampled and deduplicated):
-   `python -m p2e.cli autolabel --spec configs/my.yaml --videos /footage --out work/my_ds`
-3. Train and export: `python -m p2e.cli train --data work/my_ds/data.yaml --name my_det` then `python -m p2e.cli export --weights work/train/my_det/weights/best.pt --data work/my_ds/data.yaml`
-4. Run with `shadow: true` in the site config (alerts are logged for review, nothing is sent), then go live.
+```bash
+pip install -e ".[train,dev]"
+pytest -q
+python scripts/select_models.py teacher          # teacher choice (also: thresholds, latency)
+python scripts/experiments.py all                # data, labels, training, accuracy, export, rules, capacity
+python scripts/tune_rules.py --val-dir work/human_ppe/images/val --labels-root data/construction-ppe/images/train
+python scripts/ov_bench.py                       # network-only FP32 / bfloat16 / INT8 timing
+python scripts/soak.py --minutes 20              # soak test with a network camera restart
+python scripts/demo.py --test-images data/construction-ppe/images/val
+python scripts/experiments.py report             # rebuilds docs/index.html and the table above
+```
 
-## What is measured, and how
+- **Test set:** the 200 human-labelled validation images of Ultralytics Construction-PPE (CC BY 4.0).
+  Nothing is trained or tuned on them. Teacher choice and rule thresholds use 80 held-in training images.
+- **Capacity:** simulated cameras from Intel IoT DevKit sample videos (CC BY 4.0), 640x360 at 15 fps in real time,
+  run through the shipped runtime. Pass means every camera is served at 4.5 fps or more with p95 latency under 1 s.
 
-`scripts/experiments.py` runs every step and writes `results/*.json`; `docs/index.html` is generated
-from those files only. Hardware and package versions are stored with each result.
+## Layout
 
-- **Human input:** 80 labelled images (10% of the training split) choose the teacher and set its per-class
-  thresholds. No human label trains the edge model. The 200-image test set is never used for any choice.
-- **Accuracy:** Construction-PPE (Ultralytics, CC BY 4.0). Two YOLO26s edge models train on the 800 training images,
-  one on teacher labels and one on human labels, same recipe and split. All models are scored on the
-  200 validation images with human labels, which no model trains or tunes on.
-- **Speed:** one frame at a time on CPU for PyTorch, ONNX Runtime, OpenVINO FP32 and INT8.
-- **Capacity:** simulated cameras from Intel IoT DevKit sample videos (CC BY 4.0), 640x360 at 15 fps,
-  paced to real time. Pass = every camera served at 5 analysed fps with p95 latency under 1 s.
-- **False alarms:** person-level PPE violations on the 200 held-out images, with and without the verifier.
+| Part | Where |
+|---|---|
+| Runtime: streams, motion gate, OpenVINO detector, tracker, rules, verifier, alerts, overlay, engine | `p2e/runtime/` |
+| HTTP service and dashboard | `p2e/service.py` |
+| CLI (`p2e demo / init / serve / autolabel / train / export`) | `p2e/cli.py` |
+| Bundled model, spec and sample clip | `p2e/assets/` |
+| Teachers, auto-labelling, training, evaluation | `p2e/teachers.py`, `p2e/autolabel.py`, `p2e/train.py`, `p2e/evaluate.py` |
+| Experiments and measurements | `scripts/`, results in `results/*.json` |
 
-## Honest limits
+## Limits
 
-- The dataset mixes real and generated images; a new site needs its own check on its own footage.
-- Capacity comes from simulated cameras on one CPU; real cameras and scenes will change it.
-- Where the teacher is weak on a class, the distilled model is too. The per-class table shows it.
-- Ultralytics is AGPL-3.0, so this project is AGPL-3.0. Closed commercial use needs an Ultralytics licence.
+- The public test set mixes real and generated images. Run a new site in shadow mode first and review its alerts.
+- Capacity was measured on one 4-core Xeon with public clips; real cameras, codecs and busy scenes will change it.
+- On still images about one violator in five is missed, mostly small or partly hidden people.
 
 ## Licence and attribution
 
-AGPL-3.0 (see `LICENSE`). Data: Ultralytics Construction-PPE dataset, Ultralytics team, CC BY 4.0;
-Intel IoT DevKit sample videos, CC BY 4.0. Models: Ultralytics YOLOE-26X (teacher) and YOLO26s (edge model).
+AGPL-3.0 (see `LICENSE`), because Ultralytics is AGPL-3.0; closed-source commercial use needs an Ultralytics licence.
+Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0), one clip bundled
+as `p2e/assets/demo.mp4`. Models: YOLO26s (shipped) and YOLOE-26X (teacher), Ultralytics.

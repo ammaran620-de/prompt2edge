@@ -1,5 +1,5 @@
 {
-  "note": "INT8 calibration uses the auto-labelled training images only",
+  "note": "INT8 calibration uses each model's own training images only",
   "results": [
     {
       "map50": 0.8218,
@@ -96,6 +96,102 @@
       "export_seconds": 26.5,
       "size_mb": 10.45,
       "path": "/root/work/train/edge_auto/weights/best_int8_openvino_model/"
+    },
+    {
+      "map50": 0.8976,
+      "map50_95": 0.7143,
+      "per_class": {
+        "person": {
+          "gt": 481,
+          "ap50": 0.9675,
+          "ap50_95": 0.8228
+        },
+        "helmet": {
+          "gt": 294,
+          "ap50": 0.8769,
+          "ap50_95": 0.6997
+        },
+        "vest": {
+          "gt": 340,
+          "ap50": 0.9277,
+          "ap50_95": 0.7482
+        },
+        "forklift": {
+          "gt": 73,
+          "ap50": 0.8182,
+          "ap50_95": 0.5864
+        }
+      },
+      "model": "edge_human onnx",
+      "images": 200,
+      "ms_per_image": 68.0,
+      "export_seconds": 7.3,
+      "size_mb": 38.16,
+      "path": "/root/work/train/edge_human/weights/best.onnx"
+    },
+    {
+      "map50": 0.8966,
+      "map50_95": 0.7134,
+      "per_class": {
+        "person": {
+          "gt": 481,
+          "ap50": 0.9675,
+          "ap50_95": 0.8217
+        },
+        "helmet": {
+          "gt": 294,
+          "ap50": 0.8743,
+          "ap50_95": 0.6963
+        },
+        "vest": {
+          "gt": 340,
+          "ap50": 0.9278,
+          "ap50_95": 0.7486
+        },
+        "forklift": {
+          "gt": 73,
+          "ap50": 0.8169,
+          "ap50_95": 0.5871
+        }
+      },
+      "model": "edge_human openvino_fp32",
+      "images": 200,
+      "ms_per_image": 32.8,
+      "export_seconds": 2.6,
+      "size_mb": 38.32,
+      "path": "/root/work/train/edge_human/weights/best_openvino_model/"
+    },
+    {
+      "map50": 0.8985,
+      "map50_95": 0.7081,
+      "per_class": {
+        "person": {
+          "gt": 481,
+          "ap50": 0.968,
+          "ap50_95": 0.8189
+        },
+        "helmet": {
+          "gt": 294,
+          "ap50": 0.878,
+          "ap50_95": 0.698
+        },
+        "vest": {
+          "gt": 340,
+          "ap50": 0.9265,
+          "ap50_95": 0.7402
+        },
+        "forklift": {
+          "gt": 73,
+          "ap50": 0.8216,
+          "ap50_95": 0.5754
+        }
+      },
+      "model": "edge_human openvino_int8",
+      "images": 200,
+      "ms_per_image": 35.7,
+      "export_seconds": 29.0,
+      "size_mb": 10.45,
+      "path": "/root/work/train/edge_human/weights/best_int8_openvino_model/"
     }
   ],
   "hardware": {

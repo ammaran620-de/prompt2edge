@@ -1,11 +1,10 @@
+# docker compose up  -> dashboard on http://localhost:8080
+# Put your camera config in ./site.yaml (create one with: p2e init site.yaml) and uncomment the volume.
 services:
   prompt2edge:
     build: .
     restart: unless-stopped
     ports: ["8080:8080"]
-    environment:
-      P2E_SITE: /app/configs/site.example.yaml
     volumes:
-      - ./models:/models:ro          # exported model (OpenVINO INT8 folder)
-      - ./data/substreams:/data/videos:ro
-      - ./runs:/app/runs             # alerts.jsonl and snapshots
+      - ./runs:/data/runs                 # alerts.jsonl and snapshots
+      # - ./site.yaml:/config/site.yaml:ro

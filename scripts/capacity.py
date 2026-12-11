@@ -49,9 +49,11 @@ def _run(model: str, spec: Path, videos: list[Path], n: int, motion: bool, secon
 
 
 def run_capacity(work: Path, substreams: Path, spec: Path, seconds: float = 60.0, model: str | None = None) -> dict:
-    model = model or str(next((work / "train" / "edge_auto" / "weights").glob("best_int8_openvino_model")))
+    from p2e.assets import MODEL
+    from p2e.config import load_spec
+    model = model or str(MODEL)  # the shipped model, run by the shipped (OpenVINO-only) runtime
     videos = sorted(substreams.glob("*.mp4"))
-    detector = Detector(model, imgsz=640, conf=0.35)
+    detector = Detector(model, imgsz=640, conf=min(load_spec(spec).thresholds(0.35)))
     alerts_dir = work / "capacity_alerts"
     out = {"target_fps_per_camera": TARGET_FPS, "seconds_per_level": seconds, "model": Path(model).name,
            "clips": [v.name for v in videos], "levels": [], "definition": __doc__.strip()}

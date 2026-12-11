@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prompt2edge"
+version = "1.0.0"
+description = "CCTV safety detection (PPE, forklift proximity, zones) on plain CPUs: multi-camera engine, verified alerts, dashboard."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "AGPL-3.0-only" }
+# Runtime only: OpenVINO runs the bundled INT8 model. No PyTorch needed to deploy.
+dependencies = [
+  "openvino>=2025.0",
+  "opencv-python-headless>=4.9",
+  "numpy>=1.26",
+  "pyyaml>=6.0",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "requests>=2.31",
+  "psutil>=5.9",
+]
+
+[project.optional-dependencies]
+# Building new detectors (auto-labelling, training, export) needs the full stack.
+train = ["ultralytics==8.4.233", "torch", "torchvision", "onnx", "onnxslim", "onnxruntime", "nncf"]
+dev = ["pytest", "httpx"]
+
+[project.scripts]
+p2e = "p2e.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["p2e*"]
+
+[tool.setuptools.package-data]
+p2e = ["assets/*.yaml", "assets/*.mp4", "assets/*.md", "assets/model/*"]

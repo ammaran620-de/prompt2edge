@@ -1,24 +1,22 @@
-# One site = one detector spec + one model + a list of cameras.
-spec: construction_ppe.yaml
-model: /models/best_int8_openvino_model     # from: python scripts/experiments.py export
-imgsz: 640
-conf: 0.35
-analysis_fps: 5          # analysed frames per second per camera; enough for safety rules
+# Example site config. Create your own with:  p2e init site.yaml
+spec: builtin             # bundled PPE classes, per-class thresholds and rules (or a path to your own spec)
+model: builtin            # bundled YOLO26s INT8 OpenVINO model (or a path to an exported model folder)
+analysis_fps: 5           # analysed frames per second per camera; enough for safety rules
 max_batch: 8
-motion: true             # skip the detector when the scene is static
-motion_keepalive_s: 2.0  # ...but still look at least every 2 s
-verify: true             # zoomed second look before any alert
-verify_imgsz: 320
+motion: true              # skip the model when the scene is static ...
+motion_keepalive_s: 2.0   # ... but still look at least every 2 s
+verify: true              # zoomed second look before any alert
+shadow: true              # first weeks on a new site: log and review alerts, send nothing
+live_view: true           # annotated live view on the dashboard
 alerts_dir: runs/alerts
-webhook_url: null        # e.g. https://your-vms.example/hooks/p2e
-shadow: true             # first weeks on a new site: log and review alerts, send nothing
+webhook_url: null         # e.g. https://your-vms.example/hooks/p2e
 cameras:
   - id: yard-01
-    source: /data/videos/worker-zone-detection.mp4
-  - id: gate-02
-    source: /data/videos/people-detection.mp4
-    rules: [no_vest, no_helmet]
-  # - id: dock-03
+    source: ../p2e/assets/demo.mp4
+  # - id: gate-02
   #   source: rtsp://user:pass@192.168.1.64:554/Streaming/Channels/102   # sub-stream
+  #   rules: [no_vest, no_helmet]
+  # - id: dock-03
+  #   source: rtsp://...
   #   zones:
   #     person_near_forklift: [[0.1, 0.5], [0.9, 0.5], [0.9, 1.0], [0.1, 1.0]]

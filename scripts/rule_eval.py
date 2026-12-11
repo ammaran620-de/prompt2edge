@@ -20,7 +20,7 @@ import numpy as np
 from p2e.config import load_spec
 from p2e.frames import list_images
 from p2e.metrics import box_iou
-from p2e.runtime.detector import Detector
+from p2e.runtime.detector import Detector, filter_by_class
 from p2e.runtime.rules import has_item, region_box, overlap_fraction
 from p2e.runtime.tracker import Track
 from p2e.runtime.verifier import CropVerifier
@@ -48,20 +48,21 @@ def _status(person: np.ndarray, gt: dict, region: str, ok_cls: int, bad_cls: int
     return None
 
 
-def run_rule_eval(work: Path, ppe_dir: Path, spec_path: Path, model: str | None = None, conf: float = 0.35) -> dict:
-    spec = load_spec(spec_path)
-    weights = model or str(work / "train" / "edge_auto" / "weights" / "best.pt")
-    det = Detector(weights, imgsz=640, conf=conf)
-    verifier = CropVerifier(det, spec)
+def score_rules(images: list[Path], spec, detect, thresholds: list[float], overlaps: dict[str, float],
+                verifier: CropVerifier | None = None, cache: dict | None = None) -> dict:
+    """Person-level counts for each rule. `detect(frame)` returns low-threshold detections;
+    `thresholds` are the per-class runtime thresholds applied on top (as the engine does)."""
     rules = {r.name: r for r in spec.rules}
     counts = {(name, v): {"tp": 0, "fp": 0, "fn": 0, "tn": 0, "false_alarm_unmatched": 0}
-              for name in RULES for v in (False, True)}
-    images = list_images(ppe_dir / "images" / "val")
+              for name in RULES for v in ((False, True) if verifier else (False,))}
     for p in images:
         frame = cv2.imread(str(p))
         h, w = frame.shape[:2]
         gt = _gt(p, w, h)
-        d = det([frame])[0]
+        raw = cache[p] if cache is not None and p in cache else detect(frame)
+        if cache is not None:
+            cache[p] = raw
+        d = filter_by_class(raw, thresholds)
         tracks = [Track(i, int(c), b, float(s)) for i, (b, s, c) in enumerate(zip(d.boxes, d.scores, d.classes))]
         persons = [t for t in tracks if t.cls == spec.index("person")]
         gt_persons = gt.get(GT_PERSON, np.zeros((0, 4), np.float32))
@@ -76,11 +77,11 @@ def run_rule_eval(work: Path, ppe_dir: Path, spec_path: Path, model: str | None 
             item_cls = spec.index("vest" if name == "no_vest" else "helmet")
             items = [t.box for t in tracks if t.cls == item_cls]
             truth = [_status(g, gt, region, ok_cls, bad_cls) for g in gt_persons]
-            for verify in (False, True):
+            for verify in ((False, True) if verifier else (False,)):
                 c = counts[(name, verify)]
                 hit_gt = set()
                 for i, t in enumerate(persons):
-                    flag = not has_item(t.box, items, region, 0.3)
+                    flag = not has_item(t.box, items, region, overlaps[name])
                     if flag and verify:
                         flag = verifier.confirm(frame, rules[name], t, tracks)
                     if i in match:
@@ -101,6 +102,19 @@ def run_rule_eval(work: Path, ppe_dir: Path, spec_path: Path, model: str | None 
         rec = c["tp"] / max(c["tp"] + c["fn"], 1)
         out.setdefault(name, {})["with_verifier" if verify else "without_verifier"] = {
             **c, "false_alarms": fp_all, "precision": round(prec, 4), "recall": round(rec, 4),
-            "violators_in_truth": c["tp"] + c["fn"]}
-    return {"model": Path(weights).name, "conf": conf, "images": len(images), "rules": out,
-            "definition": __doc__.strip()}
+            "f1": round(2 * prec * rec / max(prec + rec, 1e-9), 4), "violators_in_truth": c["tp"] + c["fn"]}
+    return out
+
+
+def run_rule_eval(work: Path, ppe_dir: Path, spec_path: Path, model: str | None = None, conf: float = 0.35) -> dict:
+    """Score the rules on the 200 held-out test images with the spec's own thresholds and overlaps."""
+    spec = load_spec(spec_path)
+    weights = model or str(work / "train" / "edge_auto" / "weights" / "best.pt")
+    thresholds = spec.thresholds(conf)
+    det = Detector(weights, imgsz=640, conf=min(thresholds))
+    verifier = CropVerifier(det, spec)
+    overlaps = {r.name: float(r.params.get("min_overlap", 0.3)) for r in spec.rules if r.name in RULES}
+    images = list_images(ppe_dir / "images" / "val")
+    out = score_rules(images, spec, lambda f: det([f])[0], thresholds, overlaps, verifier)
+    return {"model": Path(weights).name, "thresholds": dict(zip(spec.class_names, thresholds)), "overlaps": overlaps,
+            "images": len(images), "rules": out, "definition": __doc__.strip()}

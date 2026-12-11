@@ -1,5 +1,7 @@
-"""Build docs/index.html (GitHub Pages) from results/*.json. Every number on the
-page is read from a results file written by scripts/experiments.py."""
+"""Build docs/index.html (GitHub Pages) and the README results block from results/*.json.
+
+Every number on the page is read from a results file written by a script in scripts/.
+"""
 from __future__ import annotations
 
 import html
@@ -8,6 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = "https://github.com/ammaran620-de/prompt2edge"
+INSTALL = f"pip install git+{REPO}"
 
 
 def _load(results: Path, name: str):
@@ -15,222 +18,243 @@ def _load(results: Path, name: str):
     return json.loads(p.read_text()) if p.exists() else None
 
 
-def _pct(x) -> str:
-    return "pending" if x is None else f"{100 * x:.1f}%"
+def _pct(x, nd=1) -> str:
+    return "n/a" if x is None else f"{100 * x:.{nd}f}%"
 
 
 def _num(x, nd=1) -> str:
-    return "pending" if x is None else f"{x:.{nd}f}"
+    return "n/a" if x is None else f"{x:.{nd}f}"
 
 
 def _table(head: list[str], rows: list[list[str]]) -> str:
     th = "".join(f"<th>{html.escape(h)}</th>" for h in head)
     tr = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in rows)
-    return f"<table><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table>"
+    return f"<div class=tw><table><thead><tr>{th}</tr></thead><tbody>{tr}</tbody></table></div>"
 
 
-def build_report(results: Path, out: Path) -> Path:
-    auto = _load(results, "autolabel") or {}
-    train = _load(results, "train") or {}
+def collect(results: Path) -> dict:
+    """Pull the numbers the page and README use into one place."""
     ev = _load(results, "eval") or {}
     ex = _load(results, "export") or {}
     rules = _load(results, "rules") or {}
-    cap = _load(results, "capacity") or {}
-    soak = _load(results, "soak") or {}
-    tsel = _load(results, "teacher_selection") or {}
-    thr = _load(results, "teacher_thresholds") or {}
-    arch = _load(results, "architecture_latency") or {}
-    hw = (cap.get("hardware") or ev.get("hardware") or train.get("hardware") or {})
-
     by = {r["model"].split(" ")[0]: r for r in ev.get("results", [])}
-    teacher, s_auto, s_human = by.get("teacher", {}), by.get("edge_auto", {}), by.get("edge_human", {})
-    ratio = (s_auto.get("map50") / s_human["map50"]) if s_auto.get("map50") and s_human.get("map50") else None
-    exp = {r["model"].split(" ")[-1]: r for r in ex.get("results", [])}
-    int8 = exp.get("openvino_int8", {})
-    pt_ms = s_auto.get("ms_per_image")
+    exp = {r["model"]: r for r in ex.get("results", [])}
+    cap = _load(results, "capacity") or {}
+    return {
+        "prod": exp.get("edge_human openvino_int8", {}),
+        "prod_fp32": exp.get("edge_human openvino_fp32", {}),
+        "human_pt": by.get("edge_human", {}),
+        "auto_pt": by.get("edge_auto", {}),
+        "teacher": by.get("teacher", {}),
+        "rules": (rules.get("production_model") or {}).get("rules", {}),
+        "cap": cap,
+        "soak": _load(results, "soak") or {},
+        "demo": _load(results, "demo_clip") or {},
+        "tune": _load(results, "rule_tuning") or {},
+        "tsel": _load(results, "teacher_selection") or {},
+        "arch": _load(results, "architecture_latency") or {},
+        "ovb": _load(results, "ov_bench") or {},
+        "hw": cap.get("hardware") or ev.get("hardware") or {},
+    }
 
+
+def build_report(results: Path, out: Path) -> Path:
+    d = collect(results)
+    prod, rules, cap, soak, demo = d["prod"], d["rules"], d["cap"], d["soak"], d["demo"]
     classes = ["person", "helmet", "vest", "forklift"]
+    nh_v = (rules.get("no_helmet") or {}).get("with_verifier", {})
+    nv_v = (rules.get("no_vest") or {}).get("with_verifier", {})
+    max_on, max_off = cap.get("max_cameras_motion_on"), cap.get("max_cameras_motion_off")
+    vid = demo.get("video", {})
+    comfy = max([lv["cameras"] for lv in cap.get("levels", []) if lv["motion_gate"] and lv["pass"]
+                 and lv["min_served_fps"] >= 4.7] or [0])
+
+    hero = [
+        (_pct(prod.get("map50")), "detection accuracy (mAP@50) of the shipped INT8 model on 200 held-out construction images"),
+        (str(max_on) if max_on is not None else "n/a",
+         f"cameras on one 4-core CPU with no GPU, at the 4.5 fps pass mark ({comfy} with headroom, "
+         f"{max_off} with every frame analysed)"),
+        (_pct(nh_v.get("precision"), 0), f"of no-hard-hat alerts are real violations ({_pct(nv_v.get('precision'), 0)} for no vest), "
+                                         "checked person by person on held-out images"),
+    ]
+    hero_html = "".join(f"<div class=stat><b>{html.escape(v)}</b><span>{html.escape(t)}</span></div>" for v, t in hero)
+
     acc_rows = []
-    for label, r in [("Open-vocabulary teacher (YOLOE-26X, text prompts, labels only)", teacher),
-                     ("Distilled edge model, YOLO26s, trained on teacher labels", s_auto),
-                     ("Same YOLO26s trained on human labels (baseline)", s_human)]:
+    for label, r in [("Shipped model: YOLO26s, OpenVINO INT8", prod), ("Same model, OpenVINO FP32", d["prod_fp32"]),
+                     ("Same model, PyTorch FP32", d["human_pt"])]:
         pc = r.get("per_class", {})
         acc_rows.append([html.escape(label), _pct(r.get("map50")), _pct(r.get("map50_95"))]
-                        + [_pct((pc.get(c) or {}).get("ap50")) for c in classes] + [_num(r.get("ms_per_image"), 0)])
-    acc_table = _table(["Model", "mAP@50", "mAP@50-95", *[f"AP50 {c}" for c in classes], "ms / image (CPU)"], acc_rows)
-
-    exp_rows = [["PyTorch FP32 (.pt)", _pct(s_auto.get("map50")), _num(pt_ms, 0), "–"]]
-    for key, label in [("onnx", "ONNX Runtime FP32"), ("openvino_fp32", "OpenVINO FP32"), ("openvino_int8", "OpenVINO INT8")]:
-        r = exp.get(key, {})
-        exp_rows.append([label, _pct(r.get("map50")), _num(r.get("ms_per_image"), 0), _num(r.get("size_mb"), 1) + " MB"
-                         if r.get("size_mb") is not None else "pending"])
-    exp_table = _table(["Runtime", "mAP@50", "ms / image (batch 1)", "Model size"], exp_rows)
+                        + [_pct((pc.get(c) or {}).get("ap50")) for c in classes]
+                        + [_num(r.get("size_mb"), 1) + " MB" if r.get("size_mb") else "–"])
+    acc_table = _table(["Model", "mAP@50", "mAP@50-95", *[f"AP50 {c}" for c in classes], "Size"], acc_rows)
 
     rule_rows = []
-    for name, label in [("no_vest", "Worker without vest"), ("no_helmet", "Worker without hard hat")]:
-        r = (rules.get("rules") or {}).get(name, {})
-        for k, kl in [("without_verifier", "full frame only"), ("with_verifier", "+ zoomed crop verifier")]:
+    for key, label in [("no_helmet", "No hard hat"), ("no_vest", "No vest")]:
+        r = rules.get(key, {})
+        for k, kl in [("without_verifier", "detector + rule"), ("with_verifier", "+ zoomed second look")]:
             x = r.get(k, {})
             rule_rows.append([label, kl, _pct(x.get("precision")), _pct(x.get("recall")),
-                              str(x.get("false_alarms", "pending")), str(x.get("violators_in_truth", "pending"))])
-    rule_table = _table(["Rule", "Pipeline", "Precision", "Recall", "False alarms", "Violators in truth"], rule_rows)
+                              str(x.get("false_alarms", "n/a")), str(x.get("violators_in_truth", "n/a"))])
+    rule_table = _table(["Alert", "Pipeline", "Precision", "Recall", "False alarms", "Violators in labels"], rule_rows)
 
-    cap_rows = [[str(l["cameras"]), "on" if l["motion_gate"] else "off", "pass" if l["pass"] else "fail",
-                 _num(l["min_served_fps"], 2), _num(l["p95_latency_ms_worst_camera"], 0),
-                 _pct(l["inference_share"]), _num(l["process_cpu_percent"], 0) + "%"]
-                for l in cap.get("levels", [])]
-    cap_table = _table(["Cameras", "Motion gate", "Real time?", "Min fps served", "p95 latency ms",
-                        "Frames sent to model", "CPU (all cores = 100% each)"], cap_rows) if cap_rows else "<p>pending</p>"
-    max_off, max_on = cap.get("max_cameras_motion_off"), cap.get("max_cameras_motion_on")
+    cap_rows = [[str(lv["cameras"]), "on" if lv["motion_gate"] else "off", "yes" if lv["pass"] else "no",
+                 _num(lv["min_served_fps"], 2), _num(lv["p95_latency_ms_worst_camera"], 0), _num(lv["process_cpu_percent"], 0) + "%"]
+                for lv in cap.get("levels", [])]
+    cap_table = _table(["Cameras", "Motion gate", "Keeps up?", "Min fps served", "p95 latency ms", "CPU (400% = all 4 cores)"],
+                       cap_rows) if cap_rows else ""
 
-    tsel_table = _table(["Teacher candidate", "mAP@50 (held-in validation)", "s / image (CPU)"],
-                        [[html.escape(r["model"]) + (" <b>(chosen)</b>" if r["model"] == tsel.get("chosen") else ""),
+    stills = demo.get("stills", [])
+    n_right = sum(1 for s in stills if s.get("matches_human_labels"))
+    gallery = "".join(
+        f"<figure><img src='assets/{html.escape(s['file'])}' alt='alert example' loading=lazy><figcaption>"
+        f"{'matches the human labels' if s.get('matches_human_labels') else 'mixed: not every alert matches the human labels'}"
+        f"</figcaption></figure>" for s in stills)
+
+    zl = d["auto_pt"]
+    ratio = zl["map50"] / d["human_pt"]["map50"] if zl.get("map50") and d["human_pt"].get("map50") else None
+    tsel, arch = d["tsel"], d["arch"]
+    tsel_table = _table(["Teacher candidate", "mAP@50 (held-in)", "s / image"],
+                        [[html.escape(r["model"]) + (" (chosen)" if r["model"] == tsel.get("chosen") else ""),
                           _pct(r.get("map50")), _num((r.get("ms_per_image") or 0) / 1000, 2)]
-                         for r in tsel.get("candidates", [])]) if tsel else "<p>pending</p>"
-    thr_table = _table(["Class", "Teacher threshold", "Precision", "Recall"],
-                       [[html.escape(k), _num(v["chosen"]["threshold"], 2), _pct(v["chosen"]["precision"]),
-                         _pct(v["chosen"]["recall"])] for k, v in (thr.get("classes") or {}).items()]) if thr else ""
-    arch_table = _table(["Edge architecture", "Parameters", "ms / frame (PyTorch FP32, CPU)"],
-                        [[html.escape(r["model"]) + (" <b>(chosen)</b>" if r["model"] == "yolo26s.pt" else ""),
-                          f"{r['params_m']} M", _num(r["ms_per_image_pytorch_cpu"], 0)]
-                         for r in arch.get("results", [])]) if arch else "<p>pending</p>"
-
-    ovb = (_load(results, "ov_bench") or {}).get("results") or []
-    int8_note = ""
-    if len(ovb) == 3:
-        f32, bf16, i8 = ovb
-        int8_note = (f"Timing the network alone (OpenVINO, batch 1, median of {i8['runs']} runs): true FP32 {_num(f32['median_ms'])} ms, "
-                     f"default {_num(bf16['median_ms'])} ms, INT8 {_num(i8['median_ms'])} ms. This Xeon has AMX, so OpenVINO already runs "
-                     f"the FP32 model in bfloat16 by default; that, not INT8, is where the 2x comes from here. INT8 still buys a model four "
-                     f"times smaller.")
-
-    soak_html = ""
-    if soak:
-        soak_html = (f"<p>Soak test: {soak.get('cameras')} cameras for {_num(soak.get('minutes'), 0)} minutes. "
-                     f"Resident memory went from {_num(soak.get('rss_mb_start'), 0)} MB to {_num(soak.get('rss_mb_end'), 0)} MB; "
-                     f"{soak.get('alerts')} alerts written (the public clips show people in everyday clothes, so nearly everyone breaks the PPE rules; the count shows the pipeline holding up under load, not a false-alarm rate); network camera killed and restarted mid-run (a camera or NVR reboot): reconnect {html.escape(str(soak.get('network_reconnect', 'not run')))}.</p>")
-
-    hero_stats = [
-        (str(max_on) if max_on is not None else "pending", f"cameras at 5 analysed fps each on one 4-core CPU, no GPU ({max_off} with the motion gate off)"),
-        (_pct(ratio), "of the human-labelled model's accuracy, with no hand-labelled training images"),
-        (("+" + _num(100 * (s_auto["map50"] - teacher["map50"]), 1) + " pts") if s_auto.get("map50") and teacher.get("map50")
-         else "pending", "mAP@50 above its own teacher, at a tenth of the teacher's CPU cost"),
-        (_num(int8.get("ms_per_image"), 0) + " ms" if int8 else "pending",
-         "per frame with OpenVINO INT8 on CPU, " + (_num(int8.get("size_mb"), 0) + " MB model" if int8 else "")),
-    ]
-    hero = "".join(f"<div class=stat><b>{html.escape(v)}</b><span>{html.escape(t)}</span></div>" for v, t in hero_stats)
+                         for r in tsel.get("candidates", [])]) if tsel else ""
+    zl_table = _table(["Model", "mAP@50", "AP50 vest", "AP50 forklift"],
+                      [[html.escape(n), _pct(r.get("map50")), _pct((r.get("per_class", {}).get("vest") or {}).get("ap50")),
+                        _pct((r.get("per_class", {}).get("forklift") or {}).get("ap50"))]
+                       for n, r in [("Teacher, YOLOE-26X with text prompts", d["teacher"]),
+                                    ("YOLO26s trained on teacher labels only", zl),
+                                    ("YOLO26s trained on human labels (shipped)", d["human_pt"])]])
+    arch_table = _table(["Architecture", "Parameters", "ms / frame (PyTorch FP32)"],
+                        [[html.escape(r["model"]) + (" (chosen)" if r["model"] == "yolo26s.pt" else ""), f"{r['params_m']} M",
+                          _num(r["ms_per_image_pytorch_cpu"], 0)] for r in arch.get("results", [])]) if arch else ""
+    ovb = {r["precision"]: r for r in (d["ovb"].get("results") or []) if "precision" in r}
+    tune = d["tune"].get("chosen") or {}
+    hw = d["hw"]
     hw_line = html.escape(f"{hw.get('cpu', 'CPU')} · {hw.get('cpu_count', '?')} logical cores · no GPU · "
-                          f"Ultralytics {hw.get('ultralytics', '?')} · OpenVINO {hw.get('openvino', '?')}")
-    gallery = "".join(f"<img src='assets/{html.escape(p.name)}' alt='alert snapshot'>"
-                      for p in sorted((out.parent / "assets").glob("alert_*.jpg"))[:6]) if (out.parent / "assets").exists() else ""
-    demo = "<img class=demo src='assets/demo.gif' alt='live demo'>" if (out.parent / "assets" / "demo.gif").exists() else ""
+                          f"OpenVINO {str(hw.get('openvino', '?')).split('-')[0]}")
 
     page = f"""<!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
-<title>Prompt2Edge: new CCTV detectors from a text prompt, on a plain CPU</title>
-<meta name=description content="Type a safety rule, get a detector that runs on the CPU boxes clients already own. Measured, reproducible, open source.">
+<title>Prompt2Edge: PPE and forklift safety alerts on the CPUs you already have</title>
+<meta name=description content="Hard hat, vest and forklift-proximity alerts from existing CCTV, on a plain CPU. pip install, one command, live dashboard.">
 <style>
-:root{{--ink:#14161a;--muted:#5b6270;--line:#e3e6eb;--accent:#0b6e4f;--bg:#fafbfc}}
-*{{box-sizing:border-box}}body{{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:#fff}}
-header{{background:var(--ink);color:#fff;padding:56px 24px 40px}}.wrap{{max-width:1060px;margin:0 auto}}
-h1{{font-size:clamp(28px,4vw,44px);line-height:1.15;margin:0 0 12px}}header p{{color:#c9ced8;font-size:19px;max-width:760px;margin:0}}
-.stats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:32px}}
-.stat{{background:#1f232a;border-radius:10px;padding:16px}}.stat b{{display:block;font-size:30px;color:#7be0b5}}.stat span{{color:#c9ced8;font-size:14px}}
-section{{padding:36px 24px;border-bottom:1px solid var(--line)}}h2{{font-size:24px;margin:0 0 12px}}
+:root{{--ink:#14161a;--muted:#5b6270;--line:#e3e6eb;--accent:#0b6e4f;--bg:#f6f7f9}}
+*{{box-sizing:border-box}}body{{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:#fff}}
+.wrap{{max-width:1080px;margin:0 auto;padding:0 24px}}
+header{{background:#0f1115;color:#fff;padding:48px 0 36px}}
+h1{{font-size:clamp(30px,4.4vw,48px);line-height:1.1;margin:0 0 14px}}header p.lead{{color:#c9ced8;font-size:20px;max-width:760px;margin:0 0 22px}}
+.hero{{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;align-items:start}}
+video{{width:100%;border-radius:12px;border:1px solid #2a2f3a;background:#000}}
+.stats{{display:grid;gap:12px}}.stat{{background:#181c23;border:1px solid #262b35;border-radius:12px;padding:14px 16px}}
+.stat b{{display:block;font-size:34px;line-height:1.1;color:#7be0b5}}.stat span{{color:#c9ced8;font-size:14px}}
+.btns{{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}}.btn{{display:inline-block;padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}}
+.btn.p{{background:#7be0b5;color:#0f1115}}.btn.s{{border:1px solid #3a404c;color:#e7e9ee}}
+section{{padding:40px 0;border-bottom:1px solid var(--line)}}h2{{font-size:26px;margin:0 0 14px}}h3{{font-size:18px;margin:22px 0 8px}}
 p,li{{max-width:820px}}.muted{{color:var(--muted);font-size:14px}}
-table{{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0;display:block;overflow-x:auto}}
+pre{{background:#0f1115;color:#e7e9ee;border-radius:10px;padding:16px;overflow-x:auto;font-size:14px;line-height:1.5}}
+code{{background:#eef0f3;border-radius:4px;padding:1px 5px;font-size:14px}}pre code{{background:none;padding:0}}
+.grid3{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}}
+.card{{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px}}.card b{{display:block;margin-bottom:4px}}
+.tw{{overflow-x:auto}}table{{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}}
 th,td{{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;white-space:nowrap}}th{{background:var(--bg)}}
-.flow{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}}.flow div{{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px}}
-.flow i{{color:var(--muted);font-style:normal}}code,pre{{background:#f3f4f6;border-radius:6px}}pre{{padding:14px;overflow-x:auto;font-size:13px}}
-.gallery img{{width:32%;min-width:240px;margin:4px;border-radius:6px;border:1px solid var(--line)}}.demo{{max-width:100%;border-radius:8px}}
-a{{color:var(--accent)}}.btn{{display:inline-block;margin-top:22px;background:#7be0b5;color:var(--ink);padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}}
+.gallery{{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}}
+figure{{margin:0}}figure img{{width:100%;border-radius:8px;border:1px solid var(--line)}}figcaption{{font-size:13px;color:var(--muted)}}
+details{{border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:12px 0}}summary{{cursor:pointer;font-weight:600}}
+a{{color:var(--accent)}}@media(max-width:860px){{.hero{{grid-template-columns:1fr}}}}
 </style></head><body>
 <header><div class=wrap>
 <h1>Prompt2Edge</h1>
-<p>Type a safety rule in plain words. Get a detector trained on your own camera footage, compressed to INT8, running live on the CPU boxes clients already own, with alerts a human can trust.</p>
-<div class=stats>{hero}</div>
-<a class=btn href="{REPO}">View the code on GitHub</a>
+<p class=lead>Hard hat, vest and forklift-proximity alerts from the CCTV cameras a site already has, running on a plain CPU. Install it with pip, point it at your cameras, and it alerts only after a second look.</p>
+<div class=hero>
+<div><video src="assets/demo.mp4" poster="assets/demo_poster.jpg" autoplay muted loop playsinline controls></video>
+<p class=muted style="color:#9aa3b2">The engine's real alert logic on the bundled sample clip ({_num(vid.get('seconds'), 0)} s of workers in hard hats and vests).
+Green means compliant. Alerts raised: <b style="color:#fff">{vid.get('alerts', 'n/a')}</b>; the second look stopped {vid.get('verifier_rejected', 'n/a')} would-be false alarms.</p></div>
+<div class=stats>{hero_html}</div>
+</div>
+<div class=btns><a class="btn p" href="#install">Install</a><a class="btn s" href="{REPO}">Code on GitHub</a></div>
 </div></header>
 
-<section><div class=wrap>
-<h2>The problem it solves</h2>
-<p>Video analytics companies get the same two requests from every new client: "can it also detect <i>this</i>?", and "can it run on what we already have?". The first usually means days of labelling images by hand. The second usually means a GPU the client did not budget for. Prompt2Edge turns a written request into a working detector without hand labels, and proves on a measured CPU how many cameras that detector can watch in real time.</p>
-<div class=flow><div>1. Text prompts<br><i>"safety vest", "hard hat"</i></div><div>→</div><div>2. Open-vocabulary teacher<br><i>labels the client's own frames</i></div><div>→</div>
-<div>3. Distilled edge model<br><i>YOLO26s, trained on those labels</i></div><div>→</div><div>4. INT8 export<br><i>OpenVINO / ONNX</i></div><div>→</div>
-<div>5. Multi-camera engine<br><i>motion gate, tracking, rules</i></div><div>→</div><div>6. Crop verifier<br><i>second look before alerting</i></div><div>→</div><div>7. Alerts<br><i>JSON, snapshot, webhook, /metrics</i></div></div>
+<section id=install><div class=wrap>
+<h2>Install and run</h2>
+<p>Runs on Linux, Windows or macOS with Python 3.10 or newer. No GPU and no PyTorch: the shipped model is a 10 MB OpenVINO INT8 file.</p>
+<pre><code>{INSTALL}
+p2e demo                      # bundled model + sample camera, dashboard at http://localhost:8080
+
+p2e init site.yaml            # write a config, add your RTSP sub-streams
+p2e serve --site site.yaml</code></pre>
+<p>Or with Docker, which needs no Python on the host:</p>
+<pre><code>git clone {REPO}.git && cd prompt2edge
+docker compose up             # dashboard at http://localhost:8080</code></pre>
+<p class=muted>Every push runs three checks in GitHub Actions: the tests on Python 3.10 to 3.13, a fresh <code>pip install</code> of the built package followed by <code>p2e demo</code> and a health check, and a Docker build with the same health check.</p>
 </div></section>
 
 <section><div class=wrap>
-<h2>Model choice, with numbers</h2>
-<p>This is knowledge distillation, the standard way production vision teams ship: a large open-vocabulary model is accurate but far too slow for many live cameras, so it only labels footage, and a compact detector learns from those labels and serves the cameras. Both models were chosen by measurement, not habit.</p>
-<p><b>Teacher.</b> Candidates scored on 80 human-labelled images from the training split. The 200-image test set was not used for any choice.</p>
-{tsel_table}
-<p>Each teacher scores its classes on a different scale, so a fixed cut-off can starve a class of labels. Per-class thresholds were set for best F1 on the same 80 images. Those 80 labelled images are the only human input in the whole pipeline; none of them trains the edge model.</p>
-{thr_table}
-<p><b>Edge model.</b> Bigger is more accurate but costs cameras: per-frame CPU time sets how many streams one box can serve. YOLO26s is four times the size of the nano model at about twice its cost; the medium model would cut camera capacity by about 2.4 times again.</p>
-{arch_table}
+<h2>What it does</h2>
+<div class=grid3>
+<div class=card><b>Safety rules</b>No hard hat, no vest, person near a forklift, person inside a drawn zone. Per-camera rule lists and zones in one YAML file.</div>
+<div class=card><b>Alerts people trust</b>A rule must hold in 5 of the last 8 analysed frames, then a zoomed second look re-checks the person before anything is sent. One alert per person per 30 s.</div>
+<div class=card><b>Many cameras, one CPU</b>A thread per camera, newest frame wins, a motion gate skips empty scenes, and cameras reconnect on their own after a network drop.</div>
+<div class=card><b>Live dashboard</b>Annotated live view per camera, alert feed with snapshots, and a shadow-mode badge.</div>
+<div class=card><b>Fits existing systems</b>Webhook per alert (JSON), JSON Lines log, snapshots, Prometheus <code>/metrics</code> and <code>/health</code> for Docker or a load balancer.</div>
+<div class=card><b>Shadow mode</b>For the first weeks on a new site, alerts are logged for review and nothing is sent, so precision can be checked on that site before going live.</div>
+</div>
 </div></section>
 
 <section><div class=wrap>
-<h2>1. A detector with zero human labels</h2>
-<p>The 800 training images of the public Construction-PPE dataset were labelled only by the teacher, from text prompts. No human label was used to train the edge model; 80 labelled images from the training split were used only to choose the teacher and its thresholds. The human labels were used for two things only: training a baseline with the same recipe, and scoring every model on 200 held-out images that no model trained or tuned on.</p>
-{acc_table}
-<p>The distilled model scores higher than the teacher that labelled its data. A likely reason: the teacher's mistakes vary from image to image, so a detector trained on 800 of them learns the common pattern and averages much of that noise away. The gap to the human-labelled baseline sits mostly in the vest and forklift classes, the two the teacher labels worst; those are where a small human-checked set would pay off first.</p>
-<p class=muted>Teacher labelling: {html.escape(str(auto.get('images', 'pending')))} images in {_num(auto.get('seconds'), 0)} s on CPU, {html.escape(str(auto.get('boxes_per_class', {})))} boxes, human labels used: {html.escape(str(auto.get('human_labels_used', 'pending')))}.
-Both edge models: YOLO26s, 640 px, {html.escape(str((train.get('edge_auto') or {}).get('epochs', 'pending')))} epochs, seed 0, same train/validation split.</p>
-</div></section>
-
-<section><div class=wrap>
-<h2>2. Fast enough for a CPU</h2>
-{exp_table}
-<p>INT8 keeps accuracy within a point and makes the model about four times smaller, but on this CPU it is barely faster than the default OpenVINO build. {int8_note}</p>
-<p class=muted>Latency is one frame at a time on the hardware below, so it matches how a single camera frame is served. INT8 calibration used auto-labelled training images only.</p>
-</div></section>
-
-<section><div class=wrap>
-<h2>3. Cameras per CPU box</h2>
-<p>Each simulated camera plays a public CCTV-style clip at 640×360, 15 fps (a typical analytics sub-stream), paced to real time. The engine must serve every camera at 5 analysed frames per second with p95 latency under 1 second. Decoding, tracking, rules, the verifier and alert writing all run inside the measured process.</p>
-<p><b>Result: {html.escape(str(max_off if max_off is not None else 'pending'))} cameras without the motion gate, {html.escape(str(max_on if max_on is not None else 'pending'))} cameras with it</b> on one 4-core CPU.</p>
-{cap_table}
-{soak_html}
-</div></section>
-
-<section><div class=wrap>
-<h2>4. Fewer false alarms</h2>
-<p>Operators stop trusting a system that pages them for nothing. Before an alert goes out, the zoomed crop verifier re-checks the person at higher resolution, where small items like vests and hard hats are visible. Scored per person on the 200 held-out human-labelled images; people the labels mark as occluded are left out.</p>
-{rule_table}
+<h2>Alerts on real site images</h2>
+<p>The full pipeline (detector, rules, zoomed second look) on held-out Construction-PPE test images it never trained on. {n_right} of these {len(stills)} examples match the human labels exactly; the last one is a mixed case. Across all 200 test images, {_pct(nh_v.get('precision'), 0)} of no-hard-hat alerts and {_pct(nv_v.get('precision'), 0)} of no-vest alerts were real violations.</p>
 <div class=gallery>{gallery}</div>
-{demo}
 </div></section>
 
 <section><div class=wrap>
-<h2>Built to run, not just to demo</h2>
-<ul>
-<li>One thread per camera with automatic reconnect and back-off; newest frame wins, so analysis never lags behind live video.</li>
-<li>One scheduler batches frames from all cameras; the motion gate skips empty scenes, with a keep-alive so a still person is not missed.</li>
-<li>Debounced rules (k of n frames) and per-person cooldowns, so one bad frame never pages anyone.</li>
-<li>HTTP service: <code>/health</code> for Docker and load balancers, Prometheus <code>/metrics</code>, <code>/status</code>, <code>/alerts</code>, snapshots and a small live dashboard.</li>
-<li>Webhook delivery on its own thread with retries and a bounded queue, so a dead receiver cannot stall video.</li>
-<li>Unit and end-to-end tests run on every push in GitHub Actions on a plain CPU runner.</li>
-</ul>
-<pre>git clone {REPO}.git && cd prompt2edge
-pip install -r requirements.txt
-python scripts/select_models.py teacher      # teacher choice (also: thresholds, latency)
-python scripts/experiments.py all            # labels, training, accuracy, export, rules, capacity
-python scripts/ov_bench.py                   # network-only FP32 / bfloat16 / INT8 timing\npython scripts/soak.py --model work/train/edge_auto/weights/best_int8_openvino_model --videos data/substreams --minutes 20          # soak test with a network camera restart
-P2E_SITE=configs/site.example.yaml uvicorn p2e.service:app --port 8080</pre>
+<h2>Measured, not claimed</h2>
+<p>All numbers below come from scripts in the repo and the JSON files they write in <code>results/</code>. Test images are the 200 human-labelled validation images of the public Construction-PPE dataset; nothing was trained or tuned on them.</p>
+
+<h3>Detection accuracy</h3>
+{acc_table}
+
+<h3>Alerts, person by person</h3>
+<p>Each labelled person is a violator, compliant, or unknown (occluded; left out). The threshold for each class and the rule overlaps were tuned on 80 held-in training images only (person {tune.get('person', 'n/a')}, hard hat {tune.get('helmet', 'n/a')}, vest {tune.get('vest', 'n/a')}).</p>
+{rule_table}
+<p class=muted>Still images have no debounce. On video a rule must also hold in 5 of 8 frames, which removes one-frame mistakes, so these still-image numbers are the harder test.</p>
+
+<h3>Cameras per CPU</h3>
+<p>Simulated cameras play public CCTV sample clips at 640×360, 15 fps (a typical analytics sub-stream), in real time. A level passes when every camera is served at 4.5 fps or more with p95 latency under 1 s. Decoding, tracking, rules, the second look, alert writing and the live view all run inside the measured process, using the shipped runtime and model.</p>
+{cap_table}
+<p>Soak test: {soak.get('cameras', 'n/a')} cameras for {_num(soak.get('minutes'), 0)} minutes. Memory went from {_num(soak.get('rss_mb_start'), 0)} MB to {_num(soak.get('rss_mb_end'), 0)} MB. A network camera was killed mid-run and restarted (like a camera or NVR reboot) and reconnected on its own: {html.escape(str(soak.get('network_reconnect', 'n/a')))}.</p>
+
+<h3>Speed of the model itself</h3>
+<p>Network only, one frame, OpenVINO on this CPU: FP32 {_num((ovb.get('float32') or {}).get('median_ms'))} ms, default build {_num((ovb.get('bfloat16') or {}).get('median_ms'))} ms. This Xeon has AMX, so OpenVINO already runs in bfloat16 by default; INT8 matches that speed here and makes the model four times smaller (10 MB vs 38 MB) with the same accuracy.</p>
 </div></section>
 
 <section><div class=wrap>
-<h2>Honest limits</h2>
+<h2>On a Jetson or GPU server</h2>
+<p>The detector is a standard Ultralytics YOLO26s, so the same weights export to ONNX and then to a TensorRT engine, for example <code>yolo export model=best.pt format=engine half=True</code> on the Jetson itself, or <code>trtexec</code> from the ONNX file, or an <code>nvinfer</code> element in a DeepStream pipeline. The engine, rules, verifier and alerts do not depend on the backend: a TensorRT detector only has to return boxes, scores and classes like the OpenVINO one. This path is <b>not tested here</b>, because this project was built and measured on a machine with no GPU; the CPU numbers above are the ones measured.</p>
+</div></section>
+
+<section><div class=wrap>
+<h2>New detector from a text prompt</h2>
+<p>When a client asks for a new item, Prompt2Edge can build a first detector with no hand labels: an open-vocabulary model (YOLOE-26X) labels the client's frames from a text prompt, and the same YOLO26s learns from those labels. On this dataset that reaches {_pct(zl.get('map50'))} mAP@50, {_pct(ratio, 0)} of the human-labelled model, and {_num(100 * ((zl.get('map50') or 0) - (d['teacher'].get('map50') or 0)), 0)} points above the teacher that made its labels. It is a fast first version, not the shipped model: vest and forklift are where hand-checked labels still win.</p>
+{zl_table}
+<details><summary>How the models were chosen</summary>
+<p>Teacher candidates were scored on 80 held-in labelled images; the test set was not used for any choice.</p>{tsel_table}
+<p>The edge architecture sets how many cameras one CPU can serve. YOLO26s is four times the size of the nano model at about twice its cost; the medium model would cut capacity by about 2.4 times again.</p>{arch_table}
+<pre><code>pip install "prompt2edge[train] @ git+{REPO}"
+p2e autolabel --spec my_spec.yaml --videos /footage --out work/my_ds
+p2e train --data work/my_ds/data.yaml --name my_det
+p2e export --weights work/train/my_det/weights/best.pt --data work/my_ds/data.yaml</code></pre>
+</details>
+</div></section>
+
+<section><div class=wrap>
+<h2>Limits</h2>
 <ul>
-<li>Accuracy is measured on a public dataset that mixes real and generated images. A new site needs its own check on its own footage before alerts go live; set <code>shadow: true</code> in the site config and the engine logs alerts for review without sending any.</li>
-<li>Capacity is measured on simulated cameras from public clips, on the CPU named below. Real cameras, codecs and scenes will change the numbers.</li>
-<li>The teacher is good at some items and weak at others; the per-class table shows where. Weak classes need a better prompt or a small human-checked set.</li>
-<li>Ultralytics components are AGPL-3.0, so this project is AGPL-3.0. Commercial closed-source use needs an Ultralytics licence.</li>
+<li>The test set is public and mixes real and generated images. A new site needs its own check on its own cameras: run it in shadow mode first and review the alerts.</li>
+<li>Camera capacity was measured with public sample clips on the CPU below; real cameras, codecs and busy scenes will change it.</li>
+<li>On still images {_pct(1 - (nh_v.get('recall') or 0), 0)} of hard-hat violators and {_pct(1 - (nv_v.get('recall') or 0), 0)} of vest violators are missed, mostly small or partly hidden people.</li>
+<li>Ultralytics is AGPL-3.0, so this project is AGPL-3.0. Closed-source commercial use needs an Ultralytics licence.</li>
 </ul>
-<p class=muted>Measured on: {hw_line}. Page generated {datetime.now(timezone.utc).strftime('%d %b %Y %H:%M UTC')} from <code>results/*.json</code>.<br>
-Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0). Models: Ultralytics YOLOE-26X (teacher) and YOLO26s (edge model).</p>
+<p class=muted>Measured on {hw_line}. Page built {datetime.now(timezone.utc).strftime('%d %b %Y %H:%M UTC')} from <code>results/*.json</code>.
+Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0). Models: YOLO26s (shipped) and YOLOE-26X (teacher), Ultralytics.</p>
 </div></section>
 </body></html>"""
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -240,37 +264,31 @@ Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (
 
 def update_readme(results: Path, readme: Path) -> None:
     """Replace the block between RESULTS:START and RESULTS:END with headline numbers."""
-    ev = _load(results, "eval") or {}
-    ex = _load(results, "export") or {}
-    rules = _load(results, "rules") or {}
-    cap = _load(results, "capacity") or {}
-    soak = _load(results, "soak") or {}
-    by = {r["model"].split(" ")[0]: r for r in ev.get("results", [])}
-    t, a, h = by.get("teacher", {}), by.get("edge_auto", {}), by.get("edge_human", {})
-    exp = {r["model"].split(" ")[-1]: r for r in ex.get("results", [])}
-    i8 = exp.get("openvino_int8", {})
-    lines = ["Measured on a 4-core CPU with no GPU, on the 200 human-labelled test images that no step ever trains "
-             "or tunes on. Full tables: the project page.", "",
-             "| Model | mAP@50 | mAP@50-95 |", "|---|---|---|"]
-    for label, r in [("Teacher YOLOE-26X (text prompts)", t), ("Distilled edge model YOLO26s, teacher labels", a),
-                     ("YOLO26s on human labels (baseline)", h), ("Distilled edge model, OpenVINO INT8", i8)]:
-        lines.append(f"| {label} | {_pct(r.get('map50'))} | {_pct(r.get('map50_95'))} |")
-    lines.append("")
-    if i8:
-        lines.append(f"- OpenVINO INT8: {_num(i8.get('ms_per_image'), 0)} ms per frame, {_num(i8.get('size_mb'), 1)} MB.")
+    d = collect(results)
+    prod, rules, cap, soak = d["prod"], d["rules"], d["cap"], d["soak"]
+    pc = prod.get("per_class", {})
+    lines = ["Measured on a 4-core CPU with no GPU. Accuracy is on 200 held-out human-labelled images that nothing "
+             "was trained or tuned on. Full tables on the project page.", "",
+             "| | Result |", "|---|---|",
+             f"| Detection accuracy, shipped INT8 model | {_pct(prod.get('map50'))} mAP@50 (hard hat {_pct((pc.get('helmet') or {}).get('ap50'))}, "
+             f"vest {_pct((pc.get('vest') or {}).get('ap50'))}, forklift {_pct((pc.get('forklift') or {}).get('ap50'))}) |",
+             f"| Model size | {_num(prod.get('size_mb'), 1)} MB (OpenVINO INT8) |"]
+    for key, label in [("no_helmet", "No-hard-hat alerts"), ("no_vest", "No-vest alerts")]:
+        w = (rules.get(key) or {}).get("with_verifier", {})
+        if w:
+            lines.append(f"| {label} | precision {_pct(w.get('precision'))}, recall {_pct(w.get('recall'))} |")
     if cap:
-        lines.append(f"- Cameras analysed in real time (5 fps each, p95 latency under 1 s): "
-                     f"{cap.get('max_cameras_motion_off')} with every frame analysed, "
-                     f"{cap.get('max_cameras_motion_on')} with the motion gate on the sample videos.")
-    for name, label in [("no_vest", "No vest"), ("no_helmet", "No hard hat")]:
-        r = (rules.get("rules") or {}).get(name)
-        if r:
-            w, o = r.get("with_verifier", {}), r.get("without_verifier", {})
-            lines.append(f"- {label} rule: precision {_pct(o.get('precision'))} → {_pct(w.get('precision'))} with the "
-                         f"crop verifier, recall {_pct(o.get('recall'))} → {_pct(w.get('recall'))}.")
+        comfy = max([lv["cameras"] for lv in cap.get("levels", []) if lv["motion_gate"] and lv["pass"]
+                     and lv["min_served_fps"] >= 4.7] or [0])
+        lines.append(f"| Cameras per 4-core CPU (5 fps target, 4.5 fps pass mark) | {cap.get('max_cameras_motion_on')} with the "
+                     f"motion gate ({comfy} with headroom), {cap.get('max_cameras_motion_off')} with every frame analysed |")
     if soak:
-        lines.append(f"- Soak: {soak.get('cameras')} cameras, {_num(soak.get('minutes'), 0)} minutes, network camera "
-                     f"killed and restarted mid-run: reconnect {soak.get('network_reconnect')}.")
+        lines.append(f"| Soak test | {soak.get('cameras')} cameras, {_num(soak.get('minutes'), 0)} min, memory "
+                     f"{_num(soak.get('rss_mb_start'), 0)} to {_num(soak.get('rss_mb_end'), 0)} MB, network camera reconnect "
+                     f"{soak.get('network_reconnect')} |")
+    zl = d["auto_pt"]
+    if zl:
+        lines.append(f"| New detector from text prompts only (no hand labels) | {_pct(zl.get('map50'))} mAP@50 |")
     text = readme.read_text()
     start, end = "<!-- RESULTS:START -->", "<!-- RESULTS:END -->"
     i, j = text.index(start) + len(start), text.index(end)

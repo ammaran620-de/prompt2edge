@@ -18,7 +18,7 @@ import numpy as np
 import yaml
 
 from p2e.config import DetectorSpec
-from p2e.teachers import Detections, Teacher
+from p2e.types import Detections, Teacher
 
 
 def write_yolo_label(path: Path, det: Detections, w: int, h: int) -> None:

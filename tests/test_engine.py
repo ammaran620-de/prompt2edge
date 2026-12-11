@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from p2e import service
 from p2e.runtime.engine import CameraConfig, Engine, SiteConfig
-from p2e.teachers import Detections
+from p2e.types import Detections
 
 
 def make_video(path, frames=60, fps=15):

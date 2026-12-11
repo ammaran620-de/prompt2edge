@@ -7,19 +7,48 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python: ["3.12", "3.13"]
+        python: ["3.10", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
           cache: pip
-      - name: Install (CPU only)
-        run: |
-          python -m pip install --upgrade pip
-          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install -r requirements.txt pytest httpx --extra-index-url https://download.pytorch.org/whl/cpu
-      - name: Tests
+      - name: Install the runtime package (no PyTorch)
+        run: python -m pip install --upgrade pip && pip install ".[dev]"
+      - name: Tests (includes the bundled model on a real frame)
         run: pytest -q
       - name: Page builds from committed results
         run: python -c "from pathlib import Path; from p2e.report import build_report; build_report(Path('results'), Path('/tmp/index.html'))"
+
+  install-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the wheel, install it in a fresh venv, run the demo
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --wheel
+          python -m venv /tmp/clean && /tmp/clean/bin/pip install dist/*.whl
+          cd /tmp && (/tmp/clean/bin/p2e demo --port 8080 > demo.log 2>&1 &)
+          for i in $(seq 1 60); do curl -fsS localhost:8080/health && break; sleep 2; done
+          curl -fsS localhost:8080/health
+          curl -fsS -o /dev/null localhost:8080/cameras/demo-01/live.jpg
+          curl -fsS localhost:8080/status
+          curl -fsS localhost:8080/metrics | head
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run the image, wait for /health
+        run: |
+          docker build -t prompt2edge .
+          docker run -d --name p2e -p 8080:8080 prompt2edge
+          for i in $(seq 1 60); do curl -fsS localhost:8080/health && break; sleep 2; done
+          curl -fsS localhost:8080/health
+          curl -fsS -o /dev/null localhost:8080/cameras/demo-01/live.jpg
+          docker logs p2e | tail -20

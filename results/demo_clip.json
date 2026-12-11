@@ -1,0 +1,50 @@
+{
+  "video": {
+    "video": "demo.mp4",
+    "seconds": 75.9,
+    "frames_analysed": 380,
+    "analysed_fps": 5.0,
+    "rule_candidates": 7,
+    "alerts": 0,
+    "verifier_rejected": 7,
+    "note": "workers in this clip wear hard hats and vests throughout, so every alert here would be false"
+  },
+  "stills": [
+    {
+      "image": "source-00f1fbfd9c8193a3c5a071512cf8c0a7.jpg",
+      "alerts": 2,
+      "matches_human_labels": true,
+      "file": "alert_1.jpg"
+    },
+    {
+      "image": "source-23d79ca5bf1c6544231641a70af3f37d.jpg",
+      "alerts": 1,
+      "matches_human_labels": true,
+      "file": "alert_2.jpg"
+    },
+    {
+      "image": "source-241f49c7c7ae0145e383951c72962fb9.jpg",
+      "alerts": 1,
+      "matches_human_labels": true,
+      "file": "alert_3.jpg"
+    },
+    {
+      "image": "source-3dec6deaf0d256258b125015a036bb67.jpg",
+      "alerts": 4,
+      "matches_human_labels": true,
+      "file": "alert_4.jpg"
+    },
+    {
+      "image": "source-3f184ae68fc6f7534cd774fed7b212fb.jpg",
+      "alerts": 1,
+      "matches_human_labels": true,
+      "file": "alert_5.jpg"
+    },
+    {
+      "image": "source-150feca69395fa769adccdc8e157e935.jpg",
+      "alerts": 4,
+      "matches_human_labels": false,
+      "file": "alert_6.jpg"
+    }
+  ]
+}

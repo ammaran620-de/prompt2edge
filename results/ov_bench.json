@@ -4,22 +4,22 @@
     {
       "model": "best_openvino_model",
       "precision": "float32",
-      "median_ms": 54.17,
-      "p95_ms": 65.87,
+      "median_ms": 55.6,
+      "p95_ms": 69.72,
       "runs": 200
     },
     {
       "model": "best_openvino_model",
       "precision": "bfloat16",
-      "median_ms": 24.38,
-      "p95_ms": 32.57,
+      "median_ms": 25.23,
+      "p95_ms": 39.41,
       "runs": 200
     },
     {
-      "model": "best_int8_openvino_model",
+      "model": "model",
       "precision": "bfloat16",
-      "median_ms": 22.5,
-      "p95_ms": 27.74,
+      "median_ms": 25.3,
+      "p95_ms": 34.53,
       "runs": 200
     }
   ],

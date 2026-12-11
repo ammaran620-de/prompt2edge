@@ -6,8 +6,6 @@ their boxes are merged with class-wise NMS.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 import numpy as np
 import torch
 import torchvision
@@ -15,18 +13,7 @@ import torchvision
 from p2e.config import DetectorSpec
 
 
-@dataclass
-class Detections:
-    boxes: np.ndarray   # (N, 4) xyxy in pixels
-    scores: np.ndarray  # (N,)
-    classes: np.ndarray  # (N,) int, spec class index
-
-    @staticmethod
-    def empty() -> "Detections":
-        return Detections(np.zeros((0, 4), np.float32), np.zeros(0, np.float32), np.zeros(0, np.int64))
-
-    def __len__(self) -> int:
-        return int(self.scores.shape[0])
+from p2e.types import Detections  # noqa: E402,F401  (re-exported for older imports)
 
 
 def merge_prompts(boxes: np.ndarray, scores: np.ndarray, classes: np.ndarray,

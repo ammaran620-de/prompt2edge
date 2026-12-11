@@ -18,6 +18,7 @@ class ClassSpec:
     name: str
     prompts: list[str]
     teacher_conf: float = 0.25
+    conf: float | None = None  # runtime threshold for this class; None = the site's conf
 
 
 @dataclass
@@ -49,11 +50,16 @@ class DetectorSpec:
     def index(self, name: str) -> int:
         return self.class_names.index(name)
 
+    def thresholds(self, default: float) -> list[float]:
+        """Per-class runtime confidence thresholds (class order)."""
+        return [c.conf if c.conf is not None else default for c in self.classes]
+
 
 def load_spec(path: str | Path) -> DetectorSpec:
     raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     classes = [ClassSpec(name=c["name"], prompts=list(c.get("prompts") or [c["name"]]),
-                         teacher_conf=float(c.get("teacher_conf", 0.25)))
+                         teacher_conf=float(c.get("teacher_conf", 0.25)),
+                         conf=float(c["conf"]) if c.get("conf") is not None else None)
                for c in raw["classes"]]
     if len({c.name for c in classes}) != len(classes):
         raise ValueError("Class names in a spec must be unique")

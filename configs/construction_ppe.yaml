@@ -9,22 +9,26 @@ classes:
   - name: person
     prompts: [person, worker]
     teacher_conf: 0.60   # F1-best on held-in images, results/teacher_thresholds.json
+    conf: 0.6   # runtime threshold, tuned on held-in images (results/rule_tuning.json)
   - name: helmet
     prompts: [hard hat, safety helmet]
     teacher_conf: 0.03   # F1-best on held-in images, results/teacher_thresholds.json
+    conf: 0.35   # runtime threshold, tuned on held-in images (results/rule_tuning.json)
   - name: vest
     prompts: [safety vest, high visibility vest]
     teacher_conf: 0.02   # F1-best on held-in images, results/teacher_thresholds.json
+    conf: 0.25   # runtime threshold, tuned on held-in images (results/rule_tuning.json)
   - name: forklift
     prompts: [forklift]
     teacher_conf: 0.05   # F1-best on held-in images, results/teacher_thresholds.json
+    conf: 0.35   # runtime threshold (default; no forklift rule was tuned)
 rules:
   - name: no_helmet
     kind: missing_item
-    params: {subject: person, item: helmet, region: top, min_overlap: 0.3}
+    params: {subject: person, item: helmet, region: top, min_overlap: 0.2}
   - name: no_vest
     kind: missing_item
-    params: {subject: person, item: vest, region: torso, min_overlap: 0.3}
+    params: {subject: person, item: vest, region: torso, min_overlap: 0.2}
   - name: person_near_forklift
     kind: proximity
     params: {subject: person, other: forklift, max_gap_heights: 0.5}

@@ -41,14 +41,12 @@ def bench(folder: Path, runs: int, threads: int | None, precision: str | None = 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--weights-dir", default=str(ROOT / "work" / "train" / "edge_auto" / "weights"))
+    ap.add_argument("--fp32", default=str(ROOT / "work" / "train" / "edge_human" / "weights" / "best_openvino_model"))
+    ap.add_argument("--int8", default=str(ROOT / "p2e" / "assets" / "model"), help="default: the shipped model")
     ap.add_argument("--runs", type=int, default=200)
     a = ap.parse_args()
-    d = Path(a.weights_dir)
     # On CPUs with AMX, OpenVINO runs an FP32 model in bfloat16 by default; also time true FP32.
-    res = [bench(d / "best_openvino_model", a.runs, None, "f32"),
-           bench(d / "best_openvino_model", a.runs, None),
-           bench(d / "best_int8_openvino_model", a.runs, None)]
+    res = [bench(Path(a.fp32), a.runs, None, "f32"), bench(Path(a.fp32), a.runs, None), bench(Path(a.int8), a.runs, None)]
     out = {"note": "network only, batch 1, 640x640, OpenVINO CPU plugin, LATENCY hint", "results": res,
            "openvino": ov.__version__}
     (ROOT / "results").mkdir(exist_ok=True)

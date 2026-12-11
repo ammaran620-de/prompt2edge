@@ -11,7 +11,7 @@ import numpy as np
 
 from p2e.datasets import read_yolo_labels
 from p2e.metrics import detection_metrics
-from p2e.teachers import Detections
+from p2e.types import Detections
 
 Predictor = Callable[[list[np.ndarray]], list[Detections]]
 

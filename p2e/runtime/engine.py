@@ -16,12 +16,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+import cv2
 import numpy as np
 import yaml
 
 from p2e.config import DetectorSpec, RuleSpec, load_spec
 from p2e.runtime.alerts import AlertSink
-from p2e.runtime.detector import Detector
+from p2e.runtime.detector import Detector, filter_by_class
+from p2e.runtime.overlay import draw
 from p2e.runtime.motion import MotionGate
 from p2e.runtime.rules import RuleEngine
 from p2e.runtime.streams import CameraStream
@@ -55,6 +57,7 @@ class SiteConfig:
     alerts_dir: str = "runs/alerts"
     webhook_url: str | None = None
     shadow: bool = False  # log alerts for review without sending them (new-site acceptance period)
+    live_view: bool = True  # keep the latest annotated frame per camera for the dashboard
 
     @staticmethod
     def load(path: str | Path) -> "SiteConfig":
@@ -62,11 +65,17 @@ class SiteConfig:
         base = Path(path).resolve().parent
         cams = [CameraConfig(id=str(c["id"]), source=str(c["source"]), rules=c.get("rules"),
                              zones=c.get("zones") or {}) for c in raw.pop("cameras")]
+        from p2e.assets import resolve
+        raw["spec"], raw["model"] = resolve(raw.get("spec"), "spec"), resolve(raw.get("model"), "model")
         cfg = SiteConfig(cameras=cams, **raw)
         for attr in ("spec", "model"):
             p = Path(getattr(cfg, attr))
             if not p.is_absolute() and (base / p).exists():
                 setattr(cfg, attr, str((base / p).resolve()))
+        for cam in cfg.cameras:  # relative video paths are relative to the site file
+            p = Path(cam.source)
+            if "://" not in cam.source and not cam.source.isdigit() and not p.is_absolute() and (base / p).exists():
+                cam.source = str((base / p).resolve())
         return cfg
 
 
@@ -90,6 +99,8 @@ class CameraState:
         self.latency_ms: deque = deque(maxlen=500)
         self.analysed_at: deque = deque(maxlen=200)
         self.served_at: deque = deque(maxlen=200)  # analysed or deliberately skipped by the motion gate
+        self.alert_until: dict[int, tuple[str, float]] = {}  # track id -> (rule, show-until) for the live view
+        self.live_jpeg: bytes | None = None
 
     def snapshot(self) -> dict[str, Any]:
         lat = np.array(self.latency_ms) if self.latency_ms else np.array([0.0])
@@ -110,7 +121,8 @@ class Engine:
     def __init__(self, cfg: SiteConfig, detector: Detector | None = None) -> None:
         self.cfg = cfg
         self.spec = load_spec(cfg.spec)
-        self.detector = detector or Detector(cfg.model, imgsz=cfg.imgsz, conf=cfg.conf)
+        self.thresholds = self.spec.thresholds(cfg.conf)
+        self.detector = detector or Detector(cfg.model, imgsz=cfg.imgsz, conf=min(self.thresholds))
         self.verifier = CropVerifier(self.detector, self.spec, crop_imgsz=cfg.verify_imgsz) if cfg.verify else None
         self.sink = AlertSink(cfg.alerts_dir, cfg.webhook_url, shadow=cfg.shadow)
         self.cameras = {c.id: CameraState(c, self.spec, cfg) for c in cfg.cameras}
@@ -139,6 +151,7 @@ class Engine:
         inf = np.array(self.inference_ms) if self.inference_ms else np.array([0.0])
         return {"uptime_s": round(time.monotonic() - self.started_at, 1) if self.started_at else 0.0,
                 "model": Path(self.cfg.model).name, "analysis_fps_target": self.cfg.analysis_fps,
+                "shadow": self.cfg.shadow,
                 "batches": self.batches, "inference_ms_p50": round(float(np.percentile(inf, 50)), 1),
                 "verifier_checked": self.verifier.checked if self.verifier else 0,
                 "verifier_rejected": self.verifier.rejected if self.verifier else 0,
@@ -178,6 +191,7 @@ class Engine:
         self.inference_ms.append((time.monotonic() - t0) * 1000)
         self.batches += 1
         for (cam, pkt), det in zip(batch, dets):
+            det = filter_by_class(det, self.thresholds)
             tracks = cam.tracker.update(det.boxes, det.scores, det.classes)
             h, w = pkt.frame.shape[:2]
             for cand in cam.rules.update(tracks, (w, h)):
@@ -185,8 +199,17 @@ class Engine:
                 ok = self.verifier.confirm(pkt.frame, cand.rule, cand.track, tracks) if self.verifier else True
                 if ok:
                     cam.alerts += 1
+                    cam.alert_until[cand.track.track_id] = (cand.rule.name, time.monotonic() + 3.0)
                     self.sink.emit(cam.cfg.id, cand.rule.name, cand.track.track_id, cand.track.box,
                                    cand.track.score, pkt.frame, verified=self.verifier is not None)
+            if self.cfg.live_view:
+                now = time.monotonic()
+                cam.alert_until = {k: v for k, v in cam.alert_until.items() if v[1] >= now}
+                view = draw(pkt.frame.copy(), self.spec.class_names, tracks,
+                            {k: v[0] for k, v in cam.alert_until.items()})
+                ok_enc, buf = cv2.imencode(".jpg", view, [cv2.IMWRITE_JPEG_QUALITY, 75])
+                if ok_enc:
+                    cam.live_jpeg = buf.tobytes()
             done = time.monotonic()
             cam.analysed += 1
             cam.analysed_at.append(done)
