@@ -64,7 +64,8 @@ def cmd_serve(a) -> None:
 
 SITE_TEMPLATE = """# Prompt2Edge site config. One site = one detector + its rules + a list of cameras.
 spec: builtin             # bundled PPE spec (classes, thresholds, rules); or a path to your own
-model: builtin            # bundled YOLO26s INT8 OpenVINO model; or a path to an exported model folder
+model: {model}           # builtin = YOLO26s (8 cameras per 4-core CPU, 89.8% mAP@50)
+                          # accurate = YOLO26m (4 cameras per 4-core CPU, 92.0% mAP@50); or a path to a model folder
 analysis_fps: 5           # analysed frames per second per camera
 motion: true              # skip the model on static scenes (with a keep-alive every 2 s)
 verify: true              # zoomed second look before any alert
@@ -85,7 +86,8 @@ def cmd_init(a) -> None:
     if out.exists() and not a.force:
         raise SystemExit(f"{out} exists (use --force to overwrite)")
     from p2e.assets import DEMO_VIDEO
-    out.write_text(SITE_TEMPLATE.format(shadow="true ", alerts="runs/alerts", cam_id="demo-01", source=DEMO_VIDEO))
+    out.write_text(SITE_TEMPLATE.format(shadow="true ", alerts="runs/alerts", cam_id="demo-01", source=DEMO_VIDEO,
+                                        model="accurate" if getattr(a, "accurate", False) else "builtin "))
     print(f"wrote {out}: edit the cameras, then run  p2e serve --site {out}")
 
 
@@ -95,7 +97,8 @@ def cmd_demo(a) -> None:
     work.mkdir(parents=True, exist_ok=True)
     site = work / "demo_site.yaml"
     site.write_text(SITE_TEMPLATE.format(shadow="true ", alerts=str((work / "alerts").resolve()),
-                                         cam_id="demo-01", source=DEMO_VIDEO))
+                                         cam_id="demo-01", source=DEMO_VIDEO,
+                                         model="accurate" if getattr(a, "accurate", False) else "builtin "))
     a.site = str(site)
     cmd_serve(a)
 
@@ -140,11 +143,13 @@ def main() -> None:
     s.add_argument("--host", default="0.0.0.0")
     s.add_argument("--port", type=int, default=8080)
     s.add_argument("--workdir", default="p2e-demo")
+    s.add_argument("--accurate", action="store_true", help="use the bundled YOLO26m (more accurate, about half the cameras)")
     s.set_defaults(fn=cmd_demo)
 
     s = sub.add_parser("init", help="write a site config to edit")
     s.add_argument("path", nargs="?", default="site.yaml")
     s.add_argument("--force", action="store_true")
+    s.add_argument("--accurate", action="store_true", help="use the bundled YOLO26m (more accurate, about half the cameras)")
     s.set_defaults(fn=cmd_init)
 
     s = sub.add_parser("serve", help="run the engine and dashboard for a site config")

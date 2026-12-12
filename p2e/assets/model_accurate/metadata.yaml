@@ -1,0 +1,28 @@
+p2e_label: YOLO26m INT8 (OpenVINO), accurate model
+description: Ultralytics YOLO26m model (Prompt2Edge PPE detector, accurate variant) trained on Ultralytics Construction-PPE human labels, 4 classes
+author: Ultralytics
+date: "2026-12-11T22:41:09.473930+00:00"
+version: "8.4.233"
+license: AGPL-3.0 License (https://ultralytics.com/license)
+docs: https://docs.ultralytics.com
+stride: 32
+task: detect
+head: Detect
+batch: 1
+imgsz:
+- 640
+- 640
+names:
+  0: person
+  1: helmet
+  2: vest
+  3: forklift
+args:
+  data: Construction-PPE human labels (800 train images, 80 held in for validation)
+  batch: 1
+  fraction: 1.0
+  quantize: 8
+  nms: null
+  dynamic: false
+channels: 3
+end2end: false

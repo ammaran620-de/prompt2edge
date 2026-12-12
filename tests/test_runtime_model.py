@@ -70,3 +70,25 @@ def test_dashboard_script_parses(tmp_path):
     js = tmp_path / "dash.js"
     js.write_text(re.search(r"<script>(.*)</script>", DASHBOARD, re.S).group(1))
     subprocess.run([node, "--check", str(js)], check=True)
+
+
+def test_accurate_model_detects_and_loads_its_spec(tmp_path):
+    """`model: accurate` picks the bundled YOLO26m and its own tuned spec."""
+    import cv2
+
+    from p2e.assets import DEMO_VIDEO, MODEL_ACCURATE, SPEC_ACCURATE
+    from p2e.runtime.detector import Detector
+    from p2e.runtime.engine import SiteConfig
+
+    site = tmp_path / "s.yaml"
+    site.write_text(f"model: accurate\ncameras:\n  - id: a\n    source: {DEMO_VIDEO}\n")
+    cfg = SiteConfig.load(site)
+    assert cfg.model == str(MODEL_ACCURATE) and cfg.spec == str(SPEC_ACCURATE)
+    cap = cv2.VideoCapture(str(DEMO_VIDEO))
+    cap.set(cv2.CAP_PROP_POS_FRAMES, 200)
+    ok, frame = cap.read()
+    assert ok
+    detector = Detector(str(MODEL_ACCURATE), conf=0.25)
+    det = detector([frame])[0]
+    names = {detector.names[int(c)] for c in det.classes}
+    assert {"person", "helmet", "vest"} <= names

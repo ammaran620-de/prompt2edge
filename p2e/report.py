@@ -41,6 +41,11 @@ def collect(results: Path) -> dict:
     exp = {r["model"]: r for r in ex.get("results", [])}
     cap = _load(results, "capacity") or {}
     return {
+        "acc": exp.get("edge_human_m openvino_int8", {}),
+        "acc_fp32": exp.get("edge_human_m openvino_fp32", {}),
+        "acc_rules": (rules.get("accurate_model") or {}).get("rules", {}),
+        "acc_cap": _load(results, "capacity_accurate") or {},
+        "acc_tune": _load(results, "rule_tuning_accurate") or {},
         "prod": exp.get("edge_human openvino_int8", {}),
         "prod_fp32": exp.get("edge_human openvino_fp32", {}),
         "human_pt": by.get("edge_human", {}),
@@ -66,21 +71,24 @@ def build_report(results: Path, out: Path) -> Path:
     nv_v = (rules.get("no_vest") or {}).get("with_verifier", {})
     max_on, max_off = cap.get("max_cameras_motion_on"), cap.get("max_cameras_motion_off")
     vid = demo.get("video", {})
-    comfy = max([lv["cameras"] for lv in cap.get("levels", []) if lv["motion_gate"] and lv["pass"]
-                 and lv["min_served_fps"] >= 4.7] or [0])
 
+    acc, acc_cap, acc_rules = d["acc"], d["acc_cap"], d["acc_rules"]
+    a_nh = (acc_rules.get("no_helmet") or {}).get("with_verifier", {})
+    a_nv = (acc_rules.get("no_vest") or {}).get("with_verifier", {})
     hero = [
-        (_pct(prod.get("map50")), "detection accuracy (mAP@50) of the shipped INT8 model on 200 held-out construction images"),
+        (_pct(acc.get("map50")), "detection accuracy (mAP@50) on 200 held-out construction images with the bundled accurate model, "
+                                 f"YOLO26m INT8 (the default YOLO26s gets {_pct(prod.get('map50'))})"),
         (str(max_on) if max_on is not None else "n/a",
-         f"cameras on one 4-core CPU with no GPU, at the 4.5 fps pass mark ({comfy} with headroom, "
-         f"{max_off} with every frame analysed)"),
+         f"cameras on one 4-core CPU with no GPU at 5 fps with the default model "
+         f"({acc_cap.get('max_cameras_motion_on', 'n/a')} with the accurate model)"),
         (_pct(nh_v.get("precision"), 0), f"of no-hard-hat alerts are real violations ({_pct(nv_v.get('precision'), 0)} for no vest), "
                                          "checked person by person on held-out images"),
     ]
     hero_html = "".join(f"<div class=stat><b>{html.escape(v)}</b><span>{html.escape(t)}</span></div>" for v, t in hero)
 
     acc_rows = []
-    for label, r in [("Shipped model: YOLO26s, OpenVINO INT8", prod), ("Same model, OpenVINO FP32", d["prod_fp32"]),
+    for label, r in [("Accurate model: YOLO26m, OpenVINO INT8", acc), ("Same model, OpenVINO FP32", d["acc_fp32"]),
+                     ("Default model: YOLO26s, OpenVINO INT8", prod), ("Same model, OpenVINO FP32", d["prod_fp32"]),
                      ("Same model, PyTorch FP32", d["human_pt"])]:
         pc = r.get("per_class", {})
         acc_rows.append([html.escape(label), _pct(r.get("map50")), _pct(r.get("map50_95"))]
@@ -89,19 +97,31 @@ def build_report(results: Path, out: Path) -> Path:
     acc_table = _table(["Model", "mAP@50", "mAP@50-95", *[f"AP50 {c}" for c in classes], "Size"], acc_rows)
 
     rule_rows = []
-    for key, label in [("no_helmet", "No hard hat"), ("no_vest", "No vest")]:
-        r = rules.get(key, {})
-        for k, kl in [("without_verifier", "detector + rule"), ("with_verifier", "+ zoomed second look")]:
-            x = r.get(k, {})
-            rule_rows.append([label, kl, _pct(x.get("precision")), _pct(x.get("recall")),
-                              str(x.get("false_alarms", "n/a")), str(x.get("violators_in_truth", "n/a"))])
-    rule_table = _table(["Alert", "Pipeline", "Precision", "Recall", "False alarms", "Violators in labels"], rule_rows)
+    for mname, rs in [("default", rules), ("accurate", acc_rules)]:
+        for key, label in [("no_helmet", "No hard hat"), ("no_vest", "No vest")]:
+            r = rs.get(key, {})
+            for k, kl in [("without_verifier", "detector + rule"), ("with_verifier", "+ zoomed second look")]:
+                x = r.get(k, {})
+                rule_rows.append([mname, label, kl, _pct(x.get("precision")), _pct(x.get("recall")),
+                                  str(x.get("false_alarms", "n/a")), str(x.get("violators_in_truth", "n/a"))])
+    rule_table = _table(["Model", "Alert", "Pipeline", "Precision", "Recall", "False alarms", "Violators in labels"], rule_rows)
 
-    cap_rows = [[str(lv["cameras"]), "on" if lv["motion_gate"] else "off", "yes" if lv["pass"] else "no",
+    cap_rows = [[mname, str(lv["cameras"]), "on" if lv["motion_gate"] else "off", "yes" if lv["pass"] else "no",
                  _num(lv["min_served_fps"], 2), _num(lv["p95_latency_ms_worst_camera"], 0), _num(lv["process_cpu_percent"], 0) + "%"]
-                for lv in cap.get("levels", [])]
-    cap_table = _table(["Cameras", "Motion gate", "Keeps up?", "Min fps served", "p95 latency ms", "CPU (400% = all 4 cores)"],
+                for mname, c in [("default", cap), ("accurate", acc_cap)] for lv in c.get("levels", [])]
+    cap_table = _table(["Model", "Cameras", "Motion gate", "Keeps up?", "Min fps served", "p95 latency ms", "CPU (400% = all 4 cores)"],
                        cap_rows) if cap_rows else ""
+    pc_d, pc_a = prod.get("per_class", {}), acc.get("per_class", {})
+    choice_table = _table(
+        ["", "Default: YOLO26s", "Accurate: YOLO26m"],
+        [["Detection accuracy (mAP@50)", _pct(prod.get("map50")), _pct(acc.get("map50"))],
+         ["Hard hat / vest AP50", f"{_pct((pc_d.get('helmet') or {}).get('ap50'))} / {_pct((pc_d.get('vest') or {}).get('ap50'))}",
+          f"{_pct((pc_a.get('helmet') or {}).get('ap50'))} / {_pct((pc_a.get('vest') or {}).get('ap50'))}"],
+         ["Cameras per 4-core CPU at 5 fps", str(max_on), str(acc_cap.get("max_cameras_motion_on", "n/a"))],
+         ["No-hard-hat alert precision", _pct(nh_v.get("precision"), 0), _pct(a_nh.get("precision"), 0)],
+         ["No-vest alert precision", _pct(nv_v.get("precision"), 0), _pct(a_nv.get("precision"), 0)],
+         ["Model file", f"{_num(prod.get('size_mb'), 0)} MB", f"{_num(acc.get('size_mb'), 0)} MB"],
+         ["Site config", "<code>model: builtin</code>", "<code>model: accurate</code>"]])
 
     stills = demo.get("stills", [])
     n_right = sum(1 for s in stills if s.get("matches_human_labels"))
@@ -175,9 +195,10 @@ Green means compliant. Alerts raised: <b style="color:#fff">{vid.get('alerts', '
 
 <section id=install><div class=wrap>
 <h2>Install and run</h2>
-<p>Runs on Linux, Windows or macOS with Python 3.10 or newer. No GPU and no PyTorch: the shipped model is a 10 MB OpenVINO INT8 file.</p>
+<p>Runs on Linux, Windows or macOS with Python 3.10 or newer. No GPU and no PyTorch: both bundled models are OpenVINO INT8 files.</p>
 <pre><code>{INSTALL}
-p2e demo                      # bundled model + sample camera, dashboard at http://localhost:8080
+p2e demo                      # default model + sample camera, dashboard at http://localhost:8080
+p2e demo --accurate           # same, with the accurate model
 
 p2e init site.yaml            # write a config, add your RTSP sub-streams
 p2e serve --site site.yaml</code></pre>
@@ -185,6 +206,12 @@ p2e serve --site site.yaml</code></pre>
 <pre><code>git clone {REPO}.git && cd prompt2edge
 docker compose up             # dashboard at http://localhost:8080</code></pre>
 <p class=muted>Every push runs three checks in GitHub Actions: the tests on Python 3.10 to 3.13, a fresh <code>pip install</code> of the built package followed by <code>p2e demo</code> and a health check, and a Docker build with the same health check.</p>
+</div></section>
+
+<section><div class=wrap>
+<h2>Two models in the box</h2>
+<p>Both are trained on the same human labels and use the same rules. Pick per site with one line in the config. The accurate model finds hard hats and vests more reliably, but on these test images its person-by-person alerts were not more precise, and it serves half as many cameras on the same CPU.</p>
+{choice_table}
 </div></section>
 
 <section><div class=wrap>
@@ -213,22 +240,22 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 {acc_table}
 
 <h3>Alerts, person by person</h3>
-<p>Each labelled person is a violator, compliant, or unknown (occluded; left out). The threshold for each class and the rule overlaps were tuned on 80 held-in training images only (person {tune.get('person', 'n/a')}, hard hat {tune.get('helmet', 'n/a')}, vest {tune.get('vest', 'n/a')}).</p>
+<p>Each labelled person is a violator, compliant, or unknown (occluded; left out). The threshold for each class and the rule overlaps were tuned on 80 held-in training images only (default model: person {tune.get('person', 'n/a')}, hard hat {tune.get('helmet', 'n/a')}, vest {tune.get('vest', 'n/a')}; accurate model: person {(d['acc_tune'].get('chosen') or {}).get('person', 'n/a')}, hard hat {(d['acc_tune'].get('chosen') or {}).get('helmet', 'n/a')}, vest {(d['acc_tune'].get('chosen') or {}).get('vest', 'n/a')}).</p>
 {rule_table}
 <p class=muted>Still images have no debounce. On video a rule must also hold in 5 of 8 frames, which removes one-frame mistakes, so these still-image numbers are the harder test.</p>
 
 <h3>Cameras per CPU</h3>
-<p>Simulated cameras play public CCTV sample clips at 640×360, 15 fps (a typical analytics sub-stream), in real time. A level passes when every camera is served at 4.5 fps or more with p95 latency under 1 s. Decoding, tracking, rules, the second look, alert writing and the live view all run inside the measured process, using the shipped runtime and model.</p>
+<p>Simulated cameras play public CCTV sample clips at 640×360, 15 fps (a typical analytics sub-stream), in real time. A level passes when every camera is served at 4.5 fps or more with p95 latency under 1 s. Decoding, tracking, rules, the second look, alert writing and the live view all run inside the measured process, using the shipped runtime and each bundled model, with nothing else running on the machine.</p>
 {cap_table}
-<p>Soak test: {soak.get('cameras', 'n/a')} cameras for {_num(soak.get('minutes'), 0)} minutes. Memory went from {_num(soak.get('rss_mb_start'), 0)} MB to {_num(soak.get('rss_mb_end'), 0)} MB. A network camera was killed mid-run and restarted (like a camera or NVR reboot) and reconnected on its own: {html.escape(str(soak.get('network_reconnect', 'n/a')))}.</p>
+<p>Soak test (default model): {soak.get('cameras', 'n/a')} cameras for {_num(soak.get('minutes'), 0)} minutes. Memory went from {_num(soak.get('rss_mb_start'), 0)} MB to {_num(soak.get('rss_mb_end'), 0)} MB. A network camera was killed mid-run and restarted (like a camera or NVR reboot) and reconnected on its own: {html.escape(str(soak.get('network_reconnect', 'n/a')))}.</p>
 
 <h3>Speed of the model itself</h3>
-<p>Network only, one frame, OpenVINO on this CPU: FP32 {_num((ovb.get('float32') or {}).get('median_ms'))} ms, default build {_num((ovb.get('bfloat16') or {}).get('median_ms'))} ms. This Xeon has AMX, so OpenVINO already runs in bfloat16 by default; INT8 matches that speed here and makes the model four times smaller (10 MB vs 38 MB) with the same accuracy.</p>
+<p>Default model, network only, one frame, OpenVINO on this CPU: FP32 {_num((ovb.get('float32') or {}).get('median_ms'))} ms, default build {_num((ovb.get('bfloat16') or {}).get('median_ms'))} ms. This Xeon has AMX, so OpenVINO already runs in bfloat16 by default; INT8 matches that speed here and makes the model four times smaller (10 MB vs 38 MB) with the same accuracy.</p>
 </div></section>
 
 <section><div class=wrap>
 <h2>On a Jetson or GPU server</h2>
-<p>The detector is a standard Ultralytics YOLO26s, so the same weights export to ONNX and then to a TensorRT engine, for example <code>yolo export model=best.pt format=engine half=True</code> on the Jetson itself, or <code>trtexec</code> from the ONNX file, or an <code>nvinfer</code> element in a DeepStream pipeline. The engine, rules, verifier and alerts do not depend on the backend: a TensorRT detector only has to return boxes, scores and classes like the OpenVINO one. This path is <b>not tested here</b>, because this project was built and measured on a machine with no GPU; the CPU numbers above are the ones measured.</p>
+<p>Both detectors are standard Ultralytics YOLO26 models, so the same weights export to ONNX and then to a TensorRT engine, for example <code>yolo export model=best.pt format=engine half=True</code> on the Jetson itself, or <code>trtexec</code> from the ONNX file, or an <code>nvinfer</code> element in a DeepStream pipeline. The engine, rules, verifier and alerts do not depend on the backend: a TensorRT detector only has to return boxes, scores and classes like the OpenVINO one. This path is <b>not tested here</b>, because this project was built and measured on a machine with no GPU; the CPU numbers above are the ones measured.</p>
 </div></section>
 
 <section><div class=wrap>
@@ -237,7 +264,7 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 {zl_table}
 <details><summary>How the models were chosen</summary>
 <p>Teacher candidates were scored on 80 held-in labelled images; the test set was not used for any choice.</p>{tsel_table}
-<p>The edge architecture sets how many cameras one CPU can serve. YOLO26s is four times the size of the nano model at about twice its cost; the medium model would cut capacity by about 2.4 times again.</p>{arch_table}
+<p>The edge architecture sets how many cameras one CPU can serve. YOLO26s is four times the size of the nano model at about twice its cost; the medium model, bundled as the accurate option, halves the number of cameras.</p>{arch_table}
 <pre><code>pip install "prompt2edge[train] @ git+{REPO}"
 p2e autolabel --spec my_spec.yaml --videos /footage --out work/my_ds
 p2e train --data work/my_ds/data.yaml --name my_det
@@ -249,12 +276,13 @@ p2e export --weights work/train/my_det/weights/best.pt --data work/my_ds/data.ya
 <h2>Limits</h2>
 <ul>
 <li>The test set is public and mixes real and generated images. A new site needs its own check on its own cameras: run it in shadow mode first and review the alerts.</li>
+<li>The accurate model's higher detection accuracy did not turn into more precise alerts on these test images; it is there for sites that care more about finding every hard hat and vest than about camera count.</li>
 <li>Camera capacity was measured with public sample clips on the CPU below; real cameras, codecs and busy scenes will change it.</li>
 <li>On still images {_pct(1 - (nh_v.get('recall') or 0), 0)} of hard-hat violators and {_pct(1 - (nv_v.get('recall') or 0), 0)} of vest violators are missed, mostly small or partly hidden people.</li>
 <li>Ultralytics is AGPL-3.0, so this project is AGPL-3.0. Closed-source commercial use needs an Ultralytics licence.</li>
 </ul>
 <p class=muted>Measured on {hw_line}. Page built {datetime.now(timezone.utc).strftime('%d %b %Y %H:%M UTC')} from <code>results/*.json</code>.
-Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0). Models: YOLO26s (shipped) and YOLOE-26X (teacher), Ultralytics.</p>
+Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0). Models: YOLO26s (default), YOLO26m (accurate) and YOLOE-26X (teacher), Ultralytics.</p>
 </div></section>
 </body></html>"""
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -270,18 +298,17 @@ def update_readme(results: Path, readme: Path) -> None:
     lines = ["Measured on a 4-core CPU with no GPU. Accuracy is on 200 held-out human-labelled images that nothing "
              "was trained or tuned on. Full tables on the project page.", "",
              "| | Result |", "|---|---|",
-             f"| Detection accuracy, shipped INT8 model | {_pct(prod.get('map50'))} mAP@50 (hard hat {_pct((pc.get('helmet') or {}).get('ap50'))}, "
-             f"vest {_pct((pc.get('vest') or {}).get('ap50'))}, forklift {_pct((pc.get('forklift') or {}).get('ap50'))}) |",
-             f"| Model size | {_num(prod.get('size_mb'), 1)} MB (OpenVINO INT8) |"]
+             f"| Detection accuracy, accurate model (YOLO26m INT8, `model: accurate`) | {_pct(d['acc'].get('map50'))} mAP@50, "
+             f"{d['acc_cap'].get('max_cameras_motion_on', 'n/a')} cameras per 4-core CPU, {_num(d['acc'].get('size_mb'), 1)} MB |",
+             f"| Detection accuracy, default model (YOLO26s INT8) | {_pct(prod.get('map50'))} mAP@50 (hard hat {_pct((pc.get('helmet') or {}).get('ap50'))}, "
+             f"vest {_pct((pc.get('vest') or {}).get('ap50'))}, forklift {_pct((pc.get('forklift') or {}).get('ap50'))}), {_num(prod.get('size_mb'), 1)} MB |"]
     for key, label in [("no_helmet", "No-hard-hat alerts"), ("no_vest", "No-vest alerts")]:
         w = (rules.get(key) or {}).get("with_verifier", {})
         if w:
-            lines.append(f"| {label} | precision {_pct(w.get('precision'))}, recall {_pct(w.get('recall'))} |")
+            lines.append(f"| {label}, default model | precision {_pct(w.get('precision'))}, recall {_pct(w.get('recall'))} |")
     if cap:
-        comfy = max([lv["cameras"] for lv in cap.get("levels", []) if lv["motion_gate"] and lv["pass"]
-                     and lv["min_served_fps"] >= 4.7] or [0])
-        lines.append(f"| Cameras per 4-core CPU (5 fps target, 4.5 fps pass mark) | {cap.get('max_cameras_motion_on')} with the "
-                     f"motion gate ({comfy} with headroom), {cap.get('max_cameras_motion_off')} with every frame analysed |")
+        lines.append(f"| Cameras per 4-core CPU, default model (5 fps target, 4.5 fps pass mark) | {cap.get('max_cameras_motion_on')} with the "
+                     f"motion gate, {cap.get('max_cameras_motion_off')} with every frame analysed |")
     if soak:
         lines.append(f"| Soak test | {soak.get('cameras')} cameras, {_num(soak.get('minutes'), 0)} min, memory "
                      f"{_num(soak.get('rss_mb_start'), 0)} to {_num(soak.get('rss_mb_end'), 0)} MB, network camera reconnect "

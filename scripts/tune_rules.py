@@ -28,6 +28,7 @@ def main() -> None:
     ap.add_argument("--model", default=str(ROOT / "p2e" / "assets" / "model"))
     ap.add_argument("--val-dir", required=True, help="held-in validation images (names)")
     ap.add_argument("--labels-root", required=True, help="original dataset images dir holding those names (train split)")
+    ap.add_argument("--out", default=str(ROOT / "results" / "rule_tuning.json"))
     a = ap.parse_args()
     spec = load_spec(ROOT / "configs" / "construction_ppe.yaml")
     names = [p.name for p in list_images(a.val_dir)]
@@ -50,8 +51,8 @@ def main() -> None:
         if any((x["person"], x["helmet"], x["vest"], x["min_overlap"]) == (0.4, 0.35, 0.35, 0.3) for x in rows) else None
     out = {"images": len(images), "split": "held-in validation (80 images of the training split)",
            "chosen": rows[0], "top5": rows[:5], "reference_all_0.35": base}
-    (ROOT / "results").mkdir(exist_ok=True)
-    (ROOT / "results" / "rule_tuning.json").write_text(json.dumps(out, indent=2))
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text(json.dumps(out, indent=2))
     print(json.dumps({"chosen": rows[0], "reference": base}, indent=1))
 
 

@@ -5,8 +5,17 @@
 ![Prompt2Edge running the bundled sample clip: workers in hard hats and vests stay green, no alerts](docs/assets/demo.gif)
 
 Install it with pip, point it at your camera sub-streams, and open the dashboard. A rule has to hold for
-several frames and pass a zoomed second look before an alert goes out. No GPU, no PyTorch at runtime:
-the shipped model is a 10 MB OpenVINO INT8 file.
+several frames and pass a zoomed second look before an alert goes out. No GPU, no PyTorch at runtime.
+
+Two models come in the box, both OpenVINO INT8 and trained on the same human labels:
+
+| | Default: YOLO26s | Accurate: YOLO26m |
+|---|---|---|
+| Detection accuracy (mAP@50, 200 held-out images) | 89.8% | 92.0% |
+| Cameras per 4-core CPU at 5 fps | 8 | 4 |
+| No-hard-hat / no-vest alert precision | 88% / 85% | 86% / 84% |
+| Model file | 10 MB | 21 MB |
+| Site config | `model: builtin` | `model: accurate` |
 
 Project page with demo video and every measured number: **https://ammaran620-de.github.io/prompt2edge/**
 
@@ -14,7 +23,8 @@ Project page with demo video and every measured number: **https://ammaran620-de.
 
 ```bash
 pip install git+https://github.com/ammaran620-de/prompt2edge
-p2e demo                      # bundled model + sample camera, dashboard at http://localhost:8080
+p2e demo                      # default model + sample camera, dashboard at http://localhost:8080
+p2e demo --accurate           # same, with the accurate model
 
 p2e init site.yaml            # write a config, add your RTSP sub-streams
 p2e serve --site site.yaml
@@ -37,11 +47,11 @@ Measured on a 4-core CPU with no GPU. Accuracy is on 200 held-out human-labelled
 
 | | Result |
 |---|---|
-| Detection accuracy, shipped INT8 model | 89.8% mAP@50 (hard hat 87.8%, vest 92.7%, forklift 82.2%) |
-| Model size | 10.4 MB (OpenVINO INT8) |
-| No-hard-hat alerts | precision 88.1%, recall 76.0% |
-| No-vest alerts | precision 85.2%, recall 71.1% |
-| Cameras per 4-core CPU (5 fps target, 4.5 fps pass mark) | 8 with the motion gate (6 with headroom), 4 with every frame analysed |
+| Detection accuracy, accurate model (YOLO26m INT8, `model: accurate`) | 92.0% mAP@50, 4 cameras per 4-core CPU, 21.5 MB |
+| Detection accuracy, default model (YOLO26s INT8) | 89.8% mAP@50 (hard hat 87.8%, vest 92.7%, forklift 82.2%), 10.4 MB |
+| No-hard-hat alerts, default model | precision 88.1%, recall 76.0% |
+| No-vest alerts, default model | precision 85.2%, recall 71.1% |
+| Cameras per 4-core CPU, default model (5 fps target, 4.5 fps pass mark) | 8 with the motion gate, 8 with every frame analysed |
 | Soak test | 5 cameras, 20 min, memory 333 to 348 MB, network camera reconnect pass |
 | New detector from text prompts only (no hand labels) | 82.7% mAP@50 |
 <!-- RESULTS:END -->
@@ -62,7 +72,7 @@ Measured on a 4-core CPU with no GPU. Accuracy is on 200 held-out human-labelled
 
 ```yaml
 spec: builtin             # bundled PPE classes, thresholds and rules (or a path to your own)
-model: builtin            # bundled YOLO26s INT8 (or a path to an exported OpenVINO folder)
+model: builtin            # builtin = YOLO26s, accurate = YOLO26m, or a path to an exported OpenVINO folder
 analysis_fps: 5
 motion: true
 verify: true
@@ -80,7 +90,7 @@ cameras:
 
 ## On a Jetson or GPU server (not tested here)
 
-The detector is a standard Ultralytics YOLO26s, so the same weights export to ONNX and then to TensorRT
+Both detectors are standard Ultralytics YOLO26 models, so the same weights export to ONNX and then to TensorRT
 (`yolo export model=best.pt format=engine half=True` on the device, `trtexec` from ONNX, or `nvinfer` in DeepStream).
 The engine, rules, verifier and alerts only need a detector that returns boxes, scores and classes, so a TensorRT
 backend is a drop-in next to the OpenVINO one. This was not tested: everything here was built and measured without a GPU.
@@ -134,9 +144,10 @@ python scripts/experiments.py report             # rebuilds docs/index.html and 
 - The public test set mixes real and generated images. Run a new site in shadow mode first and review its alerts.
 - Capacity was measured on one 4-core Xeon with public clips; real cameras, codecs and busy scenes will change it.
 - On still images about one violator in five is missed, mostly small or partly hidden people.
+- The accurate model finds hard hats and vests better, but on the test images its alerts were not more precise.
 
 ## Licence and attribution
 
 AGPL-3.0 (see `LICENSE`), because Ultralytics is AGPL-3.0; closed-source commercial use needs an Ultralytics licence.
 Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0), one clip bundled
-as `p2e/assets/demo.mp4`. Models: YOLO26s (shipped) and YOLOE-26X (teacher), Ultralytics.
+as `p2e/assets/demo.mp4`. Models: YOLO26s (default), YOLO26m (accurate) and YOLOE-26X (teacher), Ultralytics.

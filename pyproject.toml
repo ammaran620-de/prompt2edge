@@ -33,4 +33,4 @@ p2e = "p2e.cli:main"
 include = ["p2e*"]
 
 [tool.setuptools.package-data]
-p2e = ["assets/*.yaml", "assets/*.mp4", "assets/*.md", "assets/model/*"]
+p2e = ["assets/*.yaml", "assets/*.mp4", "assets/*.md", "assets/model/*", "assets/model_accurate/*"]

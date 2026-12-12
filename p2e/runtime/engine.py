@@ -66,6 +66,8 @@ class SiteConfig:
         cams = [CameraConfig(id=str(c["id"]), source=str(c["source"]), rules=c.get("rules"),
                              zones=c.get("zones") or {}) for c in raw.pop("cameras")]
         from p2e.assets import resolve
+        if raw.get("model") == "accurate" and raw.get("spec") in (None, "", "builtin"):
+            raw["spec"] = "accurate"  # the accurate model has its own tuned thresholds
         raw["spec"], raw["model"] = resolve(raw.get("spec"), "spec"), resolve(raw.get("model"), "model")
         cfg = SiteConfig(cameras=cams, **raw)
         for attr in ("spec", "model"):

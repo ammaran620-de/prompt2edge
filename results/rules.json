@@ -134,5 +134,74 @@
     "ultralytics": "8.4.233",
     "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1"
   },
-  "definition": "Person-level PPE violation scoring on human-labelled images.\n\nGround truth per labelled person:\n  no_vest   = a human 'no_vest' box covers that person's torso       (violation)\n  has vest  = a human 'vest' box covers the torso                     (no violation)\n  otherwise = unknown (occluded / not labelled) and left out, as the dataset card asks.\nSame for helmets with 'no_helmet' / 'helmet' on the head region.\n\nThe system flags a predicted person when the rule fires. Flags on people that\nmatch no labelled person at all count as false alarms. People whose status is\nunknown are left out on both sides."
+  "definition": "Person-level PPE violation scoring on human-labelled images.\n\nGround truth per labelled person:\n  no_vest   = a human 'no_vest' box covers that person's torso       (violation)\n  has vest  = a human 'vest' box covers the torso                     (no violation)\n  otherwise = unknown (occluded / not labelled) and left out, as the dataset card asks.\nSame for helmets with 'no_helmet' / 'helmet' on the head region.\n\nThe system flags a predicted person when the rule fires. Flags on people that\nmatch no labelled person at all count as false alarms. People whose status is\nunknown are left out on both sides.",
+  "accurate_model": {
+    "model": "best_int8_openvino_model",
+    "thresholds": {
+      "person": 0.6,
+      "helmet": 0.25,
+      "vest": 0.2,
+      "forklift": 0.35
+    },
+    "overlaps": {
+      "no_helmet": 0.2,
+      "no_vest": 0.2
+    },
+    "images": 200,
+    "rules": {
+      "no_vest": {
+        "without_verifier": {
+          "tp": 87,
+          "fp": 10,
+          "fn": 34,
+          "tn": 318,
+          "false_alarm_unmatched": 7,
+          "false_alarms": 17,
+          "precision": 0.8365,
+          "recall": 0.719,
+          "f1": 0.7733,
+          "violators_in_truth": 121
+        },
+        "with_verifier": {
+          "tp": 86,
+          "fp": 9,
+          "fn": 35,
+          "tn": 319,
+          "false_alarm_unmatched": 7,
+          "false_alarms": 16,
+          "precision": 0.8431,
+          "recall": 0.7107,
+          "f1": 0.7713,
+          "violators_in_truth": 121
+        }
+      },
+      "no_helmet": {
+        "without_verifier": {
+          "tp": 132,
+          "fp": 17,
+          "fn": 43,
+          "tn": 257,
+          "false_alarm_unmatched": 7,
+          "false_alarms": 24,
+          "precision": 0.8462,
+          "recall": 0.7543,
+          "f1": 0.7976,
+          "violators_in_truth": 175
+        },
+        "with_verifier": {
+          "tp": 132,
+          "fp": 15,
+          "fn": 43,
+          "tn": 259,
+          "false_alarm_unmatched": 7,
+          "false_alarms": 22,
+          "precision": 0.8571,
+          "recall": 0.7543,
+          "f1": 0.8024,
+          "violators_in_truth": 175
+        }
+      }
+    },
+    "definition": "Person-level PPE violation scoring on human-labelled images.\n\nGround truth per labelled person:\n  no_vest   = a human 'no_vest' box covers that person's torso       (violation)\n  has vest  = a human 'vest' box covers the torso                     (no violation)\n  otherwise = unknown (occluded / not labelled) and left out, as the dataset card asks.\nSame for helmets with 'no_helmet' / 'helmet' on the head region.\n\nThe system flags a predicted person when the rule fires. Flags on people that\nmatch no labelled person at all count as false alarms. People whose status is\nunknown are left out on both sides."
+  }
 }

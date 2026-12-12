@@ -1,0 +1,132 @@
+{
+  "target_fps_per_camera": 5.0,
+  "seconds_per_level": 60.0,
+  "model": "best_int8_openvino_model",
+  "clips": [
+    "one-by-one-person-detection.mp4",
+    "people-detection.mp4",
+    "person-bicycle-car-detection.mp4",
+    "store-aisle-detection.mp4",
+    "worker-zone-detection.mp4"
+  ],
+  "levels": [
+    {
+      "cameras": 1,
+      "motion_gate": false,
+      "pass": true,
+      "min_served_fps": 4.9,
+      "mean_served_fps": 4.9,
+      "p95_latency_ms_worst_camera": 107.2,
+      "inference_share": 1.0,
+      "process_cpu_percent": 81.1,
+      "inference_ms_p50": 41.1,
+      "verifier_checked": 6,
+      "verifier_rejected": 0
+    },
+    {
+      "cameras": 2,
+      "motion_gate": false,
+      "pass": true,
+      "min_served_fps": 4.9,
+      "mean_served_fps": 4.95,
+      "p95_latency_ms_worst_camera": 105.9,
+      "inference_share": 1.0,
+      "process_cpu_percent": 160.4,
+      "inference_ms_p50": 40.5,
+      "verifier_checked": 18,
+      "verifier_rejected": 0
+    },
+    {
+      "cameras": 4,
+      "motion_gate": false,
+      "pass": true,
+      "min_served_fps": 4.9,
+      "mean_served_fps": 4.9,
+      "p95_latency_ms_worst_camera": 239.1,
+      "inference_share": 1.0,
+      "process_cpu_percent": 314.2,
+      "inference_ms_p50": 156.2,
+      "verifier_checked": 46,
+      "verifier_rejected": 1
+    },
+    {
+      "cameras": 6,
+      "motion_gate": false,
+      "pass": false,
+      "min_served_fps": 3.8,
+      "mean_served_fps": 3.87,
+      "p95_latency_ms_worst_camera": 383.0,
+      "inference_share": 1.0,
+      "process_cpu_percent": 375.1,
+      "inference_ms_p50": 244.0,
+      "verifier_checked": 54,
+      "verifier_rejected": 9
+    },
+    {
+      "cameras": 1,
+      "motion_gate": true,
+      "pass": true,
+      "min_served_fps": 4.9,
+      "mean_served_fps": 4.9,
+      "p95_latency_ms_worst_camera": 107.6,
+      "inference_share": 1.0,
+      "process_cpu_percent": 81.7,
+      "inference_ms_p50": 41.1,
+      "verifier_checked": 6,
+      "verifier_rejected": 0
+    },
+    {
+      "cameras": 2,
+      "motion_gate": true,
+      "pass": true,
+      "min_served_fps": 4.9,
+      "mean_served_fps": 4.9,
+      "p95_latency_ms_worst_camera": 158.5,
+      "inference_share": 0.764,
+      "process_cpu_percent": 126.6,
+      "inference_ms_p50": 74.8,
+      "verifier_checked": 18,
+      "verifier_rejected": 0
+    },
+    {
+      "cameras": 4,
+      "motion_gate": true,
+      "pass": true,
+      "min_served_fps": 4.8,
+      "mean_served_fps": 4.88,
+      "p95_latency_ms_worst_camera": 228.3,
+      "inference_share": 0.735,
+      "process_cpu_percent": 243.3,
+      "inference_ms_p50": 110.7,
+      "verifier_checked": 46,
+      "verifier_rejected": 2
+    },
+    {
+      "cameras": 6,
+      "motion_gate": true,
+      "pass": false,
+      "min_served_fps": 4.3,
+      "mean_served_fps": 4.38,
+      "p95_latency_ms_worst_camera": 330.8,
+      "inference_share": 0.804,
+      "process_cpu_percent": 360.5,
+      "inference_ms_p50": 205.9,
+      "verifier_checked": 57,
+      "verifier_rejected": 9
+    }
+  ],
+  "definition": "How many cameras one CPU box can analyse in real time.\n\nEach simulated camera plays a public CCTV-style clip (640x360 at 15 fps, the\nusual analytics sub-stream) paced to real time and looped. The engine must serve\nevery camera at the target rate (5 frames per second) with p95 latency under\n1 second. We raise the camera count until that fails, with the motion gate off\nand on. Decoding, tracking, rules, verifier and alert writing all run inside\nthe measured process, so the number is end-to-end, not model-only.",
+  "max_cameras_motion_off": 4,
+  "max_cameras_motion_on": 4,
+  "hardware": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "torch": "2.15.0+cu132",
+    "cuda": false,
+    "ultralytics": "8.4.233",
+    "openvino": "2026.5.1-23908-ab249a03430-releases/2026/5.1"
+  },
+  "note": "Measured Dec 12 with nothing else running on the machine."
+}
