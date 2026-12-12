@@ -130,11 +130,16 @@ def build(dataset: str, name: str, work: str = "work/builds", base: str = "yolo2
         if f.is_file():
             shutil.copy2(f, vdir / "model" / f.name)
     _write_spec(vdir / "spec.yaml", name, ds["classes"], imgsz, rules)
+    (vdir / "samples").mkdir()
+    for p in test_imgs[:32]:  # held-out test photos for the dashboard's model view
+        shutil.copy2(p, vdir / "samples" / p.name)
     shutil.copy2(work_p / "dataset" / "report.md", vdir / "dataset_report.md")
     card = {"name": name, "version": vdir.name, "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "classes": ds["classes"], "imgsz": imgsz,
             "dataset": {"source": str(dataset), "format": ds["format"], "images_kept": ds["images_kept"],
-                        "split": ds["split"]["images_per_split"], "boxes_per_class": ds["boxes_per_class"]},
+                        "split": ds["split"]["images_per_split"], "boxes_per_class": ds["boxes_per_class"],
+                        "issues": {k: v["count"] for k, v in ds["issues"].items()}},
+            "model_mb": round(sum(f.stat().st_size for f in (vdir / "model").iterdir()) / 1e6, 1),
             "train": {k: tr[k] for k in ("init_weights", "epochs", "imgsz", "batch", "seed", "device", "train_seconds")},
             "test": test, "test_int8": test_int8, "speed_ms_per_image": speed,
             "hardware": f"{platform.processor() or platform.machine()}, {__import__('os').cpu_count()} cores",

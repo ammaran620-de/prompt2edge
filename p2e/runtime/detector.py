@@ -13,6 +13,8 @@ everything else to Ultralytics.
 """
 from __future__ import annotations
 
+import json
+
 import threading
 from pathlib import Path
 
@@ -68,7 +70,7 @@ class OpenVINODetector:
         meta_file = xml.parent / "metadata.yaml"
         meta = yaml.safe_load(meta_file.read_text()) if meta_file.exists() else {}
         self.names = {int(k): v for k, v in (meta.get("names") or {}).items()}
-        self.label = meta.get("p2e_label") or xml.parent.name
+        self.label = meta.get("p2e_label") or _card_label(xml.parent) or xml.parent.name
         size = meta.get("imgsz") or [640, 640]
         self.model_size = int(size[0] if isinstance(size, (list, tuple)) else size)
         self.imgsz = imgsz or self.model_size
@@ -152,3 +154,15 @@ def filter_by_class(det: Detections, thresholds: list[float]) -> Detections:
     thr = np.asarray(thresholds, np.float32)[det.classes.clip(0, len(thresholds) - 1)]
     keep = det.scores >= thr
     return Detections(det.boxes[keep], det.scores[keep], det.classes[keep])
+
+
+def _card_label(model_dir: Path) -> str | None:
+    """`name version` from the build card next to a model made by p2e build (vN/model/ beside vN/card.json)."""
+    card = model_dir.parent / "card.json"
+    if model_dir.name != "model" or not card.is_file():
+        return None
+    try:
+        c = json.loads(card.read_text())
+    except (OSError, ValueError):
+        return None
+    return f"{c.get('name', model_dir.parent.name)} {c.get('version', '')}".strip()

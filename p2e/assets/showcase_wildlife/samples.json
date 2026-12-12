@@ -1,0 +1,165 @@
+{
+ "note": "Human labels of the held-out test photos in samples/, from the dataset's test split.",
+ "photos": {
+  "test_00.jpg": {
+   "class": "buffalo",
+   "objects": 2,
+   "test_image": "1 (292).jpg"
+  },
+  "test_01.jpg": {
+   "class": "elephant",
+   "objects": 1,
+   "test_image": "2 (214).jpg"
+  },
+  "test_02.jpg": {
+   "class": "rhino",
+   "objects": 1,
+   "test_image": "3 (54).jpg"
+  },
+  "test_03.jpg": {
+   "class": "zebra",
+   "objects": 1,
+   "test_image": "4 (196).jpg"
+  },
+  "test_04.jpg": {
+   "class": "buffalo",
+   "objects": 1,
+   "test_image": "1 (34).jpg"
+  },
+  "test_05.jpg": {
+   "class": "elephant",
+   "objects": 1,
+   "test_image": "2 (250).jpg"
+  },
+  "test_06.jpg": {
+   "class": "rhino",
+   "objects": 1,
+   "test_image": "3 (337).jpg"
+  },
+  "test_07.jpg": {
+   "class": "zebra",
+   "objects": 1,
+   "test_image": "4 (200).jpg"
+  },
+  "test_08.jpg": {
+   "class": "buffalo",
+   "objects": 1,
+   "test_image": "1 (30).jpg"
+  },
+  "test_09.jpg": {
+   "class": "elephant",
+   "objects": 1,
+   "test_image": "2 (306).jpg"
+  },
+  "test_10.jpg": {
+   "class": "rhino",
+   "objects": 1,
+   "test_image": "3 (281).jpg"
+  },
+  "test_11.jpg": {
+   "class": "zebra",
+   "objects": 2,
+   "test_image": "4 (79).jpg"
+  },
+  "test_12.jpg": {
+   "class": "buffalo",
+   "objects": 2,
+   "test_image": "1 (201).jpg"
+  },
+  "test_13.jpg": {
+   "class": "elephant",
+   "objects": 5,
+   "test_image": "2 (227).jpg"
+  },
+  "test_14.jpg": {
+   "class": "rhino",
+   "objects": 1,
+   "test_image": "3 (139).jpg"
+  },
+  "test_15.jpg": {
+   "class": "zebra",
+   "objects": 1,
+   "test_image": "4 (218).jpg"
+  },
+  "test_16.jpg": {
+   "class": "buffalo",
+   "objects": 1,
+   "test_image": "1 (168).jpg"
+  },
+  "test_17.jpg": {
+   "class": "elephant",
+   "objects": 1,
+   "test_image": "4 (163).jpg"
+  },
+  "test_18.jpg": {
+   "class": "rhino",
+   "objects": 1,
+   "test_image": "3 (143).jpg"
+  },
+  "test_19.jpg": {
+   "class": "zebra",
+   "objects": 2,
+   "test_image": "4 (238).jpg"
+  },
+  "test_20.jpg": {
+   "class": "buffalo",
+   "objects": 1,
+   "test_image": "1 (178).jpg"
+  },
+  "test_21.jpg": {
+   "class": "elephant",
+   "objects": 3,
+   "test_image": "2 (115).jpg"
+  },
+  "test_22.jpg": {
+   "class": "rhino",
+   "objects": 1,
+   "test_image": "3 (79).jpg"
+  },
+  "test_23.jpg": {
+   "class": "zebra",
+   "objects": 2,
+   "test_image": "4 (19).jpg"
+  },
+  "test_24.jpg": {
+   "class": "buffalo",
+   "objects": 2,
+   "test_image": "1 (222).jpg"
+  },
+  "test_25.jpg": {
+   "class": "elephant",
+   "objects": 1,
+   "test_image": "2 (119).jpg"
+  },
+  "test_26.jpg": {
+   "class": "rhino",
+   "objects": 1,
+   "test_image": "3 (112).jpg"
+  },
+  "test_27.jpg": {
+   "class": "zebra",
+   "objects": 2,
+   "test_image": "4 (16).jpg"
+  },
+  "test_28.jpg": {
+   "class": "buffalo",
+   "objects": 1,
+   "test_image": "1 (198).jpg"
+  },
+  "test_29.jpg": {
+   "class": "elephant",
+   "objects": 1,
+   "test_image": "2 (72).jpg"
+  },
+  "test_30.jpg": {
+   "class": "rhino",
+   "objects": 2,
+   "test_image": "3 (265).jpg"
+  },
+  "test_31.jpg": {
+   "class": "zebra",
+   "objects": 2,
+   "test_image": "4 (119).jpg"
+  }
+ }
+}

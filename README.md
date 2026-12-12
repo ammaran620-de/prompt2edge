@@ -28,7 +28,8 @@ needs bandwidth, a GPU budget and sending footage off site, which many sites wil
   webhook delivery with retries, shadow mode for a new site, access token, camera passwords kept out of logs,
   JSON logs, CI on every push.
 - **Built to adapt:** `p2e build` takes a client's own labelled dataset (YOLO, COCO or Pascal VOC), checks the
-  labels, trains, tests, exports and registers a new model ([docs/RETRAINING.md](docs/RETRAINING.md)).
+  labels, trains, tests, exports and registers a new model ([docs/RETRAINING.md](docs/RETRAINING.md)). The new
+  model can run next to the first one, on a toggle in the same dashboard (wildlife example below).
 
 ```mermaid
 flowchart LR
@@ -92,6 +93,33 @@ Measured on a 4-core CPU with no GPU. Accuracy is on 200 held-out human-labelled
 
 </details>
 
+## Same system, new data: wildlife cameras
+
+![Dashboard toggle switched to Wildlife cameras: four feeds with animal detections, latest sightings, test score](docs/assets/toggle/toggle_wildlife.jpg)
+
+To show the system is not tied to one dataset, `p2e build` was run on a public dataset it had never seen:
+Ultralytics African Wildlife (CC BY 4.0), 1,463 photos of buffalo, elephants, rhinos and zebras. One command
+checked the labels (24 near-copy photos found, none crossing into test), trained for 62 minutes on this CPU with no
+GPU, exported to INT8 and registered the model. The dashboard runs it as a second system: one toggle at the top
+switches between site safety and wildlife cameras, each with its own cameras, events, history, settings and a
+model card ([recording of the switch](docs/assets/toggle/toggle.mp4)).
+
+| Wildlife model (INT8, 3.2 MB) | Result |
+|---|---|
+| Accuracy on 216 held-out test photos | 97.0% mAP@50, 81.8% mAP@50-95 |
+| Per class (AP@50) | buffalo 95.9%, elephant 98.3%, rhino 99.5%, zebra 94.3% |
+| Precision / recall | 96.4% / 90.9% |
+| Split train / validation / test | 1,027 / 220 / 216 |
+| Speed on this CPU | 12.6 ms per photo at 512 px |
+| Whole build, data check to registered model | 63 minutes |
+
+On the dashboard its four feeds replay 32 held-out single-species test photos, 3 s each, next to the site-safety
+system on the same CPU. In a 70 s run it raised 62 sightings and all 62 named the animal in the human label
+(`scripts/record_toggle.py` checks each one). With both systems sharing the 4 cores, the safety cameras were
+analysed at 2.5 fps instead of 5. This dataset is easier than site safety (large animals, and the starting weights
+already knew elephants and zebras), so the run proves the pipeline end to end; a real camera deployment needs its
+own trial in shadow mode, as for site safety.
+
 ## What this project shows
 
 - **Edge optimisation:** INT8 quantisation and OpenVINO on CPU, measured per model and per camera count, with
@@ -110,10 +138,12 @@ Measured on a 4-core CPU with no GPU. Accuracy is on 200 held-out human-labelled
 ```bash
 pip install git+https://github.com/ammaran620-de/prompt2edge
 p2e demo                      # sample camera, dashboard at http://localhost:8080
+                              # (the toggle at the top switches to the bundled wildlife system)
 p2e demo --accurate           # same, with the accurate model
 
 p2e init site.yaml            # write a config, add your RTSP sub-streams
 p2e serve --site site.yaml
+p2e serve --site site.yaml --showcase site_b@v1   # add a model from p2e build as a second system
 ```
 
 With Docker: `git clone https://github.com/ammaran620-de/prompt2edge.git && cd prompt2edge && docker compose up`.
@@ -147,6 +177,8 @@ git clone --depth 1 https://github.com/intel-iot-devkit/sample-videos work/sampl
 python scripts/tune_min_height.py --val-dir work/human_ppe/images/val --labels-root data/construction-ppe/images/train
 python scripts/record_wall.py --videos work/sample-videos --scene work/scene --seconds 140 --keep-alerts work/wall_alerts
 python scripts/analyse_wall.py --alerts work/wall_alerts --test-dir data/construction-ppe/images/val  # check every alert
+p2e build --dataset work/african-wildlife-coco --name wildlife --base yolo26n.pt --epochs 25 --imgsz 512
+python scripts/record_toggle.py --videos work/sample-videos --scene work/scene   # both systems, checks every sighting
 python scripts/experiments.py report             # rebuilds docs/index.html and the table above
 ```
 
@@ -158,6 +190,7 @@ python scripts/experiments.py report             # rebuilds docs/index.html and 
 ## Licence and attribution
 
 AGPL-3.0 (see `LICENSE`), because Ultralytics is AGPL-3.0; closed-source commercial use needs an Ultralytics licence.
-Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0,
+Data: Ultralytics Construction-PPE (CC BY 4.0); Ultralytics African Wildlife (CC BY 4.0), 32 of its test
+photos bundled for the wildlife system; Intel IoT DevKit sample videos (CC BY 4.0,
 github.com/intel-iot-devkit/sample-videos): worker-zone-detection (bundled as `p2e/assets/demo.mp4`),
 people-detection and one-by-one-person-detection in the recorded demo. Models: YOLO26s (default), YOLO26m (accurate) and YOLOE-26X (teacher), Ultralytics.

@@ -24,7 +24,7 @@ class ClassSpec:
 @dataclass
 class RuleSpec:
     name: str
-    kind: str  # "missing_item" | "proximity" | "zone_presence" | "count_at_least"
+    kind: str  # "missing_item" | "proximity" | "zone_presence" | "count_at_least" | "presence"
     params: dict[str, Any] = field(default_factory=dict)
     min_frames: int = 5        # debounce: condition must hold this many frames ...
     window: int = 8            # ... within this many recent frames
@@ -42,6 +42,8 @@ class DetectorSpec:
     student: str = "yolo26s.pt"
     imgsz: int = 640
     nms_iou: float = 0.6
+    # how dashboards talk about this system: title, subject nouns, event word
+    display: dict[str, Any] = field(default_factory=dict)
 
     @property
     def class_names(self) -> list[str]:
@@ -73,6 +75,7 @@ def load_spec(path: str | Path) -> DetectorSpec:
         teacher_weights=raw.get("teacher_weights", "yoloe-26x-seg.pt"),
         student=raw.get("student", "yolo26s.pt"),
         imgsz=int(raw.get("imgsz", 640)), nms_iou=float(raw.get("nms_iou", 0.6)),
+        display=dict(raw.get("display") or {}),
     )
     for rule in spec.rules:
         for key in ("subject", "item", "other"):

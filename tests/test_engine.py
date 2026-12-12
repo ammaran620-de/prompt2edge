@@ -57,12 +57,13 @@ def test_engine_alerts_and_service(tmp_path):
         assert (tmp_path / "alerts" / "snapshots" / a["snapshot"]).is_file()
         assert (tmp_path / "alerts" / "alerts.jsonl").read_text().strip()
 
+        service.detach_all()
         service.attach(eng)
         client = TestClient(service.app)
         assert client.get("/health").status_code == 200
         st = client.get("/status").json()
         assert st["cameras"][0]["analysed"] > 0
-        assert 'p2e_camera_alerts{camera="gate"}' in client.get("/metrics").text
+        assert 'p2e_camera_alerts{system="safety",camera="gate"}' in client.get("/metrics").text
         assert client.get(f"/snapshots/{a['snapshot']}").status_code == 200
         assert client.get("/snapshots/..%2F..%2Fetc%2Fpasswd").status_code == 404
         assert "Prompt2Edge" in client.get("/").text
@@ -100,6 +101,7 @@ def test_engine_alerts_and_service(tmp_path):
         finally:
             del os.environ["P2E_TOKEN"]
     finally:
+        service.detach_all()
         eng.stop()
 
 

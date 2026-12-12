@@ -5,6 +5,10 @@ teacher: yoloe
 teacher_weights: yoloe-26x-seg.pt   # chosen in results/teacher_selection.json
 student: yolo26s.pt   # distilled edge model; chosen in results/architecture_latency.json
 imgsz: 640
+display:
+  title: Site safety
+  subject: [person, people]
+  event: alert
 classes:
   - name: person
     prompts: [person, worker]

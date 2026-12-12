@@ -69,6 +69,8 @@ def violates(rule: RuleSpec, spec: DetectorSpec, subject: Track, tracks: list[Tr
         inside = float(p.get("skip_inside", 0.6))
         others = [o for o in others if overlap_fraction(subject.box, o) < inside]
         return any(box_gap(subject.box, o) <= float(p.get("max_gap_heights", 0.5)) * h for o in others)
+    if rule.kind == "presence":  # the subject class itself is the event (an animal, a vehicle, an intruder)
+        return True
     if rule.kind == "zone_presence":
         w, hgt = frame_wh
         x = float((subject.box[0] + subject.box[2]) / 2) / w

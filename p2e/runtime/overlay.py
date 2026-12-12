@@ -8,6 +8,7 @@ import numpy as np
 # BGR. Charcoal-and-cream palette: cream = compliant, red = active alert, sand = protective gear.
 CREAM, RED, SAND, GREY, CHARCOAL = (216, 234, 242), (77, 72, 229), (130, 178, 212), (170, 178, 186), (28, 27, 25)
 AMBER = (58, 163, 224)  # gear not seen yet, rule still checking (no alert until it holds and passes the second look)
+CLASS_COLOURS = [(130, 178, 212), (216, 234, 242), (200, 150, 190), (58, 163, 224)]  # BGR: sand, cream, plum, amber
 RULE_TEXT = {"no_helmet": "NO HARD HAT", "no_vest": "NO VEST", "person_near_forklift": "NEAR FORKLIFT"}
 FONT = cv2.FONT_HERSHEY_SIMPLEX
 
@@ -49,9 +50,13 @@ def draw(img: np.ndarray, class_names: list[str], tracks, alerting: dict[int, st
             label(img, text, x1, y1 - 2, color, k, fg=(255, 255, 255) if bad else CHARCOAL)
         elif name in ("helmet", "vest"):
             cv2.rectangle(img, (x1, y1), (x2, y2), SAND, max(1, lw // 2))
-        else:
+        elif name == "forklift":
             cv2.rectangle(img, (x1, y1), (x2, y2), GREY, lw)
             label(img, name, x1, y1 - 2, GREY, k)
+        else:  # classes of other systems (animals, vehicles...): one colour per class, filled label while it is an event
+            color = CLASS_COLOURS[t.cls % len(CLASS_COLOURS)]
+            cv2.rectangle(img, (x1, y1), (x2, y2), color, lw + (1 if alerting.get(t.track_id) else 0))
+            label(img, name.upper(), x1, y1 - 2, color, k, fg=CHARCOAL)
     return img
 
 

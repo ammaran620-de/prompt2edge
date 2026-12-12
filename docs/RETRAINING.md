@@ -122,3 +122,18 @@ p2e build --dataset work/african-wildlife-coco --name wildlife --base yolo26n.pt
 This is an easier dataset than site safety: the animals are large and the starting weights were pretrained on
 COCO, which already includes elephants and zebras. It proves the pipeline runs end to end; it says nothing about
 accuracy on a client's cameras. The card and report are in `results/wildlife_build/`.
+
+### Running a built model next to the site system
+
+A model from `p2e build` can run in the same service as a second system, with its own cameras, events, history
+and settings, and a model card with the numbers above. The dashboard shows a toggle at the top to switch between
+them:
+
+```bash
+p2e serve --site site.yaml --showcase wildlife@v1   # any registry model that has a samples/ folder
+```
+
+The showcase plays the model's held-out test photos (`vN/samples/`, copied there by the build) as four camera
+feeds. Its spec gets a `display:` block (title, the noun for what it tracks, the noun for an event) and
+`presence` rules, one per class, so every confirmed detection becomes an event. `p2e demo` starts the bundled
+wildlife model this way; `--showcase none` turns it off.

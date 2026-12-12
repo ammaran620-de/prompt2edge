@@ -98,6 +98,22 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 </div></section>
 
 <section><div class=wrap>
+<h2>Same system, new data: wildlife cameras</h2>
+<p>To show the system is not tied to one dataset, <code>p2e build</code> was run on a public dataset it had never seen: Ultralytics African Wildlife (CC BY 4.0), 1,463 photos of buffalo, elephants, rhinos and zebras. One command checked the labels (24 near-copy photos found, none crossing into test), trained for 62 minutes on this CPU with no GPU, exported to INT8 and registered the model. The dashboard runs it as a second system: one toggle at the top switches between site safety and wildlife cameras, each with its own cameras, events, history, settings and a model card.</p>
+<div class=tw><table><tr><th></th><th>Wildlife model (INT8, 3.2 MB)</th></tr>
+<tr><td>Accuracy on 216 held-out test photos</td><td>97.0% mAP@50, 81.8% mAP@50-95</td></tr>
+<tr><td>Per class (AP@50)</td><td>buffalo 95.9%, elephant 98.3%, rhino 99.5%, zebra 94.3%</td></tr>
+<tr><td>Precision / recall</td><td>96.4% / 90.9%</td></tr>
+<tr><td>Split train / validation / test</td><td>1027 / 220 / 216</td></tr>
+<tr><td>Speed on this CPU</td><td>12.6 ms per photo at 512 px</td></tr>
+<tr><td>Whole build, data check to registered model</td><td>63 minutes</td></tr></table></div>
+<p>On the dashboard its four feeds replay 32 held-out single-species test photos, 3 s each, next to the site-safety system on the same CPU. In a 70 s run it raised 62 sightings and all 62 named the animal in the human label (<code>scripts/record_toggle.py</code> checks each one). With both systems sharing the 4 cores, the safety cameras were analysed at 2.5 fps instead of 5.</p>
+<div class=gallery><figure><img src="assets/toggle/toggle_safety.jpg" alt="Dashboard toggle on Site safety"><figcaption>Toggle on Site safety.</figcaption></figure>
+<figure><img src="assets/toggle/toggle_wildlife.jpg" alt="Dashboard toggle on Wildlife cameras"><figcaption>Toggle on Wildlife cameras. <a href="assets/toggle/toggle.mp4">Recording of the switch</a>.</figcaption></figure></div>
+<p class=muted>This dataset is easier than site safety (large animals, and the starting weights already knew elephants and zebras), so the run proves the pipeline end to end. A real camera deployment needs its own trial in shadow mode, as for site safety.</p>
+</div></section>
+
+<section><div class=wrap>
 <h2>Measured, not claimed</h2>
 <p>All numbers below come from scripts in the repo and the JSON files they write in <code>results/</code>. Test images are the 200 human-labelled validation images of the public Construction-PPE dataset; nothing was trained or tuned on them.</p>
 
@@ -129,7 +145,7 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 <li>Not tested on a GPU or Jetson. The models are standard YOLO26 and export to TensorRT, but that path was not measured.</li>
 <li>Ultralytics is AGPL-3.0, so this project is AGPL-3.0. Closed-source commercial use needs an Ultralytics licence.</li>
 </ul>
-<p class=muted>Measured on Intel(R) Xeon(R) Processor @ 2.10GHz · 4 logical cores · no GPU · OpenVINO 2026.5.1. Page built 12 Dec 2026 09:55 UTC from <code>results/*.json</code>.
-Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0). Models: YOLO26s (default), YOLO26m (accurate) and YOLOE-26X (teacher), Ultralytics.</p>
+<p class=muted>Measured on Intel(R) Xeon(R) Processor @ 2.10GHz · 4 logical cores · no GPU · OpenVINO 2026.5.1. Page built 12 Dec 2026 10:34 UTC from <code>results/*.json</code>.
+Data: Ultralytics Construction-PPE (CC BY 4.0); Ultralytics African Wildlife (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0). Models: YOLO26s (default), YOLO26m (accurate) and YOLOE-26X (teacher), Ultralytics.</p>
 </div></section>
 </body></html>

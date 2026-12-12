@@ -28,8 +28,11 @@ MUTED = (184, 173, 153)    # secondary text
 RED = (229, 72, 77)        # violation
 AMBER = (224, 163, 58)
 PLUM = (190, 150, 200)
+SLATE = (140, 170, 200)
+SAND = (214, 178, 130)
 RULE_COLOURS = {"no_helmet": RED, "no_vest": AMBER, "person_near_forklift": PLUM}
 RULE_NAMES = {"no_helmet": "No hard hat", "no_vest": "No vest", "person_near_forklift": "Near forklift"}
+PALETTE = [AMBER, PLUM, SLATE, SAND]  # rules of other systems, in spec order
 
 
 @lru_cache(maxsize=24)
@@ -37,8 +40,28 @@ def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(str(ASSETS / "fonts" / ("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf")), size)
 
 
-def _rule_name(r: str) -> str:
-    return RULE_NAMES.get(r, r.replace("_", " ").capitalize())
+def _rule_name(r: str, labels: dict | None = None) -> str:
+    return (labels or {}).get(r) or RULE_NAMES.get(r, r.replace("_", " ").capitalize())
+
+
+def _rule_colour(r: str, order: list[str]) -> tuple[int, int, int]:
+    if r in RULE_COLOURS:
+        return RULE_COLOURS[r]
+    return PALETTE[order.index(r) % len(PALETTE)] if r in order else RED
+
+
+def _chips(d: ImageDraw.ImageDraw, x: int, views: list[tuple[str, bool]]) -> None:
+    """The system toggle, drawn the way the dashboard shows it: the active system filled cream."""
+    f = font(20, True)
+    total = sum(d.textlength(v, font=f) + 44 for v, _ in views) + 8
+    d.rounded_rectangle((x, 32, x + total, 78), 23, fill=PANEL, outline=LINE)
+    cx = x + 4
+    for label, active in views:
+        w = d.textlength(label, font=f) + 40
+        if active:
+            d.rounded_rectangle((cx, 36, cx + w, 74), 19, fill=CREAM)
+        d.text((cx + 20, 43), label, font=f, fill=BG if active else MUTED)
+        cx += w + 4
 
 
 def _plural(n: int, one: str, many: str) -> str:
@@ -83,10 +106,19 @@ def _section(d: ImageDraw.ImageDraw, x: int, y: int, text: str) -> None:
     d.text((x, y), text.upper(), font=font(17, True), fill=MUTED)
 
 
-def render(engine, title: str = "Prompt2Edge", subtitle: str = "Site safety", now: float | None = None) -> np.ndarray:
-    """Draw the wall for the engine's current state; returns a BGR image."""
+def render(engine, title: str = "Prompt2Edge", subtitle: str | None = None, now: float | None = None,
+           views: list[tuple[str, bool]] | None = None, note: str | None = None) -> np.ndarray:
+    """Draw the wall for the engine's current state; returns a BGR image. `views` draws the system toggle
+    (label, active) in place of the subtitle; `note` replaces the second-look line under the counts."""
     now = time.time() if now is None else now
     st = engine.status()
+    disp = st.get("display") or {}
+    one, many = (disp.get("subject") or ["person", "people"])[:2]
+    event = disp.get("event", "alert")
+    safety = event == "alert"
+    order = [r["name"] for r in st.get("rules", [])]
+    labels = {r["name"]: r.get("label") for r in st.get("rules", []) if r.get("label")}
+    subtitle = subtitle or disp.get("title", "Site safety")
     cams = st["cameras"]
     recent = list(engine.sink.recent[-200:])
     alerts = list(reversed(recent))  # newest first
@@ -98,7 +130,10 @@ def render(engine, title: str = "Prompt2Edge", subtitle: str = "Site safety", no
 
     # header
     d.text((48, 30), title, font=font(34, True), fill=CREAM)
-    d.text((48 + d.textlength(title, font=font(34, True)) + 18, 42), subtitle, font=font(22), fill=MUTED)
+    if views:
+        _chips(d, int(48 + d.textlength(title, font=font(34, True)) + 28), views)
+    else:
+        d.text((48 + d.textlength(title, font=font(34, True)) + 18, 42), subtitle, font=font(22), fill=MUTED)
     up = sum(1 for c in cams if c["connected"])
     model = str(st.get("model", "")).split(" (")[0].replace(" INT8", "")
     parts = [(f"{up} of {len(cams)} cameras online", CREAM if up == len(cams) else RED),
@@ -124,7 +159,8 @@ def render(engine, title: str = "Prompt2Edge", subtitle: str = "Site safety", no
         alerting = c["id"] in recent_cams
         d.ellipse((cx, cy + 15, cx + 12, cy + 27), fill=CREAM if c["connected"] else RED)
         d.text((cx + 24, cy + 8), names[c["id"]], font=font(23, True), fill=CREAM)
-        info = f"{_plural(c['people_now'], 'person', 'people')}   ·   {_plural(c['alerts'], 'alert', 'alerts')}"
+        n_now = c.get("objects_now", c["people_now"]) if not safety else c["people_now"]
+        info = f"{_plural(n_now, one, many)}   ·   {_plural(c['alerts'], event, event + 's')}"
         d.text((cx + tw - d.textlength(info, font=font(19)), cy + 12), info, font=font(19), fill=MUTED)
         vx, vy = cx, cy + hdr
         frame = engine.cameras[c["id"]].live_frame
@@ -136,10 +172,11 @@ def render(engine, title: str = "Prompt2Edge", subtitle: str = "Site safety", no
             d.text((vx + tw / 2 - d.textlength(msg, font=font(24)) / 2, vy + th / 2 - 14), msg, font=font(24),
                    fill=RED if not c["connected"] else MUTED)
         if alerting:
-            d.rounded_rectangle((vx - 3, vy - 3, vx + tw + 3, vy + th + 3), 16, outline=RED, width=5)
-            label = "Violation"
-            d.rounded_rectangle((vx + 16, vy + th - 54, vx + 32 + d.textlength(label, font=font(22, True)), vy + th - 16), 10, fill=RED)
-            d.text((vx + 24, vy + th - 49), label, font=font(22, True), fill=(255, 255, 255))
+            frame_c = RED if safety else AMBER
+            d.rounded_rectangle((vx - 3, vy - 3, vx + tw + 3, vy + th + 3), 16, outline=frame_c, width=5)
+            label = "Violation" if safety else event.capitalize()
+            d.rounded_rectangle((vx + 16, vy + th - 54, vx + 32 + d.textlength(label, font=font(22, True)), vy + th - 16), 10, fill=frame_c)
+            d.text((vx + 24, vy + th - 49), label, font=font(22, True), fill=(255, 255, 255) if safety else BG)
 
     # right column: counts
     px = 1400
@@ -148,24 +185,24 @@ def render(engine, title: str = "Prompt2Edge", subtitle: str = "Site safety", no
     by_rule: dict[str, int] = {}
     for a in recent:
         by_rule[a["rule"]] = by_rule.get(a["rule"], 0) + 1
-    stats = [(sum(c["alerts"] for c in cams), "alerts", CREAM),
-             (by_rule.get("no_helmet", 0), "no hard hat", RED),
-             (by_rule.get("no_vest", 0), "no vest", AMBER)]
+    top = order[:2] if order else ["no_helmet", "no_vest"]
+    stats = [(sum(c["alerts"] for c in cams), event + "s", CREAM)] + \
+            [(by_rule.get(r, 0), _rule_name(r, labels).lower(), _rule_colour(r, order)) for r in top]
     sw = (pw - 2 * 16) // 3
     for k, (v, lab, colour) in enumerate(stats):
         sx = px + k * (sw + 16)
         d.rounded_rectangle((sx, 160, sx + sw, 268), 14, fill=PANEL)
         d.text((sx + 18, 170), str(v), font=font(46, True), fill=colour)
         d.text((sx + 18, 230), lab, font=font(18), fill=MUTED)
-    d.text((px, 284), f"Second look stopped {st.get('verifier_rejected', 0)} of {st.get('verifier_checked', 0)}",
-           font=font(19), fill=MUTED)
+    line = note or f"Second look stopped {st.get('verifier_rejected', 0)} of {st.get('verifier_checked', 0)}"
+    d.text((px, 284), line, font=font(19), fill=MUTED)
 
     # latest alerts
-    _section(d, px, 334, "Latest alerts")
+    _section(d, px, 334, f"Latest {event}s")
     fy = 368
     if not alerts:
         d.rounded_rectangle((px, fy, px + pw, fy + 96), 14, fill=PANEL)
-        d.text((px + 20, fy + 34), "No alerts yet", font=font(22), fill=MUTED)
+        d.text((px + 20, fy + 34), f"No {event}s yet", font=font(22), fill=MUTED)
     for a in alerts[:4]:
         d.rounded_rectangle((px, fy, px + pw, fy + 100), 14, fill=PANEL)
         sp = snap_dir / a.get("snapshot", "")
@@ -179,9 +216,9 @@ def render(engine, title: str = "Prompt2Edge", subtitle: str = "Site safety", no
             ya, yb = int(max(0, cym - half_h)), int(min(thumb.shape[0], cym + half_h))
             crop = thumb[ya:yb, xa:xb] if xb > xa and yb > ya else thumb
             _paste_bgr(img, crop, (px + 12, fy + 12, 101, 76), cover=True)
-        colour = RULE_COLOURS.get(a["rule"], RED)
+        colour = _rule_colour(a["rule"], order)
         tx = px + 132
-        d.text((tx, fy + 10), _rule_name(a["rule"]), font=font(24, True), fill=colour)
+        d.text((tx, fy + 10), _rule_name(a["rule"], labels), font=font(24, True), fill=colour)
         d.text((tx, fy + 42), names.get(a["camera_id"], a["camera_id"]), font=font(19), fill=CREAM)
         d.text((tx, fy + 68), a.get("at_utc", "")[11:19] + " UTC", font=font(17), fill=MUTED)
         fy += 110
@@ -190,6 +227,7 @@ def render(engine, title: str = "Prompt2Edge", subtitle: str = "Site safety", no
     ty = H - 48 - 196
     _section(d, px, ty, "Last 3 minutes")
     buckets = _timeline(recent, now)
+    legend = order[:4] if order else ["no_helmet", "no_vest", "person_near_forklift"]
     peak = max([sum(b.values()) for b in buckets] + [1])
     cx0, cy0, cw, ch = px, ty + 34, pw, 112
     d.rounded_rectangle((cx0, cy0 - 8, cx0 + cw, cy0 + ch + 8), 14, fill=PANEL)
@@ -198,17 +236,17 @@ def render(engine, title: str = "Prompt2Edge", subtitle: str = "Site safety", no
     base_y = cy0 + ch - 4
     for k, b in enumerate(buckets):
         base = base_y
-        for rule in ("no_helmet", "no_vest", "person_near_forklift"):
+        for rule in legend:
             n = b.get(rule, 0)
             if n:
                 hgt = (ch - 20) * n / peak
-                d.rectangle((inner_x + k * bw + 3, base - hgt, inner_x + (k + 1) * bw - 3, base), fill=RULE_COLOURS[rule])
+                d.rectangle((inner_x + k * bw + 3, base - hgt, inner_x + (k + 1) * bw - 3, base), fill=_rule_colour(rule, order))
                 base -= hgt
     lx = cx0
-    for rule in ("no_helmet", "no_vest", "person_near_forklift"):
-        d.rounded_rectangle((lx, cy0 + ch + 22, lx + 16, cy0 + ch + 38), 4, fill=RULE_COLOURS[rule])
-        d.text((lx + 24, cy0 + ch + 18), _rule_name(rule), font=font(17), fill=MUTED)
-        lx += 34 + d.textlength(_rule_name(rule), font=font(17)) + 10
+    for rule in legend:
+        d.rounded_rectangle((lx, cy0 + ch + 22, lx + 16, cy0 + ch + 38), 4, fill=_rule_colour(rule, order))
+        d.text((lx + 24, cy0 + ch + 18), _rule_name(rule, labels), font=font(17), fill=MUTED)
+        lx += 34 + d.textlength(_rule_name(rule, labels), font=font(17)) + 10
     return cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2BGR)
 
 

@@ -134,6 +134,33 @@ def build_report(results: Path, out: Path) -> Path:
          ["Model file", f"{_num(prod.get('size_mb'), 0)} MB", f"{_num(acc.get('size_mb'), 0)} MB"],
          ["Site config", "<code>model: builtin</code>", "<code>model: accurate</code>"]])
 
+    wild = _load(results / "wildlife_build", "card") or {}
+    tog = (_load(results, "toggle_recording") or {}).get("wildlife") or {}
+    wild_section = ""
+    if wild:
+        wt, wsp = wild.get("test_int8") or {}, (wild.get("dataset") or {}).get("split") or {}
+        per = ", ".join(f"{k} {_pct(v)}" for k, v in (wt.get("ap50_per_class") or {}).items())
+        live = (f"<p>On the dashboard its four feeds replay 32 held-out single-species test photos, 3 s each, next to the "
+                f"site-safety system on the same CPU. In a {_num(tog.get('uptime_s'), 0)} s run it raised "
+                f"{tog.get('sightings')} sightings and all {tog.get('right')} named the animal in the human label "
+                f"(<code>scripts/record_toggle.py</code> checks each one). With both systems sharing the 4 cores, the "
+                f"safety cameras were analysed at 2.5 fps instead of 5.</p>") if tog.get("sightings") else ""
+        wild_section = f"""<section><div class=wrap>
+<h2>Same system, new data: wildlife cameras</h2>
+<p>To show the system is not tied to one dataset, <code>p2e build</code> was run on a public dataset it had never seen: Ultralytics African Wildlife (CC BY 4.0), {(wild.get('dataset', {}).get('images_kept') or 0):,} photos of buffalo, elephants, rhinos and zebras. One command checked the labels ({(wild.get('dataset', {}).get('issues') or {}).get('near_duplicate', 0)} near-copy photos found, none crossing into test), trained for {_num((wild.get('train') or {}).get('train_seconds', 0) / 60, 0)} minutes on this CPU with no GPU, exported to INT8 and registered the model. The dashboard runs it as a second system: one toggle at the top switches between site safety and wildlife cameras, each with its own cameras, events, history, settings and a model card.</p>
+<div class=tw><table><tr><th></th><th>Wildlife model (INT8, {wild.get('model_mb')} MB)</th></tr>
+<tr><td>Accuracy on {wsp.get('test')} held-out test photos</td><td>{_pct(wt.get('map50'))} mAP@50, {_pct(wt.get('map50_95'))} mAP@50-95</td></tr>
+<tr><td>Per class (AP@50)</td><td>{per}</td></tr>
+<tr><td>Precision / recall</td><td>{_pct(wt.get('precision'))} / {_pct(wt.get('recall'))}</td></tr>
+<tr><td>Split train / validation / test</td><td>{wsp.get('train')} / {wsp.get('val')} / {wsp.get('test')}</td></tr>
+<tr><td>Speed on this CPU</td><td>{wild.get('speed_ms_per_image')} ms per photo at {wild.get('imgsz')} px</td></tr>
+<tr><td>Whole build, data check to registered model</td><td>{_num(wild.get('total_minutes'), 0)} minutes</td></tr></table></div>
+{live}
+<div class=gallery><figure><img src="assets/toggle/toggle_safety.jpg" alt="Dashboard toggle on Site safety"><figcaption>Toggle on Site safety.</figcaption></figure>
+<figure><img src="assets/toggle/toggle_wildlife.jpg" alt="Dashboard toggle on Wildlife cameras"><figcaption>Toggle on Wildlife cameras. <a href="assets/toggle/toggle.mp4">Recording of the switch</a>.</figcaption></figure></div>
+<p class=muted>This dataset is easier than site safety (large animals, and the starting weights already knew elephants and zebras), so the run proves the pipeline end to end. A real camera deployment needs its own trial in shadow mode, as for site safety.</p>
+</div></section>
+"""
     stills = demo.get("stills", [])
     n_right = sum(1 for s in stills if s.get("matches_human_labels"))
     gallery = "".join(
@@ -262,6 +289,7 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 <div class=gallery>{gallery}</div>
 </div></section>
 
+{wild_section}
 <section><div class=wrap>
 <h2>Measured, not claimed</h2>
 <p>All numbers below come from scripts in the repo and the JSON files they write in <code>results/</code>. Test images are the 200 human-labelled validation images of the public Construction-PPE dataset; nothing was trained or tuned on them.</p>
@@ -295,7 +323,7 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 <li>Ultralytics is AGPL-3.0, so this project is AGPL-3.0. Closed-source commercial use needs an Ultralytics licence.</li>
 </ul>
 <p class=muted>Measured on {hw_line}. Page built {datetime.now(timezone.utc).strftime('%d %b %Y %H:%M UTC')} from <code>results/*.json</code>.
-Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0). Models: YOLO26s (default), YOLO26m (accurate) and YOLOE-26X (teacher), Ultralytics.</p>
+Data: Ultralytics Construction-PPE (CC BY 4.0); Ultralytics African Wildlife (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0). Models: YOLO26s (default), YOLO26m (accurate) and YOLOE-26X (teacher), Ultralytics.</p>
 </div></section>
 </body></html>"""
     out.parent.mkdir(parents=True, exist_ok=True)

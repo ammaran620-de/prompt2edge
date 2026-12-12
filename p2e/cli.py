@@ -58,7 +58,12 @@ def cmd_serve(a) -> None:
     import uvicorn
 
     os.environ["P2E_SITE"] = str(Path(a.site).resolve())
+    showcase = getattr(a, "showcase", None)
+    if showcase:
+        os.environ["P2E_SHOWCASE"] = showcase
     print(f"Prompt2Edge dashboard: http://localhost:{a.port}/   (health: /health, metrics: /metrics)")
+    if showcase:
+        print("  second system on the toggle: " + ("bundled wildlife model" if showcase == "bundled" else showcase))
     uvicorn.run("p2e.service:app", host=a.host, port=a.port, log_level="warning")
 
 
@@ -153,6 +158,8 @@ def cmd_demo(a) -> None:
                                          cam_id="demo-01", source=DEMO_VIDEO,
                                          model="accurate" if getattr(a, "accurate", False) else "builtin "))
     a.site = str(site)
+    if a.showcase == "none":
+        a.showcase = None
     cmd_serve(a)
 
 
@@ -212,6 +219,8 @@ def main() -> None:
     s.add_argument("--port", type=int, default=8080)
     s.add_argument("--workdir", default="p2e-demo")
     s.add_argument("--accurate", action="store_true", help="use the bundled YOLO26m (more accurate, about half the cameras)")
+    s.add_argument("--showcase", default="bundled", help="second system on the dashboard toggle: bundled (the wildlife "
+                   "model), a registry name such as site_a@v1, or none")
     s.set_defaults(fn=cmd_demo)
 
     s = sub.add_parser("init", help="write a site config to edit")
@@ -255,6 +264,8 @@ def main() -> None:
     s.add_argument("--site", required=True)
     s.add_argument("--host", default="0.0.0.0")
     s.add_argument("--port", type=int, default=8080)
+    s.add_argument("--showcase", default=None, help="also run a model built by p2e build next to the site, on the "
+                   "dashboard toggle: bundled (the wildlife model) or a registry name such as site_a@v1")
     s.set_defaults(fn=cmd_serve)
 
     a = ap.parse_args()

@@ -1,0 +1,70 @@
+{
+  "name": "wildlife",
+  "version": "v1",
+  "created_utc": "2026-12-12T10:09:48+00:00",
+  "classes": [
+    "buffalo",
+    "elephant",
+    "rhino",
+    "zebra"
+  ],
+  "imgsz": 512,
+  "dataset": {
+    "source": "work/african-wildlife-coco",
+    "format": "coco",
+    "images_kept": 1463,
+    "split": {
+      "test": 216,
+      "train": 1027,
+      "val": 220
+    },
+    "boxes_per_class": {
+      "buffalo": 611,
+      "elephant": 774,
+      "zebra": 847,
+      "rhino": 551
+    },
+    "issues": {
+      "near_duplicate": 24
+    }
+  },
+  "train": {
+    "init_weights": "work/models/yolo26n.pt",
+    "epochs": 25,
+    "imgsz": 512,
+    "batch": 16,
+    "seed": 0,
+    "device": "cpu",
+    "train_seconds": 3738.4
+  },
+  "test": {
+    "map50": 0.9667,
+    "map50_95": 0.8317,
+    "precision": 0.9436,
+    "recall": 0.928,
+    "ap50_per_class": {
+      "buffalo": 0.9591,
+      "elephant": 0.9782,
+      "rhino": 0.9972,
+      "zebra": 0.9323
+    }
+  },
+  "test_int8": {
+    "map50": 0.9701,
+    "map50_95": 0.8177,
+    "precision": 0.9639,
+    "recall": 0.9094,
+    "ap50_per_class": {
+      "buffalo": 0.9586,
+      "elephant": 0.9834,
+      "rhino": 0.9952,
+      "zebra": 0.9431
+    }
+  },
+  "speed_ms_per_image": 12.6,
+  "hardware": "x86_64, 4 cores",
+  "compared_with": null,
+  "total_minutes": 63.1,
+  "note": "Scores are on the dataset's held-out test split. Accuracy on a live site needs a trial in shadow mode.",
+  "model_mb": 3.2
+}

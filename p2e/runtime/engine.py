@@ -7,6 +7,8 @@ into one detector call. Tracking, rules, the crop verifier and alerts follow.
 """
 from __future__ import annotations
 
+import json
+
 import dataclasses
 import logging
 import threading
@@ -88,6 +90,19 @@ class SiteConfig:
         return cfg
 
 
+def model_label(model: str | Path) -> str:
+    """Folder name of the model, or `name version` from the build card for a model made by p2e build."""
+    p = Path(model)
+    card = p.parent / "card.json"
+    if p.name == "model" and card.is_file():
+        try:
+            c = json.loads(card.read_text())
+            return f"{c.get('name', p.parent.name)} {c.get('version', '')}".strip()
+        except (OSError, ValueError):
+            pass
+    return p.name
+
+
 class CameraState:
     def __init__(self, cam: CameraConfig, spec: DetectorSpec, cfg: SiteConfig) -> None:
         self.cfg = cam
@@ -112,6 +127,9 @@ class CameraState:
         self.live_jpeg: bytes | None = None
         self.live_frame: np.ndarray | None = None
         self.people_now = 0
+        self.objects_now = 0  # tracked subjects of any rule (people on a site, animals at a waterhole)
+        self.subject_classes = {spec.index(r.params.get("subject", "person")) for r in rules
+                                if r.params.get("subject", "person") in spec.class_names}
 
     def snapshot(self) -> dict[str, Any]:
         lat = np.array(self.latency_ms) if self.latency_ms else np.array([0.0])
@@ -124,7 +142,7 @@ class CameraState:
                 "analysed": self.analysed, "analysed_fps_10s": round(len(recent) / 10.0, 2),
                 "served_fps_10s": round(len(served) / 10.0, 2),
                 "skipped_motion": self.skipped_motion, "candidates": self.candidates, "alerts": self.alerts,
-                "latency_ms_p50": round(float(np.percentile(lat, 50)), 1), "people_now": self.people_now,
+                "latency_ms_p50": round(float(np.percentile(lat, 50)), 1), "people_now": self.people_now, "objects_now": self.objects_now,
                 "latency_ms_p95": round(float(np.percentile(lat, 95)), 1)}
 
 
@@ -162,7 +180,7 @@ class Engine:
         self.detector, self.verifier, self.thresholds = det, ver, thresholds  # picked up by the next batch
         self.cfg.model, self.cfg.spec = model, spec_path
         self.inference_ms.clear()
-        return {"model": getattr(det, "label", None) or Path(model).name, "thresholds": dict(zip(spec.class_names, thresholds))}
+        return {"model": getattr(det, "label", None) or model_label(model), "thresholds": dict(zip(spec.class_names, thresholds))}
 
     def start(self) -> "Engine":
         for c in self.cameras.values():
@@ -182,8 +200,9 @@ class Engine:
     def status(self) -> dict[str, Any]:
         inf = np.array(self.inference_ms) if self.inference_ms else np.array([0.0])
         return {"uptime_s": round(time.monotonic() - self.started_at, 1) if self.started_at else 0.0,
-                "model": getattr(self.detector, "label", None) or Path(self.cfg.model).name, "analysis_fps_target": self.cfg.analysis_fps,
-                "shadow": self.cfg.shadow,
+                "model": getattr(self.detector, "label", None) or model_label(self.cfg.model), "analysis_fps_target": self.cfg.analysis_fps,
+                "shadow": self.cfg.shadow, "display": self.spec.display,
+                "rules": [{"name": r.name, "label": r.params.get("label")} for r in self.spec.rules],
                 "batches": self.batches, "inference_ms_p50": round(float(np.percentile(inf, 50)), 1),
                 "verifier_checked": self.verifier.checked if self.verifier else 0,
                 "verifier_rejected": self.verifier.rejected if self.verifier else 0,
@@ -248,6 +267,7 @@ class Engine:
                             {k: v[0] for k, v in cam.alert_until.items()}, self.cfg.min_subject_height)
                 cam.live_frame = view
                 cam.people_now = sum(1 for t in tracks if self.spec.class_names[t.cls] == "person")
+                cam.objects_now = sum(1 for t in tracks if t.cls in cam.subject_classes)
                 ok_enc, buf = cv2.imencode(".jpg", view, [cv2.IMWRITE_JPEG_QUALITY, 75])
                 if ok_enc:
                     cam.live_jpeg = buf.tobytes()

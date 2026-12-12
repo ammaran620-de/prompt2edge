@@ -1,0 +1,65 @@
+{
+  "plan": [
+    [
+      "safety",
+      15.0
+    ],
+    [
+      "wildlife",
+      30.0
+    ],
+    [
+      "safety",
+      10.0
+    ]
+  ],
+  "warmup_s": 15.0,
+  "wall_frames": 277,
+  "safety": {
+    "model": "YOLO26m INT8 (OpenVINO), accurate model",
+    "inference_ms_p50": 308.4,
+    "alerts": 36,
+    "fps_per_camera": [
+      2.5,
+      2.5,
+      2.5,
+      2.5
+    ],
+    "latency_ms_p95": [
+      482.7,
+      521.8,
+      526.9,
+      535.7
+    ]
+  },
+  "wildlife": {
+    "model": "wildlife v1",
+    "inference_ms_p50": 90.9,
+    "fps_per_camera": [
+      3.0,
+      3.0,
+      3.0,
+      3.0
+    ],
+    "latency_ms_p95": [
+      256.1,
+      257.3,
+      148.7,
+      257.3
+    ],
+    "uptime_s": 70.4,
+    "sightings": 62,
+    "right": 62,
+    "precision": 1.0,
+    "by_class": {
+      "rhino": 10,
+      "zebra": 25,
+      "buffalo": 12,
+      "elephant": 15
+    },
+    "wrong": [],
+    "photos_with_a_right_sighting": 20,
+    "photos": 32
+  },
+  "note": "Both systems ran at once on one 4-core CPU. Wildlife feeds replay 32 held-out test photos (3 s each); each sighting was checked against the photo's human label."
+}

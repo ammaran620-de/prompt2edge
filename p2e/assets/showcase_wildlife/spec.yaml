@@ -1,0 +1,19 @@
+# Spec of the wildlife model built by p2e build (registry wildlife v1) and bundled as the second dashboard.
+# The classes are the dataset's; each rule turns a confirmed sighting into an event on the dashboard.
+name: wildlife
+student: trained by p2e build from yolo26n.pt
+imgsz: 512
+display:
+  title: Wildlife cameras
+  subject: [animal, animals]
+  event: sighting
+classes:
+- {name: buffalo, prompts: [buffalo], conf: 0.35}
+- {name: elephant, prompts: [elephant], conf: 0.35}
+- {name: rhino, prompts: [rhino], conf: 0.35}
+- {name: zebra, prompts: [zebra], conf: 0.35}
+rules:
+- {name: elephant_seen, kind: presence, params: {subject: elephant, label: Elephant}, min_frames: 3, window: 5, cooldown_s: 30, verify: false}
+- {name: rhino_seen, kind: presence, params: {subject: rhino, label: Rhino}, min_frames: 3, window: 5, cooldown_s: 30, verify: false}
+- {name: buffalo_seen, kind: presence, params: {subject: buffalo, label: Buffalo}, min_frames: 3, window: 5, cooldown_s: 30, verify: false}
+- {name: zebra_seen, kind: presence, params: {subject: zebra, label: Zebra}, min_frames: 3, window: 5, cooldown_s: 30, verify: false}
