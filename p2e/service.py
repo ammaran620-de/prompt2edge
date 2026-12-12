@@ -383,11 +383,12 @@ const dur = s => { s=Math.floor(s); const h=Math.floor(s/3600), m=Math.floor(s%3
 const pct = v => v==null ? '–' : (100*v).toFixed(1)+'%';
 const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 let systems = [], sys = new URLSearchParams(location.search).get('system') || '', disp = {title:'Site safety', subject:['person','people'], event:'alert'};
-let ruleInfo = {}, view = 'wall', camNames = {}, alertsCache = [], rule = 'all', settings = null, pick = null;
+let tz = 'UTC', ruleInfo = {}, view = 'wall', camNames = {}, alertsCache = [], rule = 'all', settings = null, pick = null;
 function api(path){ return sys ? path + (path.includes('?') ? '&' : '?') + 'system=' + encodeURIComponent(sys) : path; }
 const nice = r => (ruleInfo[r] && ruleInfo[r].label) || SAFETY[r] || String(r).replace(/_/g,' ');
 const colour = r => FIXED[r] || (ruleInfo[r] ? PALETTE[ruleInfo[r].i % PALETTE.length] : '#e5484d');
 const ev = (n) => n==1 ? disp.event : disp.event+'s';
+function local(iso, withDate){ try{ return new Intl.DateTimeFormat('en-GB', Object.assign({timeZone: tz, hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false, timeZoneName:'short'}, withDate ? {year:'numeric', month:'2-digit', day:'2-digit'} : {})).format(new Date(iso)); }catch(e){ return String(iso).replace('T',' ').slice(0,19)+' UTC'; } }
 async function loadSystems(){
   try{ systems = await (await fetch('/systems')).json(); }catch(e){ systems = []; }
   if (!sys && systems.length) sys = systems[0].key;
@@ -416,7 +417,7 @@ document.querySelector('nav').onclick = e => { if (e.target.dataset.v) show(e.ta
 async function tick(){
   try{
     const s = await (await fetch(api('/status'))).json(), cams = s.cameras, up = cams.filter(c=>c.connected).length;
-    (s.rules||[]).forEach((r,i) => ruleInfo[r.name] = {label: r.label, i});
+    (s.rules||[]).forEach((r,i) => ruleInfo[r.name] = {label: r.label, i}); tz = s.timezone || 'UTC';
     $('health').textContent = up+' of '+cams.length+' cameras online'; $('health').className = 'pill '+(up==cams.length?'ok':'bad');
     const me = systems.find(x => x.key==sys) || {};
     $('mode').textContent = me.built ? 'test photos played as camera feeds' : s.shadow ? 'shadow mode · alerts logged, not sent' : 'live · alerts sent';
@@ -449,9 +450,9 @@ function renderAlerts(){
   const rows = filtered();
   if (!rows.length) return;
   const built = (systems.find(x => x.key==sys) || {}).built;
-  $('atable').innerHTML = '<table><thead><tr><th>Snapshot</th><th>'+(built?'Seen':'Violation')+'</th><th>Camera</th><th>'+esc(cap(disp.subject[0]))+'</th><th>Time (UTC)</th><th>Sent</th><th>Review</th></tr></thead><tbody>' +
-    rows.map(a => '<tr><td><img loading=lazy src="'+api('/snapshots/'+encodeURIComponent(a.snapshot))+'" data-cap="'+esc(nice(a.rule)+' · '+(camNames[a.camera_id]||a.camera_id)+' · '+a.at_utc.slice(11,19)+' UTC')+'"></td>'+
-      '<td class=rule style="color:'+colour(a.rule)+'">'+esc(nice(a.rule))+'</td><td>'+esc(camNames[a.camera_id]||a.camera_id)+'</td><td>#'+esc(a.track_id)+'</td><td>'+esc(a.at_utc.replace('T',' ').slice(0,19))+
+  $('atable').innerHTML = '<table><thead><tr><th>Snapshot</th><th>'+(built?'Seen':'Violation')+'</th><th>Camera</th><th>'+esc(cap(disp.subject[0]))+'</th><th>Time</th><th>Sent</th><th>Review</th></tr></thead><tbody>' +
+    rows.map(a => '<tr><td><img loading=lazy src="'+api('/snapshots/'+encodeURIComponent(a.snapshot))+'" data-cap="'+esc(nice(a.rule)+' · '+(camNames[a.camera_id]||a.camera_id)+' · '+local(a.at_utc))+'"></td>'+
+      '<td class=rule style="color:'+colour(a.rule)+'">'+esc(nice(a.rule))+'</td><td>'+esc(camNames[a.camera_id]||a.camera_id)+'</td><td>#'+esc(a.track_id)+'</td><td>'+esc(local(a.at_utc, true))+
       '</td><td>'+(a.shadow?(built?'no (showcase)':'no (shadow mode)'):'yes')+'</td><td>'+reviewCell(a)+'</td></tr>').join('') + '</tbody></table>';
 }
 function reviewCell(a){

@@ -17,24 +17,24 @@
   "wall_frames": 277,
   "safety": {
     "model": "YOLO26m INT8 (OpenVINO), accurate model",
-    "inference_ms_p50": 308.4,
-    "alerts": 36,
+    "inference_ms_p50": 222.4,
+    "alerts": 44,
     "fps_per_camera": [
-      2.5,
-      2.5,
-      2.5,
-      2.5
+      3.7,
+      3.7,
+      3.7,
+      3.7
     ],
     "latency_ms_p95": [
-      482.7,
-      521.8,
-      526.9,
-      535.7
+      360.9,
+      399.4,
+      392.9,
+      385.6
     ]
   },
   "wildlife": {
     "model": "wildlife v1",
-    "inference_ms_p50": 90.9,
+    "inference_ms_p50": 69.3,
     "fps_per_camera": [
       3.0,
       3.0,
@@ -42,18 +42,18 @@
       3.0
     ],
     "latency_ms_p95": [
-      256.1,
-      257.3,
-      148.7,
-      257.3
+      139.1,
+      213.1,
+      214.2,
+      215.9
     ],
     "uptime_s": 70.4,
     "sightings": 62,
     "right": 62,
     "precision": 1.0,
     "by_class": {
-      "rhino": 10,
       "zebra": 25,
+      "rhino": 10,
       "buffalo": 12,
       "elephant": 15
     },

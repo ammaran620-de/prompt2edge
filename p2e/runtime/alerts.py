@@ -56,13 +56,18 @@ class AlertSink:
             threading.Thread(target=self._deliver, name="webhook", daemon=True).start()
 
     def emit(self, camera_id: str, rule: str, track_id: int, box: np.ndarray, score: float,
-             frame: np.ndarray, verified: bool) -> Alert:
+             frame: np.ndarray, verified: bool, text: str | None = None,
+             colour: tuple[int, int, int] | None = None, fg: tuple[int, int, int] = (255, 255, 255)) -> Alert:
+        """Record one alert. The snapshot is the frame with the subject boxed and labelled in the live-view style."""
+        from p2e.runtime.overlay import RED, RULE_TEXT, label
         alert_id = uuid.uuid4().hex[:12]
         snap = self.out_dir / "snapshots" / f"{camera_id}_{alert_id}.jpg"
         img = frame.copy()
         x1, y1, x2, y2 = (int(v) for v in box)
-        cv2.rectangle(img, (x1, y1), (x2, y2), (0, 0, 255), 3)
-        cv2.putText(img, f"{rule} #{track_id}", (x1, max(20, y1 - 8)), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 255), 2)
+        colour = colour or RED
+        k = max(1.0, img.shape[1] / 640)
+        cv2.rectangle(img, (x1, y1), (x2, y2), colour, max(2, int(round(3 * k))))
+        label(img, text or RULE_TEXT.get(rule, rule.replace("_", " ").upper()), x1, y1 - 2, colour, k, fg=fg)
         cv2.imwrite(str(snap), img, [cv2.IMWRITE_JPEG_QUALITY, 85])
         a = Alert(alert_id, camera_id, rule, int(track_id), [round(float(v), 1) for v in box], round(float(score), 3),
                   datetime.now(timezone.utc).isoformat(timespec="seconds"), snap.name, verified)

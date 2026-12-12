@@ -36,7 +36,7 @@ a{color:var(--accent)}@media(max-width:860px){.hero{grid-template-columns:1fr}}
 Every alert was checked: on the real videos <b style="color:#fff">34 of 36</b> alerts were right and 34 of 52 violations were caught. 2 false alarms came from workers in vests flagged as "no vest" while turning.</p></div>
 <div class=stats><div class=stat><b>92.0%</b><span>detection accuracy (mAP@50) on 200 held-out construction images with the bundled accurate model, YOLO26m INT8 (the default YOLO26s gets 89.8%)</span></div><div class=stat><b>8</b><span>cameras on one 4-core CPU with no GPU at 5 fps with the default model (4 with the accurate model)</span></div><div class=stat><b>88%</b><span>of no-hard-hat alerts are real violations (85% for no vest), checked person by person on held-out images</span></div></div>
 </div>
-<div class=btns><a class="btn p" href="#install">Install</a><a class="btn s" href="https://github.com/ammaran620-de/prompt2edge">Code on GitHub</a></div>
+<div class=btns><a class="btn p" href="demo/">Live demo in your browser</a><a class="btn s" href="#install">Install</a><a class="btn s" href="https://github.com/ammaran620-de/prompt2edge">Code on GitHub</a></div>
 </div></header>
 
 <section><div class=wrap>
@@ -107,7 +107,7 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 <tr><td>Split train / validation / test</td><td>1027 / 220 / 216</td></tr>
 <tr><td>Speed on this CPU</td><td>12.6 ms per photo at 512 px</td></tr>
 <tr><td>Whole build, data check to registered model</td><td>63 minutes</td></tr></table></div>
-<p>On the dashboard its four feeds replay 32 held-out single-species test photos, 3 s each, next to the site-safety system on the same CPU. In a 70 s run it raised 62 sightings and all 62 named the animal in the human label (<code>scripts/record_toggle.py</code> checks each one). With both systems sharing the 4 cores, the safety cameras were analysed at 2.5 fps instead of 5.</p>
+<p>On the dashboard its four feeds replay 32 held-out single-species test photos, 3 s each, next to the site-safety system on the same CPU. In a 70 s run it raised 62 sightings and all 62 named the animal in the human label (<code>scripts/record_toggle.py</code> checks each one). With both systems sharing the 4 cores, the safety cameras were analysed at 3.7 fps instead of 5.</p>
 <div class=gallery><figure><img src="assets/toggle/toggle_safety.jpg" alt="Dashboard toggle on Site safety"><figcaption>Toggle on Site safety.</figcaption></figure>
 <figure><img src="assets/toggle/toggle_wildlife.jpg" alt="Dashboard toggle on Wildlife cameras"><figcaption>Toggle on Wildlife cameras. <a href="assets/toggle/toggle.mp4">Recording of the switch</a>.</figcaption></figure></div>
 <p class=muted>This dataset is easier than site safety (large animals, and the starting weights already knew elephants and zebras), so the run proves the pipeline end to end. A real camera deployment needs its own trial in shadow mode, as for site safety.</p>
@@ -145,7 +145,7 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 <li>Not tested on a GPU or Jetson. The models are standard YOLO26 and export to TensorRT, but that path was not measured.</li>
 <li>Ultralytics is AGPL-3.0, so this project is AGPL-3.0. Closed-source commercial use needs an Ultralytics licence.</li>
 </ul>
-<p class=muted>Measured on Intel(R) Xeon(R) Processor @ 2.10GHz · 4 logical cores · no GPU · OpenVINO 2026.5.1. Page built 12 Dec 2026 10:34 UTC from <code>results/*.json</code>.
+<p class=muted>Measured on Intel(R) Xeon(R) Processor @ 2.10GHz · 4 logical cores · no GPU · OpenVINO 2026.5.1. Page built 12 Dec 2026 11:05 UTC from <code>results/*.json</code>.
 Data: Ultralytics Construction-PPE (CC BY 4.0); Ultralytics African Wildlife (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0). Models: YOLO26s (default), YOLO26m (accurate) and YOLOE-26X (teacher), Ultralytics.</p>
 </div></section>
 </body></html>

@@ -17,6 +17,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from p2e.assets import ASSETS
+from p2e.timezones import zone
 
 W, H = 1920, 1080
 # RGB palette
@@ -82,6 +83,14 @@ def _paste_bgr(canvas: Image.Image, img: np.ndarray, box: tuple[int, int, int, i
     canvas.paste(Image.fromarray(cv2.cvtColor(r, cv2.COLOR_BGR2RGB)), (x + (w - nw) // 2, y + (h - nh) // 2))
 
 
+def _local(a: dict, tz) -> str:
+    """An alert's time in the site's zone, e.g. 15:31:22 PKT."""
+    try:
+        return datetime.fromisoformat(a["at_utc"]).astimezone(tz).strftime("%H:%M:%S %Z")
+    except (KeyError, ValueError):
+        return ""
+
+
 def _ts(a: dict) -> float | None:
     try:
         return datetime.fromisoformat(a["at_utc"]).timestamp()
@@ -139,7 +148,8 @@ def render(engine, title: str = "Prompt2Edge", subtitle: str | None = None, now:
     parts = [(f"{up} of {len(cams)} cameras online", CREAM if up == len(cams) else RED),
              ("Shadow mode" if st.get("shadow") else "Live alerts", AMBER if st.get("shadow") else CREAM),
              (f"Model {model}", MUTED)]
-    clock = datetime.fromtimestamp(now, timezone.utc).strftime("%H:%M:%S UTC")
+    tz = zone(st.get("timezone"))
+    clock = datetime.fromtimestamp(now, tz).strftime("%H:%M:%S %Z")
     x = W - 48 - d.textlength(clock, font=font(26, True))
     d.text((x, 38), clock, font=font(26, True), fill=CREAM)
     x -= 40
@@ -220,7 +230,7 @@ def render(engine, title: str = "Prompt2Edge", subtitle: str | None = None, now:
         tx = px + 132
         d.text((tx, fy + 10), _rule_name(a["rule"], labels), font=font(24, True), fill=colour)
         d.text((tx, fy + 42), names.get(a["camera_id"], a["camera_id"]), font=font(19), fill=CREAM)
-        d.text((tx, fy + 68), a.get("at_utc", "")[11:19] + " UTC", font=font(17), fill=MUTED)
+        d.text((tx, fy + 68), _local(a, tz), font=font(17), fill=MUTED)
         fy += 110
 
     # timeline

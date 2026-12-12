@@ -8,6 +8,9 @@ The operator video wall running four cameras at once on a 4-core CPU ([140 s rec
 Cameras 1 to 3 are real CCTV-style videos; camera 4 replays held-out test photos with human labels. Every alert in the
 recording was checked by hand: 34 of 36 alerts on the real videos were right.
 
+Live demo, running in your browser with the toggle between both systems: **https://ammaran620-de.github.io/prompt2edge/demo/**
+(the models run on your device, so the first start downloads about 13 MB).
+
 Project page: **https://ammaran620-de.github.io/prompt2edge/**
 
 ## The problem
@@ -116,7 +119,7 @@ model card ([recording of the switch](docs/assets/toggle/toggle.mp4)).
 On the dashboard its four feeds replay 32 held-out single-species test photos, 3 s each, next to the site-safety
 system on the same CPU. In a 70 s run it raised 62 sightings and all 62 named the animal in the human label
 (`scripts/record_toggle.py` checks each one). With both systems sharing the 4 cores, the safety cameras were
-analysed at 2.5 fps instead of 5. This dataset is easier than site safety (large animals, and the starting weights
+analysed at 3.7 fps instead of 5. This dataset is easier than site safety (large animals, and the starting weights
 already knew elephants and zebras), so the run proves the pipeline end to end; a real camera deployment needs its
 own trial in shadow mode, as for site safety.
 
@@ -179,6 +182,7 @@ python scripts/record_wall.py --videos work/sample-videos --scene work/scene --s
 python scripts/analyse_wall.py --alerts work/wall_alerts --test-dir data/construction-ppe/images/val  # check every alert
 p2e build --dataset work/african-wildlife-coco --name wildlife --base yolo26n.pt --epochs 25 --imgsz 512
 python scripts/record_toggle.py --videos work/sample-videos --scene work/scene   # both systems, checks every sighting
+python scripts/export_browser.py                 # INT8 ONNX models for the browser demo (docs/demo)
 python scripts/experiments.py report             # rebuilds docs/index.html and the table above
 ```
 

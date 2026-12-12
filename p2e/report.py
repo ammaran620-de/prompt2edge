@@ -135,7 +135,9 @@ def build_report(results: Path, out: Path) -> Path:
          ["Site config", "<code>model: builtin</code>", "<code>model: accurate</code>"]])
 
     wild = _load(results / "wildlife_build", "card") or {}
-    tog = (_load(results, "toggle_recording") or {}).get("wildlife") or {}
+    tog_all = _load(results, "toggle_recording") or {}
+    tog = tog_all.get("wildlife") or {}
+    safety_fps = min((tog_all.get("safety") or {}).get("fps_per_camera") or [0])
     wild_section = ""
     if wild:
         wt, wsp = wild.get("test_int8") or {}, (wild.get("dataset") or {}).get("split") or {}
@@ -144,7 +146,7 @@ def build_report(results: Path, out: Path) -> Path:
                 f"site-safety system on the same CPU. In a {_num(tog.get('uptime_s'), 0)} s run it raised "
                 f"{tog.get('sightings')} sightings and all {tog.get('right')} named the animal in the human label "
                 f"(<code>scripts/record_toggle.py</code> checks each one). With both systems sharing the 4 cores, the "
-                f"safety cameras were analysed at 2.5 fps instead of 5.</p>") if tog.get("sightings") else ""
+                f"safety cameras were analysed at {_num(safety_fps)} fps instead of 5.</p>") if tog.get("sightings") else ""
         wild_section = f"""<section><div class=wrap>
 <h2>Same system, new data: wildlife cameras</h2>
 <p>To show the system is not tied to one dataset, <code>p2e build</code> was run on a public dataset it had never seen: Ultralytics African Wildlife (CC BY 4.0), {(wild.get('dataset', {}).get('images_kept') or 0):,} photos of buffalo, elephants, rhinos and zebras. One command checked the labels ({(wild.get('dataset', {}).get('issues') or {}).get('near_duplicate', 0)} near-copy photos found, none crossing into test), trained for {_num((wild.get('train') or {}).get('train_seconds', 0) / 60, 0)} minutes on this CPU with no GPU, exported to INT8 and registered the model. The dashboard runs it as a second system: one toggle at the top switches between site safety and wildlife cameras, each with its own cameras, events, history, settings and a model card.</p>
@@ -228,7 +230,7 @@ a{{color:var(--accent)}}@media(max-width:860px){{.hero{{grid-template-columns:1f
 Every alert was checked: on the real videos <b style="color:#fff">{real_right} of {real_alerts}</b> alerts were right and {real_caught} of {real_need} violations were caught. {gate_false} false alarms came from workers in vests flagged as "no vest" while turning.</p></div>
 <div class=stats>{hero_html}</div>
 </div>
-<div class=btns><a class="btn p" href="#install">Install</a><a class="btn s" href="{REPO}">Code on GitHub</a></div>
+<div class=btns><a class="btn p" href="demo/">Live demo in your browser</a><a class="btn s" href="#install">Install</a><a class="btn s" href="{REPO}">Code on GitHub</a></div>
 </div></header>
 
 <section><div class=wrap>

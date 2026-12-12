@@ -77,6 +77,7 @@ verify: true              # zoomed second look before any alert
 shadow: {shadow}            # true = log alerts for review but send nothing (first weeks on a new site)
 alerts_dir: {alerts}
 webhook_url: null         # e.g. https://your-vms/hooks/p2e (POSTs one JSON per alert)
+timezone: UTC             # clock and alert times on the dashboard, e.g. Asia/Karachi (stored times stay UTC)
 cameras:
   - id: {cam_id}
     source: {source}

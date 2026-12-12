@@ -18,6 +18,7 @@ def label(img: np.ndarray, text: str, x: int, y: int, color, k: float = 1.0, fg=
     (tw, th), _ = cv2.getTextSize(text, FONT, fs, th_)
     pad = int(3 * k)
     y = max(th + 2 * pad, y)
+    x = max(0, min(x, img.shape[1] - tw - 2 * pad))  # keep the label inside the frame
     cv2.rectangle(img, (x, y - th - 2 * pad), (x + tw + 2 * pad, y), color, -1)
     cv2.putText(img, text, (x + pad, y - pad), FONT, fs, fg, th_, cv2.LINE_AA)
 
@@ -31,7 +32,7 @@ def draw(img: np.ndarray, class_names: list[str], tracks, alerting: dict[int, st
     from p2e.runtime.rules import has_item
     helmets = [u.box for u in tracks if class_names[u.cls] == "helmet"]
     vests = [u.box for u in tracks if class_names[u.cls] == "vest"]
-    for t in tracks:
+    for t in sorted(tracks, key=lambda t: class_names[t.cls] == "person"):  # people last, so their labels stay on top
         name = class_names[t.cls]
         x1, y1, x2, y2 = (int(v) for v in t.box)
         if name == "person":

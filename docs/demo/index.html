@@ -1,0 +1,297 @@
+<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Prompt2Edge live demo</title>
+<meta name=description content="Prompt2Edge in your browser: site safety and wildlife cameras, with detections computed on your own device.">
+<style>
+:root{--bg:#1c1b19;--panel:#262421;--panel2:#302d29;--line:#3e3a34;--text:#f2ead8;--mute:#b8ad99;--bad:#e5484d;--warn:#e0a33a}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:14px 28px;background:#1c1b19f2;border-bottom:1px solid var(--line)}
+h1{font-size:24px;margin:0;letter-spacing:.2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.seg button{background:none;border:0;color:var(--mute);padding:7px 16px;border-radius:999px;cursor:pointer;font:600 15px system-ui,sans-serif}
+.seg button.on{background:var(--text);color:var(--bg)}
+.pill{font-size:14px;color:var(--mute);white-space:nowrap}.pill::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:7px;vertical-align:middle}
+.pill.ok{color:var(--text)}.pill.ok::before{background:var(--text)}.pill.warn{color:var(--warn)}.pill.warn::before{background:var(--warn)}
+#clock{margin-left:auto;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:12px 28px 0;max-width:1880px;margin:0 auto}
+nav button{background:none;border:1px solid transparent;color:var(--mute);padding:8px 16px;border-radius:10px;cursor:pointer;font-size:15px}
+nav button.on{background:var(--panel);border-color:var(--line);color:var(--text)}
+main{padding:18px 28px 40px;max-width:1880px;margin:0 auto}.view{display:none}.view.on{display:block}
+.wall{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:26px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.tile .top{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.tile .top b{font-size:19px;flex:1}.tile .top span{color:var(--mute);font-size:15px;white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--text);margin-right:8px;vertical-align:middle}
+.frame{position:relative;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden;outline:3px solid transparent;outline-offset:2px}
+.frame video,.frame canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.frame.alert{outline-color:var(--bad)}.frame.sight{outline-color:var(--warn)}
+.badge{position:absolute;left:14px;bottom:12px;padding:4px 12px;border-radius:8px;font-weight:700;font-size:17px;display:none;color:#fff;background:var(--bad)}
+.frame.alert .badge{display:block}.frame.sight .badge{display:block;background:var(--warn);color:var(--bg)}
+.side h3{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.kpi{background:var(--panel);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:34px;line-height:1.15;font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);font-size:14px}
+.note{color:var(--mute);font-size:14px;margin:12px 0 22px}
+.ev{display:flex;gap:14px;background:var(--panel);border-radius:12px;padding:10px;margin-bottom:10px}.ev img{width:104px;height:78px;object-fit:cover;border-radius:6px;background:#000;flex:none}
+.ev b{display:block;font-size:19px}.ev span{display:block;font-size:15px}.ev small{color:var(--mute);font-size:14px}
+#tl{width:100%;height:120px;background:var(--panel);border-radius:12px;display:block}.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.empty{color:var(--mute);background:var(--panel);border-radius:12px;padding:16px;font-size:15px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:12px;overflow:hidden}
+th,td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left;font-size:15px;vertical-align:middle}th{color:var(--mute);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+td img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block;cursor:zoom-in}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.chip{border:1px solid var(--line);background:none;color:var(--mute);border-radius:99px;padding:6px 14px;font-size:14px;cursor:pointer}.chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.rv{font:inherit;font-size:14px;background:none;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;margin:2px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px}.card{background:var(--panel);border-radius:12px;padding:20px}
+.card h3{margin:0 0 12px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.card table{background:none}.card td{padding:8px 0}.card td+td{text-align:right}
+.big{font-size:48px;font-weight:700;line-height:1.1}.big small{font-size:16px;color:var(--mute);font-weight:400;margin-left:8px}
+.bars div{display:grid;grid-template-columns:90px 1fr 60px;gap:10px;align-items:center;margin:8px 0}.bars i{height:10px;border-radius:5px;background:var(--line);display:block}.bars i b{display:block;height:100%;border-radius:5px}
+p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font-size:14px}a{color:var(--text)}
+#start{position:fixed;inset:0;z-index:9;background:#1c1b19f5;display:grid;place-items:center;padding:24px}
+#start div{max-width:560px;text-align:center}#start h2{font-size:30px;margin:0 0 10px}#start p{color:var(--mute)}
+#go{margin-top:14px;background:var(--text);color:var(--bg);border:0;border-radius:12px;padding:14px 28px;font:700 18px system-ui,sans-serif;cursor:pointer}
+#go:disabled{opacity:.6;cursor:wait}#lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:10;cursor:zoom-out}#lb img{max-width:94vw;max-height:88vh;border-radius:8px}
+@media(max-width:1100px){.wall{grid-template-columns:1fr}}
+@media(max-width:700px){.grid{grid-template-columns:1fr}header{padding:12px 16px}nav,main{padding-left:16px;padding-right:16px}#clock{font-size:17px}.kpi b{font-size:28px}}
+</style></head><body>
+<header><h1>Prompt2Edge</h1><div class=seg id=seg><button data-s=safety class=on>Site safety</button><button data-s=wildlife>Wildlife cameras</button></div>
+<span class="pill ok" id=p-cams>4 of 4 cameras online</span><span class="pill warn">Browser demo</span><span class=pill id=p-model></span><span id=clock></span></header>
+<nav id=nav><button data-v=wall class=on>Video wall</button><button data-v=events id=nav-ev>Alerts</button><button data-v=card>Model card</button><button data-v=about>About this demo</button></nav>
+<main>
+<section class="view on" id=v-wall><div class=wall><div class=grid id=grid></div>
+<aside class=side><h3>Since start</h3><div class=kpis id=kpis></div><div class=note id=note></div>
+<h3 id=latest-h>Latest alerts</h3><div id=latest><div class=empty>Waiting for the first alert.</div></div>
+<h3 style="margin-top:22px">Last 3 minutes</h3><canvas id=tl width=760 height=240></canvas><div class=legend id=legend></div></aside></div></section>
+<section class=view id=v-events><div class=chips id=chips></div><p class=m id=revstat></p><div id=etable></div></section>
+<section class=view id=v-card><div class=cards id=cards></div></section>
+<section class=view id=v-about><div class=card>
+<h3>What runs here</h3>
+<p class=t>Everything you see is computed on your own device. The page downloads the detection model (10 MB for site safety, 3 MB for wildlife) and runs it in the browser with ONNX Runtime Web, frame by frame, on the camera videos. The same steps as the server follow: per-class thresholds, a tracker that keeps an id on each person or animal, and rules that must hold over several frames before an alert, with one alert per subject every 30 seconds.</p>
+<p class=t>Two things differ from the installed system, because a browser is slower than the server's OpenVINO runtime. Each camera is checked as fast as your device allows (shown on every camera) instead of 5 times a second, so a rule needs 3 of the last 5 checks instead of 5 of 8. The zoomed second look before a safety alert is not run here. Expect a few more false alarms and some missed people who pass quickly.</p>
+<p class=t>The browser models are INT8 ONNX copies of the shipped models, measured on the same held-out test photos: site safety 89.1% mAP@50 on 200 images (the installed OpenVINO model scores 89.8%), wildlife 96.4% mAP@50 on 216 photos (installed: 97.0%).</p>
+<h3 style="margin-top:20px">Cameras</h3>
+<p class=t>Site safety: three real CCTV-style videos from Intel's sample-videos library (CC BY 4.0) and a camera that replays held-out Construction-PPE test photos (CC BY 4.0), 8 seconds each. Wildlife: 32 held-out photos from Ultralytics African Wildlife (CC BY 4.0), one kind of animal per photo, 6 seconds each.</p>
+<p class=m>Times are shown in <span id=tzname></span>; add <code>?tz=Europe/London</code> (or any zone) to the address to change it. Code and the installable system: <a href="https://github.com/ammaran620-de/prompt2edge">github.com/ammaran620-de/prompt2edge</a>. ONNX Runtime Web is MIT licensed (Microsoft).</p>
+</div></section>
+</main>
+<div id=start><div><h2>Prompt2Edge, live in your browser</h2>
+<p>Two camera systems behind one toggle: site safety (hard hats, vests, forklifts) and wildlife cameras. The detection runs on this device, so the first start downloads about 13 MB.</p>
+<button id=go>Start the demo</button><p id=status></p></div></div>
+<div id=lb><img alt=""></div>
+<script src="ort/ort.wasm.min.js"></script>
+<script src="core.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ = (() => { const q = new URLSearchParams(location.search).get('tz') || 'Asia/Karachi'; try { new Intl.DateTimeFormat('en-GB', {timeZone: q}); return q; } catch (e) { return 'UTC'; } })();
+const fmt = (d, opt) => new Intl.DateTimeFormat('en-GB', Object.assign({timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false}, opt || {})).format(d);
+const zoneShort = (() => { if (TZ == 'Asia/Karachi') return 'PKT'; try { return new Intl.DateTimeFormat('en-GB', {timeZone: TZ, timeZoneName: 'short'}).formatToParts(new Date()).find(p => p.type == 'timeZoneName').value; } catch (e) { return TZ; } })();
+$('tzname').textContent = TZ + ' (' + zoneShort + ')';
+const RED = '#e5484d', AMBER = '#e0a33a', PLUM = '#be96c8', SLATE = '#8caac8', SAND = '#d6b282', CREAM = '#f2ead8', GREY = '#bab2aa', CHAR = '#1c1b19';
+const RULE3 = {min_frames: 3, window: 5, cooldown_s: 30};
+const SYSTEMS = {
+  safety: { title: 'Site safety', model: 'models/safety.onnx', modelName: 'YOLO26s INT8', size: 640, subject: ['person', 'people'], event: 'alert',
+    classes: ['person', 'helmet', 'vest', 'forklift'], conf: [0.6, 0.35, 0.25, 0.35],
+    rules: [{name: 'no_helmet', label: 'No hard hat', kind: 'missing_item', params: {subject: 'person', item: 'helmet', region: 'top', min_overlap: 0.2}, colour: RED, ...RULE3},
+            {name: 'no_vest', label: 'No vest', kind: 'missing_item', params: {subject: 'person', item: 'vest', region: 'torso', min_overlap: 0.2}, colour: AMBER, ...RULE3},
+            {name: 'person_near_forklift', label: 'Near forklift', kind: 'proximity', params: {subject: 'person', other: 'forklift', max_gap_heights: 0.5, skip_inside: 0.6}, colour: PLUM, ...RULE3}],
+    cams: [['gate', 'Gate · worker zone', 'media/gate.mp4'], ['hall', 'Entry hall', 'media/hall.mp4'], ['corridor', 'Corridor', 'media/corridor.mp4'], ['photos', 'Test photos · labelled', 'media/photos.mp4']],
+    note: 'In this browser: 3 of 5 checks, no second look' },
+  wildlife: { title: 'Wildlife cameras', model: 'models/wildlife.onnx', modelName: 'wildlife v1 INT8', size: 512, subject: ['animal', 'animals'], event: 'sighting',
+    classes: ['buffalo', 'elephant', 'rhino', 'zebra'], conf: [0.35, 0.35, 0.35, 0.35],
+    rules: [['elephant', AMBER], ['rhino', PLUM], ['buffalo', SLATE], ['zebra', SAND]].map(([a, c]) => ({name: a + '_seen', label: a[0].toUpperCase() + a.slice(1), kind: 'presence', params: {subject: a}, colour: c, ...RULE3})),
+    cams: [1, 2, 3, 4].map(i => ['feed-' + i, 'Test photos ' + i, 'media/wild' + i + '.mp4']),
+    note: 'Test score 96.4% mAP@50 on 216 photos (this browser model)' }
+};
+const CLASS_COLOURS = [SAND, CREAM, PLUM, AMBER];
+let active = 'safety', view = 'wall', ruleFilter = 'all', nextEvent = 1, started = false;
+
+for (const [key, S] of Object.entries(SYSTEMS)) {
+  S.key = key; S.events = []; S.times = []; S.rr = 0;
+  S.cams = S.cams.map(([id, name, src]) => ({id, name, src, tracker: new P2E.Tracker(), rules: new P2E.Rules(S), dets: [], tracks: [], now: 0, alertUntil: new Map(), checks: [], count: 0, events: 0}));
+}
+
+function buildGrid() {
+  const S = SYSTEMS[active];
+  $('grid').innerHTML = '';
+  for (const c of S.cams) {
+    if (!c.el) {
+      c.el = document.createElement('div'); c.el.className = 'tile';
+      c.el.innerHTML = '<div class=top><b><i class=dot></i>' + esc(c.name) + '</b><span class=info></span></div><div class=frame><video muted playsinline loop preload=auto></video><canvas width=640 height=360></canvas><div class=badge></div></div>';
+      c.video = c.el.querySelector('video'); c.video.src = c.src; c.canvas = c.el.querySelector('canvas'); c.frame = c.el.querySelector('.frame');
+      c.el.querySelector('.badge').textContent = S.event == 'alert' ? 'Violation' : 'Sighting';
+    }
+    $('grid').appendChild(c.el);
+  }
+}
+function setSystem(key) {
+  if (SYSTEMS[active].cams[0].video) SYSTEMS[active].cams.forEach(c => c.video.pause());
+  active = key; ruleFilter = 'all';
+  document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.s == key));
+  const S = SYSTEMS[key];
+  $('nav-ev').textContent = S.event == 'alert' ? 'Alerts' : 'Sightings'; $('latest-h').textContent = 'Latest ' + S.event + 's';
+  $('p-model').textContent = 'Model ' + S.modelName;
+  document.title = 'Prompt2Edge · ' + S.title.toLowerCase() + ' · live demo';
+  buildGrid(); if (started) S.cams.forEach(c => c.video.play().catch(() => {}));
+  renderSide(); renderEvents(); renderCard();
+}
+$('seg').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.s != active) setSystem(b.dataset.s); };
+$('nav').onclick = e => { const v = e.target.dataset.v; if (!v) return; view = v;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v == v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id == 'v-' + v));
+  if (v == 'events') renderEvents(); if (v == 'card') renderCard(); };
+
+// ---------- detection loop ----------
+const work = document.createElement('canvas'), wctx = work.getContext('2d', {willReadFrequently: true});
+const snapC = document.createElement('canvas'), sctx = snapC.getContext('2d');
+async function loadModel(S) {
+  if (!S.loading) {
+    if (!started) $('status').textContent = 'Downloading the ' + S.title.toLowerCase() + ' model…';
+    S.loading = ort.InferenceSession.create(S.model, {executionProviders: ['wasm'], graphOptimizationLevel: 'all'})
+      .then(sess => (S.session = sess)).catch(e => { S.loading = null; throw e; });
+  }
+  return S.loading;
+}
+async function step() {
+  const S = SYSTEMS[active], ready = S.cams.filter(c => c.video && c.video.readyState >= 2 && c.video.videoWidth);
+  if (!ready.length) return false;
+  const c = ready[S.rr++ % ready.length], v = c.video, vw = v.videoWidth, vh = v.videoHeight;
+  const lb = P2E.letterbox(vw, vh, S.size);
+  work.width = work.height = S.size;
+  wctx.fillStyle = 'rgb(114,114,114)'; wctx.fillRect(0, 0, S.size, S.size);
+  wctx.drawImage(v, lb.left, lb.top, lb.nw, lb.nh);
+  snapC.width = vw; snapC.height = vh; sctx.drawImage(v, 0, 0, vw, vh);
+  const pixels = wctx.getImageData(0, 0, S.size, S.size).data;
+  const t0 = performance.now();
+  const out = (await S.session.run({images: new ort.Tensor('float32', P2E.toInput(pixels, S.size), [1, 3, S.size, S.size])})).output0;
+  const ms = performance.now() - t0;
+  S.times.push(ms); if (S.times.length > 30) S.times.shift();
+  const dets = P2E.toFrame(P2E.decode(out.data, out.dims[1] - 4, out.dims[2], S.conf, 0.6), lb, vw, vh);
+  const now = Date.now();
+  c.tracks = c.tracker.update(dets); c.checks.push(now); c.checks = c.checks.filter(t => now - t < 10000);
+  for (const cand of c.rules.update(c.tracks, now)) raise(S, c, cand, vw, vh);
+  for (const [k, v2] of c.alertUntil) if (v2.until < now) c.alertUntil.delete(k);
+  draw(S, c, vw, vh, now);
+  return true;
+}
+function raise(S, c, cand, vw, vh) {
+  const t = cand.track, prev = c.alertUntil.get(t.id), now = Date.now();
+  c.alertUntil.set(t.id, {rules: prev && prev.until >= now ? [...new Set(prev.rules.concat(cand.rule.name))] : [cand.rule.name], until: now + 3000});
+  const snap = document.createElement('canvas'); snap.width = 480; snap.height = Math.round(480 * vh / vw);
+  const g = snap.getContext('2d'), k = 480 / vw; g.drawImage(snapC, 0, 0, snap.width, snap.height);
+  const colour = S.key == 'safety' ? RED : CLASS_COLOURS[t.cls % 4];
+  const b = t.box.map(x => x * k); g.lineWidth = 3; g.strokeStyle = colour; g.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+  label(g, cand.rule.label.toUpperCase(), b[0], b[1], colour, S.key == 'safety' ? '#fff' : CHAR, 1);
+  c.events++;
+  S.events.unshift({id: nextEvent++, cam: c.id, camName: c.name, rule: cand.rule.name, label: cand.rule.label, colour: cand.rule.colour, track: t.id, at: new Date(now), snap: snap.toDataURL('image/jpeg', 0.82), review: 'open'});
+  if (S.events.length > 300) S.events.pop();
+  renderSide(); if (view == 'events') renderEvents();
+}
+function label(g, text, x, y, bg, fg, k) {
+  g.font = '600 ' + Math.round(14 * k) + 'px system-ui,sans-serif';
+  const w = g.measureText(text).width + 10 * k, h = 20 * k, ty = Math.max(h, y);
+  x = Math.max(0, Math.min(x, g.canvas ? g.canvas.width - w : x));
+  g.fillStyle = bg; g.fillRect(x, ty - h, w, h); g.fillStyle = fg; g.fillText(text, x + 5 * k, ty - 5 * k);
+}
+function draw(S, c, vw, vh) {
+  const cv = c.canvas; if (cv.width != vw) { cv.width = vw; cv.height = vh; }
+  const g = cv.getContext('2d'), k = Math.max(1, vw / 640); g.clearRect(0, 0, vw, vh); g.lineWidth = 2 * k;
+  const names = S.classes, items = n => c.tracks.filter(t => names[t.cls] == n).map(t => t.box);
+  let alerting = false, subjects = 0;
+  const order = c.tracks.slice().sort((a, b) => (names[a.cls] == 'person') - (names[b.cls] == 'person')); // people last, labels on top
+  for (const t of order) {
+    const [x1, y1, x2, y2] = t.box, name = names[t.cls], bad = c.alertUntil.get(t.id);
+    if (S.key == 'safety') {
+      if (name == 'person') {
+        subjects++;
+        const missing = S.rules.slice(0, 2).some(r => P2E.violates(r, names, t, c.tracks));
+        const col = bad ? RED : missing ? AMBER : CREAM;
+        g.strokeStyle = col; g.lineWidth = 2 * k; g.strokeRect(x1, y1, x2 - x1, y2 - y1);
+        const txt = bad ? bad.rules.map(r => S.rules.find(q => q.name == r).label.toUpperCase()).join(' + ') : missing ? 'CHECKING' : 'OK';
+        label(g, txt, x1, y1 - 2, col, bad ? '#fff' : CHAR, k); if (bad) alerting = true;
+      } else if (name == 'forklift') { g.strokeStyle = GREY; g.lineWidth = 2 * k; g.strokeRect(x1, y1, x2 - x1, y2 - y1); label(g, 'forklift', x1, y1 - 2, GREY, CHAR, k); }
+      else { g.strokeStyle = SAND; g.lineWidth = 1 * k; g.strokeRect(x1, y1, x2 - x1, y2 - y1); }
+    } else {
+      subjects++; const col = CLASS_COLOURS[t.cls % 4];
+      g.strokeStyle = col; g.lineWidth = (bad ? 3 : 2) * k; g.strokeRect(x1, y1, x2 - x1, y2 - y1); label(g, name.toUpperCase(), x1, y1 - 2, col, CHAR, k);
+      if (bad) alerting = true;
+    }
+  }
+  c.count = subjects;
+  c.frame.classList.toggle('alert', alerting && S.key == 'safety'); c.frame.classList.toggle('sight', alerting && S.key != 'safety');
+  const fps = c.checks.length / 10;
+  c.el.querySelector('.info').textContent = subjects + ' ' + (subjects == 1 ? S.subject[0] : S.subject[1]) + ' · ' + c.events + ' ' + S.event + (c.events == 1 ? '' : 's') + ' · ' + fps.toFixed(1) + ' checks/s';
+}
+async function loop() {
+  for (;;) {
+    let did = false;
+    try { await loadModel(SYSTEMS[active]); did = await step(); } catch (e) { console.error(e); $('status').textContent = 'Error: ' + e.message; }
+    const S = SYSTEMS[active];
+    if (S.times.length) { const m = S.times.slice().sort((a, b) => a - b)[S.times.length >> 1]; $('p-model').textContent = 'Model ' + S.modelName + ' · ' + Math.round(m) + ' ms per frame here'; }
+    await new Promise(r => did ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 200));
+  }
+}
+
+// ---------- side panel, events, card ----------
+function renderSide() {
+  const S = SYSTEMS[active], ev = S.events, r = S.rules;
+  const kp = [[ev.length, S.event + 's', CREAM], ...r.slice(0, 2).map(q => [ev.filter(e => e.rule == q.name).length, q.label.toLowerCase(), q.colour])];
+  $('kpis').innerHTML = kp.map(([n, l, col]) => '<div class=kpi><b style="color:' + col + '">' + n + '</b><span>' + esc(l) + '</span></div>').join('');
+  $('note').textContent = S.note;
+  $('latest').innerHTML = ev.length ? ev.slice(0, 4).map(e => '<div class=ev><img src="' + e.snap + '" alt=""><div><b style="color:' + e.colour + '">' + esc(e.label) + '</b><span>' + esc(e.camName) + '</span><small>' + fmt(e.at) + ' ' + esc(zoneShort) + '</small></div></div>').join('')
+    : '<div class=empty>Waiting for the first ' + S.event + '. ' + (S.key == 'safety' ? 'People without a hard hat or vest show up here.' : 'Each confirmed animal shows up here.') + '</div>';
+  $('legend').innerHTML = r.map(q => '<span><i style="background:' + q.colour + '"></i>' + esc(q.label) + '</span>').join('');
+  timeline();
+}
+function timeline() {
+  const S = SYSTEMS[active], cv = $('tl'), g = cv.getContext('2d'), W = cv.width, H = cv.height, now = Date.now(), n = 18, bw = W / n;
+  g.clearRect(0, 0, W, H);
+  const buckets = Array.from({length: n}, () => ({}));
+  for (const e of S.events) { const i = n - 1 - Math.floor((now - e.at) / 10000); if (i >= 0) buckets[i][e.rule] = (buckets[i][e.rule] || 0) + 1; }
+  const max = Math.max(4, ...buckets.map(b => Object.values(b).reduce((a, x) => a + x, 0)));
+  buckets.forEach((b, i) => { let y = H - 14; for (const q of S.rules) { const h = (b[q.name] || 0) / max * (H - 30); if (h) { g.fillStyle = q.colour; g.fillRect(i * bw + 6, y - h, bw - 12, h); y -= h; } } });
+}
+function renderEvents() {
+  const S = SYSTEMS[active], all = S.events, rows = all.filter(e => ruleFilter == 'all' || e.rule == ruleFilter);
+  $('chips').innerHTML = ['all', ...S.rules.map(r => r.name)].map(r => '<button class="chip' + (r == ruleFilter ? ' on' : '') + '" data-r="' + r + '">' + esc(r == 'all' ? 'all' : S.rules.find(q => q.name == r).label) + ' · ' + (r == 'all' ? all.length : all.filter(e => e.rule == r).length) + '</button>').join('');
+  const rev = all.filter(e => e.review != 'open'), ok = rev.filter(e => e.review == 'confirmed').length;
+  $('revstat').textContent = rev.length ? rev.length + ' reviewed: ' + ok + ' confirmed, ' + (rev.length - ok) + ' false alarms (' + Math.round(100 * ok / rev.length) + '% right)' : 'Mark ' + S.event + 's as confirmed or false alarm to measure accuracy, as an operator would on site.';
+  $('etable').innerHTML = rows.length ? '<table><thead><tr><th>Snapshot</th><th>' + (S.key == 'safety' ? 'Violation' : 'Seen') + '</th><th>Camera</th><th>' + esc(S.subject[0]) + '</th><th>Time (' + esc(zoneShort) + ')</th><th>Review</th></tr></thead><tbody>' +
+    rows.map(e => '<tr><td><img src="' + e.snap + '" alt=""></td><td style="color:' + e.colour + ';font-weight:700">' + esc(e.label) + '</td><td>' + esc(e.camName) + '</td><td>#' + e.track + '</td><td>' + fmt(e.at, {year: 'numeric', month: '2-digit', day: '2-digit'}) + '</td><td>' +
+      (e.review == 'open' ? '<button class=rv data-id=' + e.id + ' data-s=confirmed>Confirm</button><button class=rv data-id=' + e.id + ' data-s=false_alarm>False alarm</button>' : (e.review == 'confirmed' ? 'Confirmed' : 'False alarm') + ' <button class=rv data-id=' + e.id + ' data-s=open>Undo</button>') + '</td></tr>').join('') + '</tbody></table>'
+    : '<div class=empty>No ' + S.event + 's yet.</div>';
+}
+$('chips').onclick = e => { if (e.target.dataset.r) { ruleFilter = e.target.dataset.r; renderEvents(); } };
+$('etable').onclick = e => { const b = e.target.closest('.rv'); if (b) { const ev = SYSTEMS[active].events.find(x => x.id == b.dataset.id); if (ev) ev.review = b.dataset.s; renderEvents(); return; }
+  if (e.target.tagName == 'IMG') { $('lb').querySelector('img').src = e.target.src; $('lb').style.display = 'grid'; } };
+$('latest').onclick = e => { if (e.target.tagName == 'IMG') { $('lb').querySelector('img').src = e.target.src; $('lb').style.display = 'grid'; } };
+$('lb').onclick = () => $('lb').style.display = 'none';
+const pct = v => (100 * v).toFixed(1) + '%';
+function bars(obj, cols) { return '<div class=bars>' + Object.entries(obj).map(([k, v], i) => '<div><span>' + k + '</span><i><b style="width:' + (100 * v) + '%;background:' + cols[i % cols.length] + '"></b></i><span>' + pct(v) + '</span></div>').join('') + '</div>'; }
+function renderCard() {
+  if (active == 'safety') $('cards').innerHTML =
+    '<div class=card><h3>Accuracy on 200 held-out test images</h3><div class=big>89.8%<small>mAP@50, installed model</small></div>' + bars({person: .968, 'hard hat': .878, vest: .927, forklift: .822}, [CREAM, RED, AMBER, GREY]) +
+    '<table><tbody><tr><td>This browser model (INT8 ONNX)</td><td>89.1% mAP@50</td></tr><tr><td>Accurate model (YOLO26m, server)</td><td>92.0% mAP@50</td></tr><tr><td>No-hard-hat alert precision</td><td>88.1%</td></tr><tr><td>No-vest alert precision</td><td>85.2%</td></tr><tr><td>Cameras per 4-core CPU (server)</td><td>8 at 5 fps</td></tr></tbody></table></div>' +
+    '<div class=card><h3>Live run on the server</h3><table><tbody><tr><td>Real-video alerts that were right</td><td>34 of 36</td></tr><tr><td>Entry hall, violations caught</td><td>24 of 40</td></tr><tr><td>Corridor, violations caught</td><td>10 of 12</td></tr><tr><td>Delay behind the video (p95)</td><td>265 to 295 ms</td></tr></tbody></table><p class=m>Accurate model, four cameras at once, 140 s, every alert checked by hand.</p></div>' +
+    '<div class=card><h3>How it was built</h3><p class=t>Trained on the human labels of Ultralytics Construction-PPE, exported to OpenVINO INT8 for the server and to INT8 ONNX for this page. Thresholds and rule overlaps were tuned on held-in training images only; the 200 test images were never used to choose anything.</p></div>';
+  else $('cards').innerHTML =
+    '<div class=card><h3>Accuracy on 216 held-out test photos</h3><div class=big>97.0%<small>mAP@50, installed model</small></div>' + bars({buffalo: .959, elephant: .983, rhino: .995, zebra: .943}, [SLATE, AMBER, PLUM, SAND]) +
+    '<table><tbody><tr><td>This browser model (INT8 ONNX)</td><td>96.4% mAP@50</td></tr><tr><td>mAP@50-95 (installed)</td><td>81.8%</td></tr><tr><td>Precision / recall (installed)</td><td>96.4% / 90.9%</td></tr><tr><td>Speed on a 4-core CPU (server)</td><td>12.6 ms per photo</td></tr><tr><td>Model size</td><td>3.2 MB</td></tr></tbody></table></div>' +
+    '<div class=card><h3>Data</h3><table><tbody><tr><td>Photos</td><td>1,463</td></tr><tr><td>Train / validation / test</td><td>1,027 / 220 / 216</td></tr><tr><td>Near copies found</td><td>24, none crossing into test</td></tr></tbody></table><p class=m>Ultralytics African Wildlife, CC BY 4.0.</p></div>' +
+    '<div class=card><h3>How it was built</h3><p class=t>One command, <code>p2e build</code>: checked the labels, kept the dataset\'s own split, trained from a small pretrained detector for 25 epochs at 512 px on a 4-core CPU with no GPU (62 minutes), exported to INT8, scored again on the test photos and registered it. Whole build 63 minutes.</p><p class=m>An easier dataset than site safety: the animals are large and the starting weights already knew elephants and zebras.</p></div>';
+}
+function tick() { $('clock').textContent = fmt(new Date()) + ' ' + zoneShort; if (view == 'wall') timeline(); }
+setInterval(tick, 1000); tick();
+setSystem('safety');
+ort.env.wasm.wasmPaths = {mjs: new URL('ort/ort-wasm-simd-threaded.js', location.href).href, wasm: new URL('ort/ort-wasm-simd-threaded.wasm', location.href).href}; ort.env.wasm.numThreads = 1;
+$('go').onclick = async () => {
+  $('go').disabled = true;
+  try {
+    await loadModel(SYSTEMS.safety);
+    started = true;
+    SYSTEMS.safety.cams.forEach(c => c.video.play().catch(() => {}));
+    $('start').style.display = 'none';
+    loop();
+    loadModel(SYSTEMS.wildlife).catch(() => {});
+  } catch (e) { $('status').textContent = 'This browser could not start the model: ' + e.message; $('go').disabled = false; }
+};
+</script></body></html>

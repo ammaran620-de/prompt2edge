@@ -64,3 +64,15 @@ def test_showcase_runs_next_to_the_site_and_the_toggle_switches(tmp_path):
         service.detach_all()
         wild.stop()
         site.stop()
+
+
+def test_time_zone_for_the_dashboard(monkeypatch):
+    from datetime import datetime, timezone
+
+    from p2e.timezones import resolve, zone
+    from p2e.runtime.wall import _local
+    assert zone("Nowhere/Nope") is timezone.utc and zone(None) is timezone.utc
+    assert datetime(2026, 12, 12, tzinfo=timezone.utc).astimezone(zone("Asia/Karachi")).hour == 5
+    assert _local({"at_utc": "2026-12-12T10:31:22+00:00"}, zone("Asia/Karachi")) == "15:31:22 PKT"
+    monkeypatch.setenv("P2E_TZ", "Asia/Karachi")
+    assert resolve("") == "Asia/Karachi" and resolve("Europe/London") == "Europe/London"

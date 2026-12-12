@@ -30,6 +30,7 @@ from p2e.runtime.motion import MotionGate
 from p2e.runtime.rules import RuleEngine
 from p2e.runtime.streams import CameraStream
 from p2e.runtime.tracker import IouTracker
+from p2e.timezones import resolve as resolve_tz
 from p2e.runtime.verifier import CropVerifier
 
 log = logging.getLogger("p2e.engine")
@@ -65,6 +66,7 @@ class SiteConfig:
     # After the second look rejects a candidate, re-check that person this soon. Measured on the three real demo
     # clips: 2 s caught one more person but tripled false alarms on compliant workers, so the default waits 30 s.
     retry_after_reject_s: float = 30.0
+    timezone: str = ""  # clock and alert times on the dashboard, e.g. Asia/Karachi; empty = P2E_TZ or UTC
 
     @staticmethod
     def load(path: str | Path) -> "SiteConfig":
@@ -88,6 +90,15 @@ class SiteConfig:
             if "://" not in cam.source and not cam.source.isdigit() and not p.is_absolute() and (base / p).exists():
                 cam.source = str((base / p).resolve())
         return cfg
+
+
+def snapshot_style(rule, cls: int) -> tuple[str, tuple[int, int, int], tuple[int, int, int]]:
+    """Label, box colour and text colour for an alert snapshot, the same as the live view draws them."""
+    from p2e.runtime.overlay import CHARCOAL, CLASS_COLOURS, RED, RULE_TEXT
+    if rule.kind == "presence":
+        return str(rule.params.get("label") or rule.name.replace("_", " ")).upper(), \
+            CLASS_COLOURS[cls % len(CLASS_COLOURS)], CHARCOAL
+    return RULE_TEXT.get(rule.name, rule.name.replace("_", " ").upper()), RED, (255, 255, 255)
 
 
 def model_label(model: str | Path) -> str:
@@ -201,7 +212,7 @@ class Engine:
         inf = np.array(self.inference_ms) if self.inference_ms else np.array([0.0])
         return {"uptime_s": round(time.monotonic() - self.started_at, 1) if self.started_at else 0.0,
                 "model": getattr(self.detector, "label", None) or model_label(self.cfg.model), "analysis_fps_target": self.cfg.analysis_fps,
-                "shadow": self.cfg.shadow, "display": self.spec.display,
+                "shadow": self.cfg.shadow, "display": self.spec.display, "timezone": resolve_tz(self.cfg.timezone),
                 "rules": [{"name": r.name, "label": r.params.get("label")} for r in self.spec.rules],
                 "batches": self.batches, "inference_ms_p50": round(float(np.percentile(inf, 50)), 1),
                 "verifier_checked": self.verifier.checked if self.verifier else 0,
@@ -258,8 +269,10 @@ class Engine:
                     if prev and prev[1] >= now_a and cand.rule.name not in prev[0].split("+"):
                         names = prev[0] + "+" + cand.rule.name
                     cam.alert_until[cand.track.track_id] = (names, now_a + 3.0)
+                    text, colour, fg = snapshot_style(cand.rule, cand.track.cls)
                     self.sink.emit(cam.cfg.id, cand.rule.name, cand.track.track_id, cand.track.box,
-                                   cand.track.score, pkt.frame, verified=self.verifier is not None)
+                                   cand.track.score, pkt.frame, verified=self.verifier is not None,
+                                   text=text, colour=colour, fg=fg)
             if self.cfg.live_view:
                 now = time.monotonic()
                 cam.alert_until = {k: v for k, v in cam.alert_until.items() if v[1] >= now}

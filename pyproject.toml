@@ -20,6 +20,7 @@ dependencies = [
   "requests>=2.31",
   "psutil>=5.9",
   "pillow>=10.0",
+  "tzdata; platform_system == 'Windows'",
 ]
 
 [project.optional-dependencies]
