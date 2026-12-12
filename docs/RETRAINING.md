@@ -84,3 +84,19 @@ Then point a site config at it: `model: site_a` (latest) or `model: site_a@v2`.
 A test split is a sample of the client's own photos. It shows the model learned the classes; it does not prove
 accuracy on live cameras with different angles, light and distances. That number comes from reviewed alerts in
 shadow mode on the site.
+
+## A first detector from text prompts, with no hand labels
+
+When a client asks for a new item and has no labels yet, an open-vocabulary model (YOLOE-26X) can label their own
+frames from text prompts, and a YOLO26s model learns from those labels. On Construction-PPE that model reached
+82.7% mAP@50, against 89.8% for the same model trained on human labels. It is a fast first version, not the
+finished one.
+
+```bash
+p2e autolabel --spec my_spec.yaml --videos /footage --out work/my_ds
+p2e train --data work/my_ds/data.yaml --name my_det
+p2e export --weights work/train/my_det/weights/best.pt --data work/my_ds/data.yaml
+```
+
+<!-- WILDLIFE:START -->
+<!-- WILDLIFE:END -->

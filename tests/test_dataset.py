@@ -87,3 +87,16 @@ def test_registry_versions(tmp_path):
     assert registry.find("site_a@v9", tmp_path) is None and registry.find("../etc", tmp_path) is None
     assert registry.next_version("site_a", tmp_path).name == "v3"
     assert [m["ref"] for m in registry.list_models(tmp_path)] == ["site_a@v1", "site_a@v2"]
+
+
+def test_train_val_only_gets_untouched_test(tmp_path):
+    root = tmp_path / "tv"
+    for split, n in (("train", 20), ("val", 5)):
+        for i in range(n):
+            _img(root / "images" / split / f"{split}{i}.jpg", 500 + i + (100 if split == "val" else 0))
+            (root / "labels" / split).mkdir(parents=True, exist_ok=True)
+            (root / "labels" / split / f"{split}{i}.txt").write_text("0 0.5 0.5 0.2 0.2")
+    (root / "data.yaml").write_text("names: [person]\n")
+    r = import_dataset(root, tmp_path / "out")
+    assert r["split"]["images_per_split"] == {"train": 17, "val": 3, "test": 5}
+    assert all(p.name.startswith("val") for p in (tmp_path / "out" / "images" / "test").iterdir())

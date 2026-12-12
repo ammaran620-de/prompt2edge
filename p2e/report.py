@@ -194,7 +194,7 @@ a{{color:var(--accent)}}@media(max-width:860px){{.hero{{grid-template-columns:1f
 </style></head><body>
 <header><div class=wrap>
 <h1>Prompt2Edge</h1>
-<p class=lead>Hard hat, vest and forklift-proximity alerts from the CCTV cameras a site already has, running on a plain CPU. Install it with pip, point it at your cameras, and it alerts only after a second look.</p>
+<p class=lead>A CCTV safety system that turns the cameras a site already has into hard hat, vest and forklift alerts, on a plain CPU, with no cloud and no GPU.</p>
 <div class=hero>
 <div><video src="assets/wall/wall.mp4" poster="assets/wall/wall_032s.jpg" autoplay muted loop playsinline controls></video>
 <p class=muted style="color:#9aa3b2">The operator video wall, recorded while the real engine ran the accurate model on 4 cameras at once on this CPU. Cameras 1 to 3 are real CCTV-style videos (Intel sample videos, CC BY 4.0); camera 4 replays held-out test photos with human labels.
@@ -203,6 +203,23 @@ Every alert was checked: on the real videos <b style="color:#fff">{real_right} o
 </div>
 <div class=btns><a class="btn p" href="#install">Install</a><a class="btn s" href="{REPO}">Code on GitHub</a></div>
 </div></header>
+
+<section><div class=wrap>
+<h2>The problem</h2>
+<p>Construction sites and warehouses already record everything on CCTV, but nobody watches every screen. PPE violations and people walking next to forklifts are seen after an accident, not before. Cloud video analytics needs bandwidth, a GPU budget and sending footage off site, which many sites will not accept. Prompt2Edge runs on one ordinary computer on site, reads the cameras' existing streams, and raises an alert only after a violation holds for several frames and passes a zoomed second look.</p>
+</div></section>
+
+<section><div class=wrap>
+<h2>What this project shows</h2>
+<div class=grid3>
+<div class=card><b>Edge optimisation</b>INT8 quantisation and OpenVINO on a CPU, measured per model and per camera count: 8 cameras on a 4-core CPU with the default model, 4 with the accurate one.</div>
+<div class=card><b>System design for video</b>Multi-camera ingestion with reconnect, a motion gate, batching across cameras, tracking, debounced rules, a second-stage verifier and a webhook that can never stall analysis.</div>
+<div class=card><b>False-alarm control</b>The confirm window, the second look and the forklift-driver rule were each tested against measured false alarms. A change that tripled false alarms on compliant workers was measured and dropped.</div>
+<div class=card><b>Honest evaluation</b>No tuning on the test set, hand-counted truth for the real videos, every number reproducible from a script in the repo, and the weak spots written down.</div>
+<div class=card><b>Production habits</b>Docker, health checks, Prometheus metrics, logs, access control, shadow mode, an operator review loop, tests and CI on Python 3.10 to 3.13.</div>
+<div class=card><b>Ready to adapt</b>One command takes a client's own labelled dataset (YOLO, COCO or Pascal VOC), checks the labels, trains, tests and registers a new model for the same system.</div>
+</div>
+</div></section>
 
 <section id=install><div class=wrap>
 <h2>Install and run</h2>
@@ -267,31 +284,14 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 </div></section>
 
 <section><div class=wrap>
-<h2>On a Jetson or GPU server</h2>
-<p>Both detectors are standard Ultralytics YOLO26 models, so the same weights export to ONNX and then to a TensorRT engine, for example <code>yolo export model=best.pt format=engine half=True</code> on the Jetson itself, or <code>trtexec</code> from the ONNX file, or an <code>nvinfer</code> element in a DeepStream pipeline. The engine, rules, verifier and alerts do not depend on the backend: a TensorRT detector only has to return boxes, scores and classes like the OpenVINO one. This path is <b>not tested here</b>, because this project was built and measured on a machine with no GPU; the CPU numbers above are the ones measured.</p>
-</div></section>
-
-<section><div class=wrap>
-<h2>New detector from a text prompt</h2>
-<p>When a client asks for a new item, Prompt2Edge can build a first detector with no hand labels: an open-vocabulary model (YOLOE-26X) labels the client's frames from a text prompt, and the same YOLO26s learns from those labels. On this dataset that reaches {_pct(zl.get('map50'))} mAP@50, {_pct(ratio, 0)} of the human-labelled model, and {_num(100 * ((zl.get('map50') or 0) - (d['teacher'].get('map50') or 0)), 0)} points above the teacher that made its labels. It is a fast first version, not the shipped model: vest and forklift are where hand-checked labels still win.</p>
-{zl_table}
-<details><summary>How the models were chosen</summary>
-<p>Teacher candidates were scored on 80 held-in labelled images; the test set was not used for any choice.</p>{tsel_table}
-<p>The edge architecture sets how many cameras one CPU can serve. YOLO26s is four times the size of the nano model at about twice its cost; the medium model, bundled as the accurate option, halves the number of cameras.</p>{arch_table}
-<pre><code>pip install "prompt2edge[train] @ git+{REPO}"
-p2e autolabel --spec my_spec.yaml --videos /footage --out work/my_ds
-p2e train --data work/my_ds/data.yaml --name my_det
-p2e export --weights work/train/my_det/weights/best.pt --data work/my_ds/data.yaml</code></pre>
-</details>
-</div></section>
-
-<section><div class=wrap>
 <h2>Limits</h2>
 <ul>
 <li>The test set is public and mixes real and generated images. A new site needs its own check on its own cameras: run it in shadow mode first and review the alerts.</li>
 <li>The accurate model's higher detection accuracy did not turn into more precise alerts on these test images; it is there for sites that care more about finding every hard hat and vest than about camera count.</li>
 <li>Camera capacity was measured with public sample clips on the CPU below; real cameras, codecs and busy scenes will change it.</li>
 <li>On still images {_pct(1 - (nh_v.get('recall') or 0), 0)} of hard-hat violators and {_pct(1 - (nv_v.get('recall') or 0), 0)} of vest violators are missed, mostly small or partly hidden people.</li>
+<li>The real demo videos are short public samples, not a live site, and the person detector was trained on construction photos only, which caps catches in the office-hall clip at 60%.</li>
+<li>Not tested on a GPU or Jetson. The models are standard YOLO26 and export to TensorRT, but that path was not measured.</li>
 <li>Ultralytics is AGPL-3.0, so this project is AGPL-3.0. Closed-source commercial use needs an Ultralytics licence.</li>
 </ul>
 <p class=muted>Measured on {hw_line}. Page built {datetime.now(timezone.utc).strftime('%d %b %Y %H:%M UTC')} from <code>results/*.json</code>.

@@ -297,12 +297,26 @@ def assign_splits(items: list[Item], seed: int = 0, frac=(0.7, 0.15, 0.15)) -> d
     """Keep the source's split when every image has one; otherwise split by duplicate group, so near duplicates
     never land on both sides of the train/test line."""
     if items and all(it.split for it in items):
-        if not any(it.split == "val" for it in items):  # carve validation out of train
-            tr = [it for it in items if it.split == "train"]
+        source = "kept from the dataset"
+        have = {it.split for it in items}
+        if "test" not in have:
+            # Only train/val given: the given val becomes the untouched test split (the score to report),
+            # and a new validation split for choosing the best epoch is carved out of train.
+            for it in items:
+                if it.split == "val":
+                    it.split = "test"
+            source = "kept from the dataset; its val split is used as test and a new val is carved from train"
+            if "val" not in have:  # train only
+                tr = [it for it in items if it.split == "train"]
+                random.Random(seed + 1).shuffle(tr)
+                for it in tr[: max(1, int(len(tr) * 0.15))]:
+                    it.split = "test"
+                source = "train only in the dataset: 15% carved out as test, 15% as val"
+        tr = [it for it in items if it.split == "train"]
+        if not any(it.split == "val" for it in items):
             random.Random(seed).shuffle(tr)
             for it in tr[: max(1, int(len(tr) * 0.15))]:
                 it.split = "val"
-        source = "kept from the dataset"
     else:
         by_group: dict[int, list[Item]] = defaultdict(list)
         for it in items:
