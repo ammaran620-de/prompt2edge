@@ -23,6 +23,7 @@ main{padding:18px 28px 40px;max-width:1880px;margin:0 auto}.view{display:none}.v
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--text);margin-right:8px;vertical-align:middle}
 .frame{position:relative;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden;outline:3px solid transparent;outline-offset:2px}
 .frame video,.frame canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.frame video{opacity:0}.frame.idle video{opacity:1}
+.tile.paused{opacity:.35}.frame{cursor:pointer}#hint{color:var(--mute);font-size:14px;margin:4px 0 0}
 .frame.alert{outline-color:var(--bad)}.frame.sight{outline-color:var(--warn)}
 .badge{position:absolute;left:14px;bottom:12px;padding:4px 12px;border-radius:8px;font-weight:700;font-size:17px;display:none;color:#fff;background:var(--bad)}
 .frame.alert .badge{display:block}.frame.sight .badge{display:block;background:var(--warn);color:var(--bg)}
@@ -56,7 +57,7 @@ p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font
 <span class="pill ok" id=p-cams>4 of 4 cameras online</span><span class="pill warn">Browser demo</span><select id=msel style="background:#262421;color:#f2ead8;border:1px solid #3e3a34;border-radius:8px;padding:4px 8px;font-size:14px"><option value=accurate>Accurate model (YOLO26m)</option><option value=fast>Fast model (YOLO26s)</option></select><span class=pill id=p-model></span><span id=clock></span></header>
 <nav id=nav><button data-v=wall class=on>Video wall</button><button data-v=events id=nav-ev>Alerts</button><button data-v=card>Model card</button><button data-v=about>About this demo</button></nav>
 <main>
-<section class="view on" id=v-wall><div class=wall><div class=grid id=grid></div>
+<section class="view on" id=v-wall><div class=wall><div><div class=grid id=grid></div><p id=hint>Tap a camera to check only that one, so its video moves faster on a phone. Tap it again for all four.</p></div>
 <aside class=side><h3>Since start</h3><div class=kpis id=kpis></div><div class=note id=note></div>
 <h3 id=latest-h>Latest alerts</h3><div id=latest><div class=empty>Waiting for the first alert.</div></div>
 <h3 style="margin-top:22px">Last 3 minutes</h3><canvas id=tl width=760 height=240></canvas><div class=legend id=legend></div></aside></div></section>
@@ -141,6 +142,7 @@ function buildGrid() {
       c.el.innerHTML = '<div class=top><b><i class=dot></i>' + esc(c.name) + '</b><span class=info></span></div><div class="frame idle"><video muted playsinline preload=auto></video><canvas width=640 height=360></canvas><div class=badge></div></div>';
       c.video = c.el.querySelector('video'); c.video.src = c.src; c.canvas = c.el.querySelector('canvas'); c.frame = c.el.querySelector('.frame');
       c.el.querySelector('.badge').textContent = S.event == 'alert' ? 'Violation' : 'Sighting';
+      c.frame.onclick = () => { const T = SYSTEMS[active]; T.focus = T.focus == c.id ? null : c.id; T.cams.forEach(x => x.el && x.el.classList.toggle('paused', !!T.focus && x.id != T.focus)); };
     }
     $('grid').appendChild(c.el);
   }
@@ -229,7 +231,7 @@ function seek(v, t) {
 // One check: step this camera's video to its next frame, detect, track, apply the rules, second look, draw.
 async function step() {
   const S = SYSTEMS[active], myGen = gen;
-  const ready = S.cams.filter(c => c.video && c.video.readyState >= 1 && c.video.duration);
+  const ready = S.cams.filter(c => c.video && c.video.readyState >= 1 && c.video.duration && (!S.focus || c.id == S.focus));
   if (!ready.length) return false;
   const c = ready[S.rr++ % ready.length], v = c.video;
   if (c.t > v.duration - 0.05) c.t = 0;
@@ -301,7 +303,7 @@ function draw(S, c, vw, vh, now) {
         const txt = bad ? bad.rules.map(r => S.rules.find(q => q.name == r).label.toUpperCase()).join(' + ') : missing ? 'CHECKING' : 'OK';
         label(g, txt, x1, y1 - 2, col, bad ? '#fff' : CHAR, k); if (bad) alerting = true;
       } else if (name == 'forklift') { g.strokeStyle = GREY; g.lineWidth = 2 * k; g.strokeRect(x1, y1, x2 - x1, y2 - y1); label(g, 'forklift', x1, y1 - 2, GREY, CHAR, k); }
-      else { g.strokeStyle = SAND; g.lineWidth = 1.5 * k; g.strokeRect(x1, y1, x2 - x1, y2 - y1); }
+      else if (c.tracks.some(p => names[p.cls] == 'person' && (x1 + x2) / 2 > p.box[0] && (x1 + x2) / 2 < p.box[2] && (y1 + y2) / 2 > p.box[1] && (y1 + y2) / 2 < p.box[3])) { g.strokeStyle = SAND; g.lineWidth = 1.5 * k; g.strokeRect(x1, y1, x2 - x1, y2 - y1); }
     } else {
       subjects++; const col = CLASS_COLOURS[t.cls % 4];
       g.strokeStyle = col; g.lineWidth = (bad ? 3 : 2) * k; g.strokeRect(x1, y1, x2 - x1, y2 - y1); label(g, name.toUpperCase(), x1, y1 - 2, col, CHAR, k);
