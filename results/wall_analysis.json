@@ -1,0 +1,1528 @@
+{
+  "cameras": {
+    "gate-01": {
+      "name": "Gate \u00b7 worker zone (video)",
+      "kind": "sample video",
+      "alerts": 0,
+      "right": 0,
+      "wrong": 0
+    },
+    "site-02": {
+      "name": "Site 2 \u00b7 photo replay",
+      "kind": "photo replay",
+      "photos_shown": 18,
+      "ppe_alerts": 27,
+      "right": 21,
+      "wrong": 6,
+      "labelled_violations_on_screen": 21,
+      "caught": 17,
+      "missed": 4,
+      "forklift_alerts": 7,
+      "forklift_in_labels": 7
+    },
+    "site-03": {
+      "name": "Site 3 \u00b7 photo replay",
+      "kind": "photo replay",
+      "photos_shown": 18,
+      "ppe_alerts": 16,
+      "right": 15,
+      "wrong": 1,
+      "labelled_violations_on_screen": 22,
+      "caught": 12,
+      "missed": 10,
+      "forklift_alerts": 3,
+      "forklift_in_labels": 3
+    },
+    "site-04": {
+      "name": "Site 4 \u00b7 photo replay",
+      "kind": "photo replay",
+      "photos_shown": 18,
+      "ppe_alerts": 11,
+      "right": 11,
+      "wrong": 0,
+      "labelled_violations_on_screen": 17,
+      "caught": 8,
+      "missed": 9,
+      "forklift_alerts": 9,
+      "forklift_in_labels": 9
+    }
+  },
+  "alerts": [
+    {
+      "alert_id": "b83f5dfc63bc",
+      "camera_id": "site-02",
+      "rule": "person_near_forklift",
+      "track_id": 2,
+      "box": [
+        259.5,
+        55.0,
+        353.9,
+        352.0
+      ],
+      "score": 0.924,
+      "at_utc": "2026-12-12T06:18:04+00:00",
+      "snapshot": "site-02_b83f5dfc63bc.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-350.jpg",
+      "iou": 0.97,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "d37735467633",
+      "camera_id": "site-02",
+      "rule": "no_helmet",
+      "track_id": 6,
+      "box": [
+        300.1,
+        172.8,
+        306.8,
+        192.8
+      ],
+      "score": 0.776,
+      "at_utc": "2026-12-12T06:18:08+00:00",
+      "snapshot": "site-02_d37735467633.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-150feca69395fa769adccdc8e157e935.jpg",
+      "iou": 0.83,
+      "verdict": "labelled person is compliant for this rule"
+    },
+    {
+      "alert_id": "24757eff52ec",
+      "camera_id": "site-02",
+      "rule": "no_helmet",
+      "track_id": 7,
+      "box": [
+        337.2,
+        179.7,
+        344.9,
+        202.1
+      ],
+      "score": 0.678,
+      "at_utc": "2026-12-12T06:18:08+00:00",
+      "snapshot": "site-02_24757eff52ec.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-150feca69395fa769adccdc8e157e935.jpg",
+      "iou": 0.86,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "c149a21da92b",
+      "camera_id": "site-02",
+      "rule": "no_helmet",
+      "track_id": 8,
+      "box": [
+        97.1,
+        224.0,
+        107.5,
+        245.2
+      ],
+      "score": 0.698,
+      "at_utc": "2026-12-12T06:18:08+00:00",
+      "snapshot": "site-02_c149a21da92b.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-150feca69395fa769adccdc8e157e935.jpg",
+      "iou": 0.75,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "0c4cdac21c7e",
+      "camera_id": "site-02",
+      "rule": "no_vest",
+      "track_id": 5,
+      "box": [
+        239.7,
+        170.3,
+        246.3,
+        188.4
+      ],
+      "score": 0.798,
+      "at_utc": "2026-12-12T06:18:08+00:00",
+      "snapshot": "site-02_0c4cdac21c7e.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-150feca69395fa769adccdc8e157e935.jpg",
+      "iou": 0.82,
+      "verdict": "labelled person is compliant for this rule"
+    },
+    {
+      "alert_id": "b7acf4b2093e",
+      "camera_id": "site-02",
+      "rule": "no_vest",
+      "track_id": 6,
+      "box": [
+        300.1,
+        172.8,
+        306.8,
+        192.8
+      ],
+      "score": 0.776,
+      "at_utc": "2026-12-12T06:18:08+00:00",
+      "snapshot": "site-02_b7acf4b2093e.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-150feca69395fa769adccdc8e157e935.jpg",
+      "iou": 0.83,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "611c813376ad",
+      "camera_id": "site-02",
+      "rule": "person_near_forklift",
+      "track_id": 11,
+      "box": [
+        350.2,
+        9.0,
+        483.5,
+        360.0
+      ],
+      "score": 0.958,
+      "at_utc": "2026-12-12T06:18:12+00:00",
+      "snapshot": "site-02_611c813376ad.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-172.jpg",
+      "iou": 0.97,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "2c2c3cd5debd",
+      "camera_id": "site-02",
+      "rule": "no_helmet",
+      "track_id": 21,
+      "box": [
+        228.4,
+        136.5,
+        242.9,
+        179.0
+      ],
+      "score": 0.784,
+      "at_utc": "2026-12-12T06:18:20+00:00",
+      "snapshot": "site-02_2c2c3cd5debd.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-241f49c7c7ae0145e383951c72962fb9.jpg",
+      "iou": 0.91,
+      "verdict": "labelled person is compliant for this rule"
+    },
+    {
+      "alert_id": "fc25e0a9cc90",
+      "camera_id": "site-02",
+      "rule": "no_vest",
+      "track_id": 17,
+      "box": [
+        283.2,
+        204.8,
+        318.2,
+        300.5
+      ],
+      "score": 0.932,
+      "at_utc": "2026-12-12T06:18:20+00:00",
+      "snapshot": "site-02_fc25e0a9cc90.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-241f49c7c7ae0145e383951c72962fb9.jpg",
+      "iou": 0.97,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "220e748a192c",
+      "camera_id": "site-02",
+      "rule": "no_helmet",
+      "track_id": 24,
+      "box": [
+        459.0,
+        12.0,
+        586.5,
+        343.0
+      ],
+      "score": 0.956,
+      "at_utc": "2026-12-12T06:18:24+00:00",
+      "snapshot": "site-02_220e748a192c.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-298.jpg",
+      "iou": 0.97,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "df509ef552ed",
+      "camera_id": "site-02",
+      "rule": "no_helmet",
+      "track_id": 29,
+      "box": [
+        320.0,
+        35.0,
+        388.6,
+        347.0
+      ],
+      "score": 0.934,
+      "at_utc": "2026-12-12T06:18:28+00:00",
+      "snapshot": "site-02_df509ef552ed.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-175.jpg",
+      "iou": 0.93,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "86a9fa151b17",
+      "camera_id": "site-02",
+      "rule": "no_vest",
+      "track_id": 29,
+      "box": [
+        320.0,
+        35.0,
+        388.6,
+        347.0
+      ],
+      "score": 0.934,
+      "at_utc": "2026-12-12T06:18:28+00:00",
+      "snapshot": "site-02_86a9fa151b17.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-175.jpg",
+      "iou": 0.93,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "a795b1947ef4",
+      "camera_id": "site-02",
+      "rule": "person_near_forklift",
+      "track_id": 29,
+      "box": [
+        320.0,
+        35.0,
+        388.6,
+        347.0
+      ],
+      "score": 0.934,
+      "at_utc": "2026-12-12T06:18:28+00:00",
+      "snapshot": "site-02_a795b1947ef4.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-175.jpg",
+      "iou": 0.93,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "7669f5a7c65b",
+      "camera_id": "site-02",
+      "rule": "person_near_forklift",
+      "track_id": 55,
+      "box": [
+        269.5,
+        12.0,
+        423.5,
+        360.0
+      ],
+      "score": 0.94,
+      "at_utc": "2026-12-12T06:18:36+00:00",
+      "snapshot": "site-02_7669f5a7c65b.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-473.jpg",
+      "iou": 0.98,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "8e1323b3f2c9",
+      "camera_id": "site-02",
+      "rule": "no_helmet",
+      "track_id": 60,
+      "box": [
+        335.0,
+        61.0,
+        393.1,
+        327.0
+      ],
+      "score": 0.92,
+      "at_utc": "2026-12-12T06:18:44+00:00",
+      "snapshot": "site-02_8e1323b3f2c9.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-097.jpg",
+      "iou": 0.85,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "419bff3c020e",
+      "camera_id": "site-02",
+      "rule": "no_helmet",
+      "track_id": 61,
+      "box": [
+        185.2,
+        63.0,
+        247.5,
+        336.0
+      ],
+      "score": 0.911,
+      "at_utc": "2026-12-12T06:18:44+00:00",
+      "snapshot": "site-02_419bff3c020e.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-097.jpg",
+      "iou": 0.99,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "94b1e1c900dd",
+      "camera_id": "site-02",
+      "rule": "no_vest",
+      "track_id": 60,
+      "box": [
+        335.0,
+        61.0,
+        393.1,
+        327.0
+      ],
+      "score": 0.92,
+      "at_utc": "2026-12-12T06:18:44+00:00",
+      "snapshot": "site-02_94b1e1c900dd.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-097.jpg",
+      "iou": 0.85,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "306494bf894e",
+      "camera_id": "site-02",
+      "rule": "no_vest",
+      "track_id": 61,
+      "box": [
+        185.2,
+        63.0,
+        247.5,
+        336.0
+      ],
+      "score": 0.911,
+      "at_utc": "2026-12-12T06:18:44+00:00",
+      "snapshot": "site-02_306494bf894e.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-097.jpg",
+      "iou": 0.99,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "e70796d923a7",
+      "camera_id": "site-02",
+      "rule": "no_vest",
+      "track_id": 55,
+      "box": [
+        228.5,
+        74.0,
+        322.2,
+        340.5
+      ],
+      "score": 0.945,
+      "at_utc": "2026-12-12T06:18:52+00:00",
+      "snapshot": "site-02_e70796d923a7.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-699.jpg",
+      "iou": 0.96,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "b0a3d2f2b996",
+      "camera_id": "site-02",
+      "rule": "person_near_forklift",
+      "track_id": 60,
+      "box": [
+        327.0,
+        71.5,
+        396.1,
+        322.0
+      ],
+      "score": 0.921,
+      "at_utc": "2026-12-12T06:18:52+00:00",
+      "snapshot": "site-02_b0a3d2f2b996.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-699.jpg",
+      "iou": 0.94,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "666b48abe3ed",
+      "camera_id": "site-02",
+      "rule": "no_helmet",
+      "track_id": 83,
+      "box": [
+        251.1,
+        95.0,
+        343.0,
+        338.0
+      ],
+      "score": 0.949,
+      "at_utc": "2026-12-12T06:19:00+00:00",
+      "snapshot": "site-02_666b48abe3ed.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-00f1fbfd9c8193a3c5a071512cf8c0a7.jpg",
+      "iou": 0.98,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "80fbad73187f",
+      "camera_id": "site-02",
+      "rule": "no_vest",
+      "track_id": 83,
+      "box": [
+        251.1,
+        95.0,
+        343.0,
+        338.0
+      ],
+      "score": 0.949,
+      "at_utc": "2026-12-12T06:19:00+00:00",
+      "snapshot": "site-02_80fbad73187f.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-00f1fbfd9c8193a3c5a071512cf8c0a7.jpg",
+      "iou": 0.98,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "177ca1a8b023",
+      "camera_id": "site-02",
+      "rule": "no_helmet",
+      "track_id": 85,
+      "box": [
+        203.0,
+        127.0,
+        354.5,
+        360.0
+      ],
+      "score": 0.953,
+      "at_utc": "2026-12-12T06:19:08+00:00",
+      "snapshot": "site-02_177ca1a8b023.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-396.jpg",
+      "iou": 0.97,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "86a886712725",
+      "camera_id": "site-02",
+      "rule": "no_helmet",
+      "track_id": 86,
+      "box": [
+        373.0,
+        18.0,
+        463.8,
+        335.0
+      ],
+      "score": 0.95,
+      "at_utc": "2026-12-12T06:19:08+00:00",
+      "snapshot": "site-02_86a886712725.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-396.jpg",
+      "iou": 0.99,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "2ed1d046cad0",
+      "camera_id": "site-02",
+      "rule": "no_vest",
+      "track_id": 89,
+      "box": [
+        273.0,
+        7.0,
+        420.0,
+        360.0
+      ],
+      "score": 0.957,
+      "at_utc": "2026-12-12T06:19:12+00:00",
+      "snapshot": "site-02_2ed1d046cad0.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-649.jpg",
+      "iou": 0.99,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "b8aded8c9876",
+      "camera_id": "site-02",
+      "rule": "person_near_forklift",
+      "track_id": 89,
+      "box": [
+        259.5,
+        55.0,
+        353.9,
+        352.0
+      ],
+      "score": 0.924,
+      "at_utc": "2026-12-12T06:19:16+00:00",
+      "snapshot": "site-02_b8aded8c9876.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-350.jpg",
+      "iou": 0.97,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "722ef220067b",
+      "camera_id": "site-02",
+      "rule": "no_helmet",
+      "track_id": 94,
+      "box": [
+        300.1,
+        172.8,
+        306.9,
+        192.7
+      ],
+      "score": 0.766,
+      "at_utc": "2026-12-12T06:19:20+00:00",
+      "snapshot": "site-02_722ef220067b.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-150feca69395fa769adccdc8e157e935.jpg",
+      "iou": 0.81,
+      "verdict": "labelled person is compliant for this rule"
+    },
+    {
+      "alert_id": "c5f4355344fe",
+      "camera_id": "site-02",
+      "rule": "no_helmet",
+      "track_id": 95,
+      "box": [
+        96.6,
+        224.0,
+        108.4,
+        245.6
+      ],
+      "score": 0.686,
+      "at_utc": "2026-12-12T06:19:20+00:00",
+      "snapshot": "site-02_c5f4355344fe.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-150feca69395fa769adccdc8e157e935.jpg",
+      "iou": 0.8,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "dae5973331a8",
+      "camera_id": "site-02",
+      "rule": "no_helmet",
+      "track_id": 96,
+      "box": [
+        337.2,
+        179.7,
+        344.9,
+        202.1
+      ],
+      "score": 0.685,
+      "at_utc": "2026-12-12T06:19:20+00:00",
+      "snapshot": "site-02_dae5973331a8.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-150feca69395fa769adccdc8e157e935.jpg",
+      "iou": 0.86,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "84fa02e47f7e",
+      "camera_id": "site-02",
+      "rule": "no_vest",
+      "track_id": 93,
+      "box": [
+        239.6,
+        170.4,
+        245.8,
+        188.2
+      ],
+      "score": 0.792,
+      "at_utc": "2026-12-12T06:19:20+00:00",
+      "snapshot": "site-02_84fa02e47f7e.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-150feca69395fa769adccdc8e157e935.jpg",
+      "iou": 0.88,
+      "verdict": "labelled person is compliant for this rule"
+    },
+    {
+      "alert_id": "7cfb7b7b279b",
+      "camera_id": "site-02",
+      "rule": "no_vest",
+      "track_id": 94,
+      "box": [
+        300.1,
+        172.8,
+        306.9,
+        192.7
+      ],
+      "score": 0.766,
+      "at_utc": "2026-12-12T06:19:20+00:00",
+      "snapshot": "site-02_7cfb7b7b279b.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-150feca69395fa769adccdc8e157e935.jpg",
+      "iou": 0.81,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "3e163acb9bfc",
+      "camera_id": "site-02",
+      "rule": "person_near_forklift",
+      "track_id": 99,
+      "box": [
+        350.2,
+        9.0,
+        483.5,
+        360.0
+      ],
+      "score": 0.958,
+      "at_utc": "2026-12-12T06:19:24+00:00",
+      "snapshot": "site-02_3e163acb9bfc.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-172.jpg",
+      "iou": 0.97,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "033b7b262219",
+      "camera_id": "site-02",
+      "rule": "no_helmet",
+      "track_id": 109,
+      "box": [
+        229.1,
+        136.5,
+        242.8,
+        179.1
+      ],
+      "score": 0.791,
+      "at_utc": "2026-12-12T06:19:32+00:00",
+      "snapshot": "site-02_033b7b262219.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-241f49c7c7ae0145e383951c72962fb9.jpg",
+      "iou": 0.93,
+      "verdict": "labelled person is compliant for this rule"
+    },
+    {
+      "alert_id": "4265af0dcc0c",
+      "camera_id": "site-02",
+      "rule": "no_vest",
+      "track_id": 105,
+      "box": [
+        283.2,
+        204.8,
+        318.2,
+        300.8
+      ],
+      "score": 0.932,
+      "at_utc": "2026-12-12T06:19:32+00:00",
+      "snapshot": "site-02_4265af0dcc0c.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-241f49c7c7ae0145e383951c72962fb9.jpg",
+      "iou": 0.97,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "d74f63142619",
+      "camera_id": "site-03",
+      "rule": "no_helmet",
+      "track_id": 7,
+      "box": [
+        254.8,
+        78.0,
+        371.0,
+        259.9
+      ],
+      "score": 0.925,
+      "at_utc": "2026-12-12T06:18:04+00:00",
+      "snapshot": "site-03_d74f63142619.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-023.jpg",
+      "iou": 0.93,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "f0ea09b09e38",
+      "camera_id": "site-03",
+      "rule": "no_vest",
+      "track_id": 7,
+      "box": [
+        259.5,
+        76.0,
+        379.0,
+        339.0
+      ],
+      "score": 0.963,
+      "at_utc": "2026-12-12T06:18:12+00:00",
+      "snapshot": "site-03_f0ea09b09e38.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-5ddf92ab1c7359b8db38cb868a5d2961.jpg",
+      "iou": 0.97,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "7f09a45ed322",
+      "camera_id": "site-03",
+      "rule": "no_helmet",
+      "track_id": 13,
+      "box": [
+        440.0,
+        19.0,
+        544.2,
+        355.0
+      ],
+      "score": 0.947,
+      "at_utc": "2026-12-12T06:18:16+00:00",
+      "snapshot": "site-03_7f09a45ed322.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-598.jpg",
+      "iou": 0.96,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "ca9b36055b8b",
+      "camera_id": "site-03",
+      "rule": "no_helmet",
+      "track_id": 19,
+      "box": [
+        252.5,
+        19.0,
+        466.0,
+        335.0
+      ],
+      "score": 0.948,
+      "at_utc": "2026-12-12T06:18:24+00:00",
+      "snapshot": "site-03_ca9b36055b8b.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-146.jpg",
+      "iou": 0.93,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "da1c1038bf87",
+      "camera_id": "site-03",
+      "rule": "no_vest",
+      "track_id": 19,
+      "box": [
+        206.5,
+        24.0,
+        407.5,
+        316.0
+      ],
+      "score": 0.96,
+      "at_utc": "2026-12-12T06:18:28+00:00",
+      "snapshot": "site-03_da1c1038bf87.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-321.jpg",
+      "iou": 0.99,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "844b924abb47",
+      "camera_id": "site-03",
+      "rule": "no_helmet",
+      "track_id": 25,
+      "box": [
+        266.9,
+        168.2,
+        285.4,
+        218.2
+      ],
+      "score": 0.856,
+      "at_utc": "2026-12-12T06:18:36+00:00",
+      "snapshot": "site-03_844b924abb47.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-6af78fcdef2424c52bcfefc5f4cf220d.jpg",
+      "iou": 0.96,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "24464933f04c",
+      "camera_id": "site-03",
+      "rule": "no_helmet",
+      "track_id": 26,
+      "box": [
+        231.7,
+        95.4,
+        241.6,
+        123.6
+      ],
+      "score": 0.837,
+      "at_utc": "2026-12-12T06:18:36+00:00",
+      "snapshot": "site-03_24464933f04c.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-6af78fcdef2424c52bcfefc5f4cf220d.jpg",
+      "iou": 0.86,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "c204f7d03b74",
+      "camera_id": "site-03",
+      "rule": "no_helmet",
+      "track_id": 29,
+      "box": [
+        276.2,
+        133.5,
+        288.4,
+        170.4
+      ],
+      "score": 0.831,
+      "at_utc": "2026-12-12T06:18:36+00:00",
+      "snapshot": "site-03_c204f7d03b74.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-6af78fcdef2424c52bcfefc5f4cf220d.jpg",
+      "iou": 0.92,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "716592b56ffd",
+      "camera_id": "site-03",
+      "rule": "no_vest",
+      "track_id": 26,
+      "box": [
+        231.7,
+        95.4,
+        241.6,
+        123.6
+      ],
+      "score": 0.837,
+      "at_utc": "2026-12-12T06:18:36+00:00",
+      "snapshot": "site-03_716592b56ffd.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-6af78fcdef2424c52bcfefc5f4cf220d.jpg",
+      "iou": 0.86,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "a1d525ff7cbf",
+      "camera_id": "site-03",
+      "rule": "person_near_forklift",
+      "track_id": 25,
+      "box": [
+        266.9,
+        168.2,
+        285.4,
+        218.2
+      ],
+      "score": 0.856,
+      "at_utc": "2026-12-12T06:18:36+00:00",
+      "snapshot": "site-03_a1d525ff7cbf.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-6af78fcdef2424c52bcfefc5f4cf220d.jpg",
+      "iou": 0.96,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "22aba614387f",
+      "camera_id": "site-03",
+      "rule": "person_near_forklift",
+      "track_id": 26,
+      "box": [
+        231.7,
+        95.4,
+        241.6,
+        123.6
+      ],
+      "score": 0.837,
+      "at_utc": "2026-12-12T06:18:36+00:00",
+      "snapshot": "site-03_22aba614387f.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-6af78fcdef2424c52bcfefc5f4cf220d.jpg",
+      "iou": 0.86,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "73f35859e7e0",
+      "camera_id": "site-03",
+      "rule": "person_near_forklift",
+      "track_id": 29,
+      "box": [
+        276.2,
+        133.5,
+        288.4,
+        170.4
+      ],
+      "score": 0.831,
+      "at_utc": "2026-12-12T06:18:36+00:00",
+      "snapshot": "site-03_73f35859e7e0.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-6af78fcdef2424c52bcfefc5f4cf220d.jpg",
+      "iou": 0.92,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "977a8058354e",
+      "camera_id": "site-03",
+      "rule": "no_helmet",
+      "track_id": 32,
+      "box": [
+        301.5,
+        89.5,
+        377.8,
+        316.5
+      ],
+      "score": 0.924,
+      "at_utc": "2026-12-12T06:18:40+00:00",
+      "snapshot": "site-03_977a8058354e.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-325.jpg",
+      "iou": 0.98,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "73d6990989b2",
+      "camera_id": "site-03",
+      "rule": "no_vest",
+      "track_id": 32,
+      "box": [
+        301.5,
+        89.5,
+        377.8,
+        316.5
+      ],
+      "score": 0.924,
+      "at_utc": "2026-12-12T06:18:40+00:00",
+      "snapshot": "site-03_73d6990989b2.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-325.jpg",
+      "iou": 0.98,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "5424a7773a44",
+      "camera_id": "site-03",
+      "rule": "no_helmet",
+      "track_id": 48,
+      "box": [
+        54.3,
+        87.0,
+        64.4,
+        111.3
+      ],
+      "score": 0.776,
+      "at_utc": "2026-12-12T06:18:52+00:00",
+      "snapshot": "site-03_5424a7773a44.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-93d9c238b1d6487376f089319bed5fc8.jpg",
+      "iou": 0.72,
+      "verdict": "labelled person is compliant for this rule"
+    },
+    {
+      "alert_id": "0752ac7b6e00",
+      "camera_id": "site-03",
+      "rule": "no_vest",
+      "track_id": 56,
+      "box": [
+        245.5,
+        0.0,
+        427.0,
+        360.0
+      ],
+      "score": 0.962,
+      "at_utc": "2026-12-12T06:19:00+00:00",
+      "snapshot": "site-03_0752ac7b6e00.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-149.jpg",
+      "iou": 0.98,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "87c4519a21ed",
+      "camera_id": "site-03",
+      "rule": "no_helmet",
+      "track_id": 84,
+      "box": [
+        254.8,
+        78.0,
+        370.5,
+        259.9
+      ],
+      "score": 0.924,
+      "at_utc": "2026-12-12T06:19:16+00:00",
+      "snapshot": "site-03_87c4519a21ed.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-023.jpg",
+      "iou": 0.93,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "3795fc5f236c",
+      "camera_id": "site-03",
+      "rule": "no_vest",
+      "track_id": 84,
+      "box": [
+        260.2,
+        77.0,
+        379.0,
+        339.0
+      ],
+      "score": 0.964,
+      "at_utc": "2026-12-12T06:19:24+00:00",
+      "snapshot": "site-03_3795fc5f236c.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-5ddf92ab1c7359b8db38cb868a5d2961.jpg",
+      "iou": 0.97,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "0db450023317",
+      "camera_id": "site-03",
+      "rule": "no_helmet",
+      "track_id": 90,
+      "box": [
+        439.5,
+        19.0,
+        544.4,
+        356.0
+      ],
+      "score": 0.948,
+      "at_utc": "2026-12-12T06:19:28+00:00",
+      "snapshot": "site-03_0db450023317.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-598.jpg",
+      "iou": 0.97,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "c308f925b4ef",
+      "camera_id": "site-04",
+      "rule": "no_helmet",
+      "track_id": 3,
+      "box": [
+        352.8,
+        90.0,
+        473.5,
+        313.5
+      ],
+      "score": 0.954,
+      "at_utc": "2026-12-12T06:18:04+00:00",
+      "snapshot": "site-04_c308f925b4ef.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-046.jpg",
+      "iou": 0.95,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "d6d26b6b4690",
+      "camera_id": "site-04",
+      "rule": "no_vest",
+      "track_id": 3,
+      "box": [
+        352.8,
+        90.0,
+        473.5,
+        313.5
+      ],
+      "score": 0.954,
+      "at_utc": "2026-12-12T06:18:04+00:00",
+      "snapshot": "site-04_d6d26b6b4690.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-046.jpg",
+      "iou": 0.95,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "b8191a03fe24",
+      "camera_id": "site-04",
+      "rule": "no_helmet",
+      "track_id": 1,
+      "box": [
+        173.5,
+        128.0,
+        329.5,
+        360.0
+      ],
+      "score": 0.957,
+      "at_utc": "2026-12-12T06:18:08+00:00",
+      "snapshot": "site-04_b8191a03fe24.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-596.jpg",
+      "iou": 0.99,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "52bd91b39072",
+      "camera_id": "site-04",
+      "rule": "person_near_forklift",
+      "track_id": 7,
+      "box": [
+        275.2,
+        90.0,
+        422.0,
+        343.5
+      ],
+      "score": 0.955,
+      "at_utc": "2026-12-12T06:18:12+00:00",
+      "snapshot": "site-04_52bd91b39072.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-347.jpg",
+      "iou": 0.98,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "397d79a80951",
+      "camera_id": "site-04",
+      "rule": "person_near_forklift",
+      "track_id": 24,
+      "box": [
+        328.2,
+        53.0,
+        421.0,
+        353.0
+      ],
+      "score": 0.948,
+      "at_utc": "2026-12-12T06:18:20+00:00",
+      "snapshot": "site-04_397d79a80951.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-700.jpg",
+      "iou": 0.99,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "afce7d791ca9",
+      "camera_id": "site-04",
+      "rule": "person_near_forklift",
+      "track_id": 27,
+      "box": [
+        224.2,
+        59.0,
+        287.4,
+        303.0
+      ],
+      "score": 0.917,
+      "at_utc": "2026-12-12T06:18:20+00:00",
+      "snapshot": "site-04_afce7d791ca9.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-700.jpg",
+      "iou": 0.96,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "3aab1666d2c0",
+      "camera_id": "site-04",
+      "rule": "no_helmet",
+      "track_id": 30,
+      "box": [
+        280.5,
+        125.0,
+        350.1,
+        306.5
+      ],
+      "score": 0.936,
+      "at_utc": "2026-12-12T06:18:24+00:00",
+      "snapshot": "site-04_3aab1666d2c0.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "source-23d79ca5bf1c6544231641a70af3f37d.jpg",
+      "iou": 0.97,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "6c22299e627b",
+      "camera_id": "site-04",
+      "rule": "no_vest",
+      "track_id": 44,
+      "box": [
+        299.8,
+        77.0,
+        409.0,
+        360.0
+      ],
+      "score": 0.954,
+      "at_utc": "2026-12-12T06:18:32+00:00",
+      "snapshot": "site-04_6c22299e627b.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-349.jpg",
+      "iou": 0.97,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "c50487e66489",
+      "camera_id": "site-04",
+      "rule": "person_near_forklift",
+      "track_id": 44,
+      "box": [
+        299.8,
+        77.0,
+        409.0,
+        360.0
+      ],
+      "score": 0.954,
+      "at_utc": "2026-12-12T06:18:32+00:00",
+      "snapshot": "site-04_c50487e66489.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-349.jpg",
+      "iou": 0.97,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "094bf24f6943",
+      "camera_id": "site-04",
+      "rule": "person_near_forklift",
+      "track_id": 51,
+      "box": [
+        370.2,
+        27.0,
+        511.5,
+        342.0
+      ],
+      "score": 0.959,
+      "at_utc": "2026-12-12T06:18:44+00:00",
+      "snapshot": "site-04_094bf24f6943.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-548.jpg",
+      "iou": 0.97,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "955d6c765cdd",
+      "camera_id": "site-04",
+      "rule": "no_helmet",
+      "track_id": 57,
+      "box": [
+        265.8,
+        17.0,
+        398.5,
+        360.0
+      ],
+      "score": 0.956,
+      "at_utc": "2026-12-12T06:18:52+00:00",
+      "snapshot": "site-04_955d6c765cdd.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-074.jpg",
+      "iou": 0.99,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "ff894f7648f8",
+      "camera_id": "site-04",
+      "rule": "no_vest",
+      "track_id": 68,
+      "box": [
+        225.5,
+        56.0,
+        326.5,
+        360.0
+      ],
+      "score": 0.947,
+      "at_utc": "2026-12-12T06:18:56+00:00",
+      "snapshot": "site-04_ff894f7648f8.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-499.jpg",
+      "iou": 0.98,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "de439d4308dd",
+      "camera_id": "site-04",
+      "rule": "person_near_forklift",
+      "track_id": 57,
+      "box": [
+        338.0,
+        59.0,
+        422.8,
+        318.0
+      ],
+      "score": 0.946,
+      "at_utc": "2026-12-12T06:19:00+00:00",
+      "snapshot": "site-04_de439d4308dd.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-524.jpg",
+      "iou": 0.94,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "9c62522417c4",
+      "camera_id": "site-04",
+      "rule": "no_helmet",
+      "track_id": 73,
+      "box": [
+        266.2,
+        57.0,
+        376.0,
+        342.0
+      ],
+      "score": 0.96,
+      "at_utc": "2026-12-12T06:19:04+00:00",
+      "snapshot": "site-04_9c62522417c4.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-625.jpg",
+      "iou": 0.97,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "e5662b215e72",
+      "camera_id": "site-04",
+      "rule": "no_helmet",
+      "track_id": 88,
+      "box": [
+        352.8,
+        90.0,
+        473.5,
+        313.5
+      ],
+      "score": 0.954,
+      "at_utc": "2026-12-12T06:19:16+00:00",
+      "snapshot": "site-04_e5662b215e72.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-046.jpg",
+      "iou": 0.95,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "838fcdda97b2",
+      "camera_id": "site-04",
+      "rule": "no_vest",
+      "track_id": 88,
+      "box": [
+        352.8,
+        90.0,
+        473.5,
+        313.5
+      ],
+      "score": 0.954,
+      "at_utc": "2026-12-12T06:19:16+00:00",
+      "snapshot": "site-04_838fcdda97b2.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-046.jpg",
+      "iou": 0.95,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "f70a9878fb50",
+      "camera_id": "site-04",
+      "rule": "no_helmet",
+      "track_id": 86,
+      "box": [
+        174.0,
+        127.0,
+        329.5,
+        360.0
+      ],
+      "score": 0.958,
+      "at_utc": "2026-12-12T06:19:20+00:00",
+      "snapshot": "site-04_f70a9878fb50.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-596.jpg",
+      "iou": 0.98,
+      "verdict": "right"
+    },
+    {
+      "alert_id": "f4b2c98412e7",
+      "camera_id": "site-04",
+      "rule": "person_near_forklift",
+      "track_id": 92,
+      "box": [
+        275.5,
+        89.0,
+        421.5,
+        344.5
+      ],
+      "score": 0.953,
+      "at_utc": "2026-12-12T06:19:24+00:00",
+      "snapshot": "site-04_f4b2c98412e7.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-347.jpg",
+      "iou": 0.97,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "d4d304f45017",
+      "camera_id": "site-04",
+      "rule": "person_near_forklift",
+      "track_id": 109,
+      "box": [
+        328.2,
+        53.0,
+        421.0,
+        353.0
+      ],
+      "score": 0.951,
+      "at_utc": "2026-12-12T06:19:32+00:00",
+      "snapshot": "site-04_d4d304f45017.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-700.jpg",
+      "iou": 0.99,
+      "verdict": "forklift in labels"
+    },
+    {
+      "alert_id": "81883450008c",
+      "camera_id": "site-04",
+      "rule": "person_near_forklift",
+      "track_id": 112,
+      "box": [
+        224.0,
+        58.0,
+        287.1,
+        302.5
+      ],
+      "score": 0.91,
+      "at_utc": "2026-12-12T06:19:32+00:00",
+      "snapshot": "site-04_81883450008c.jpg",
+      "verified": true,
+      "shadow": true,
+      "photo": "ultralytics-ppe-nov2026-700.jpg",
+      "iou": 0.96,
+      "verdict": "forklift in labels"
+    }
+  ],
+  "totals": {
+    "ppe_alerts": 54,
+    "right": 47,
+    "wrong": 7,
+    "precision": 0.87,
+    "labelled_violations_on_screen": 60,
+    "caught": 37,
+    "recall": 0.617,
+    "forklift_alerts": 19,
+    "forklift_in_labels": 19,
+    "verdicts": {
+      "forklift in labels": 19,
+      "labelled person is compliant for this rule": 7,
+      "right": 47
+    }
+  }
+}

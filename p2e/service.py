@@ -152,50 +152,53 @@ def live(cam_id: str):
 DASHBOARD = """<!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1"><title>Prompt2Edge · site safety</title>
 <style>
-:root{--bg:#0d1014;--panel:#151a21;--panel2:#1b212a;--line:#232a35;--text:#e8ebf0;--mute:#97a0ae;--ok:#5fd99a;--bad:#ff6b6b;--warn:#f2c94c;--acc:#7cc4ff}
-*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 22px;background:#12161ccc;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-h1{font-size:17px;margin:0 6px 0 0}h1 small{color:var(--mute);font-weight:400}
-.pill{padding:3px 10px;border-radius:99px;font-size:12px;background:var(--line);color:var(--mute);white-space:nowrap}
-.pill.ok{background:#11301f;color:var(--ok)}.pill.bad{background:#3a1717;color:var(--bad)}.pill.warn{background:#3b3214;color:var(--warn)}
-nav{display:flex;gap:4px;margin-left:auto}nav button{background:none;border:1px solid transparent;color:var(--mute);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:13px}
-nav button.on{background:var(--panel2);border-color:var(--line);color:var(--text)}
-main{padding:16px 22px 22px}.view{display:none}.view.on{display:block}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);font-size:12px}
-#wallimg{width:100%;max-width:1920px;aspect-ratio:16/9;display:block;margin:0 auto;border-radius:10px;border:1px solid var(--line);background:#000}
-.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px}
-.cam{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}.cam.down .vw img{opacity:.25}
-.title{display:flex;align-items:center;gap:8px;padding:9px 12px}.dot{width:9px;height:9px;border-radius:50%;background:var(--ok)}.cam.down .dot{background:var(--bad)}.title b{flex:1}
+:root{--bg:#1c1b19;--panel:#262421;--panel2:#302d29;--line:#3e3a34;--text:#f2ead8;--mute:#b8ad99;--ok:#f2ead8;--bad:#e5484d;--warn:#e0a33a;--acc:#f2ead8}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 32px;background:#1c1b19f2;border-bottom:1px solid var(--line)}
+h1{font-size:24px;margin:0 8px 0 0;letter-spacing:.2px}h1 small{color:var(--mute);font-weight:400;font-size:17px;margin-left:6px}
+.pill{font-size:15px;color:var(--mute);white-space:nowrap}.pill::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--line);margin-right:8px;vertical-align:middle}
+.pill.ok{color:var(--text)}.pill.ok::before{background:var(--text)}.pill.bad{color:var(--bad)}.pill.bad::before{background:var(--bad)}.pill.warn{color:var(--warn)}.pill.warn::before{background:var(--warn)}
+nav{display:flex;gap:6px;margin-left:auto}nav button{background:none;border:1px solid transparent;color:var(--mute);padding:8px 16px;border-radius:10px;cursor:pointer;font-size:16px}
+nav button:hover{color:var(--text)}nav button.on{background:var(--panel);border-color:var(--line);color:var(--text)}
+main{padding:28px 32px 40px;max-width:1880px;margin:0 auto}.view{display:none}.view.on{display:block}
+.sec{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.kpi{background:var(--panel);border-radius:14px;padding:18px 20px}.kpi b{display:block;font-size:34px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);font-size:15px}
+#wallimg{width:100%;aspect-ratio:16/9;display:block;border-radius:14px;background:#000}
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:22px}
+.cam{background:var(--panel);border-radius:14px;overflow:hidden}.cam.down .vw img{opacity:.25}
+.title{display:flex;align-items:center;gap:10px;padding:14px 18px;font-size:18px}.dot{width:10px;height:10px;border-radius:50%;background:var(--text)}.cam.down .dot{background:var(--bad)}.title b{flex:1}
 .vw{background:#000;aspect-ratio:16/9}.vw img{width:100%;height:100%;object-fit:contain;display:block}
-.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 12px 11px;color:var(--mute);font-size:12px}.stats b{display:block;color:var(--text);font-size:13px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-.chip{border:1px solid var(--line);background:none;color:var(--mute);border-radius:99px;padding:4px 11px;font-size:12px;cursor:pointer}.chip.on{background:var(--acc);border-color:var(--acc);color:#0d1014}
-select,.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}.btn{cursor:pointer}.btn.p{background:var(--acc);color:#0d1014;border-color:var(--acc);font-weight:600}
-table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:middle}th{color:var(--mute);font-weight:600;background:var(--panel2)}
-td img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;cursor:zoom-in;background:#000;display:block}
-.rule{font-weight:600;text-transform:capitalize}.r-no_helmet{color:#ff6b6b}.r-no_vest{color:#ffa748}.r-person_near_forklift{color:#ba8cff}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}.card h3{margin:0 0 10px;font-size:15px}
-.mopt{display:block;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;cursor:pointer}.mopt.on{border-color:var(--acc);background:#13202c}
-.mopt b{display:block}.mopt span{color:var(--mute);font-size:12px}.note{color:var(--mute);font-size:12px;margin-top:8px}
-.empty{color:var(--mute);padding:16px}
-#lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:9;cursor:zoom-out}#lb img{max-width:94vw;max-height:86vh;border-radius:8px}#lb p{text-align:center;color:var(--text)}
-@media(max-width:900px){.cams{grid-template-columns:1fr}nav{margin-left:0;width:100%}}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:14px 18px 16px;color:var(--mute);font-size:14px}.stats b{display:block;color:var(--text);font-size:18px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.chip{border:1px solid var(--line);background:none;color:var(--mute);border-radius:99px;padding:7px 15px;font-size:15px;cursor:pointer}.chip.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+select,.btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:15px}.btn{cursor:pointer}.btn.p{background:var(--text);color:var(--bg);border-color:var(--text);font-weight:700}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:14px;overflow:hidden}
+th,td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;font-size:15px;vertical-align:middle}th{color:var(--mute);font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+tr:last-child td{border-bottom:none}
+td img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;cursor:zoom-in;background:#000;display:block}
+.rule{font-weight:700}.r-no_helmet{color:#e5484d}.r-no_vest{color:#e0a33a}.r-person_near_forklift{color:#be96c8}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:22px}
+.card{background:var(--panel);border-radius:14px;padding:22px}.card h3{margin:0 0 14px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.card table{background:none}.card td{padding:10px 0;border-color:var(--line)}
+.mopt{display:block;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;cursor:pointer}.mopt.on{border-color:var(--text);background:var(--panel2)}
+.mopt b{display:block;font-size:18px}.mopt span{color:var(--mute);font-size:15px}.note{color:var(--mute);font-size:14px;margin-top:12px}
+.empty{color:var(--mute);padding:28px;background:var(--panel);border-radius:14px}
+#lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:9;cursor:zoom-out}#lb img{max-width:94vw;max-height:86vh;border-radius:10px}#lb p{text-align:center;color:var(--text);font-size:16px}
+@media(max-width:900px){.cams{grid-template-columns:1fr}nav{margin-left:0;width:100%}header{padding:14px 18px}main{padding:20px 18px}}
 </style></head><body>
 <header><h1>Prompt2Edge <small>site safety</small></h1><span id=health class=pill>connecting…</span><span id=mode class=pill></span><span id=model class=pill></span>
 <nav><button data-v=wall class=on>Video wall</button><button data-v=cams>Cameras</button><button data-v=alerts>Alerts</button><button data-v=settings>Settings</button></nav></header>
 <main>
-<section class="view on" id=v-wall><img id=wallimg alt="Video wall: every camera with live detections, latest alerts and the alert timeline"></section>
+<section class="view on" id=v-wall><h2 class=sec>Video wall</h2><img id=wallimg alt="Video wall: every camera with live detections, latest alerts and the alert timeline"></section>
 <section class=view id=v-cams>
-<div class=kpis><div class=kpi><b id=k-up>–</b><span>cameras online</span></div><div class=kpi><b id=k-al>–</b><span>alerts since start</span></div>
+<h2 class=sec>Overview</h2><div class=kpis><div class=kpi><b id=k-up>–</b><span>cameras online</span></div><div class=kpi><b id=k-al>–</b><span>alerts since start</span></div>
 <div class=kpi><b id=k-ms>–</b><span>model time per frame (median)</span></div><div class=kpi><b id=k-vr>–</b><span>false alarms stopped by the second look</span></div><div class=kpi><b id=k-ut>–</b><span>running for</span></div></div>
-<div class=cams id=cams></div></section>
+<h2 class=sec>Cameras</h2><div class=cams id=cams></div></section>
 <section class=view id=v-alerts>
-<div class=bar><span id=chips></span><select id=camsel><option value="">all cameras</option></select><span style="flex:1"></span><button class=btn id=csv>Download CSV</button></div>
+<h2 class=sec>Alert history</h2><div class=bar><span id=chips></span><select id=camsel><option value="">all cameras</option></select><span style="flex:1"></span><button class=btn id=csv>Download CSV</button></div>
 <div id=atable><div class=empty>No alerts yet. People without a hard hat or vest show up here with a snapshot.</div></div></section>
-<section class=view id=v-settings><div class=grid2>
+<section class=view id=v-settings><h2 class=sec>Settings</h2><div class=grid2>
 <div class=card><h3>Detection model</h3><div id=mopts></div><button class="btn p" id=apply>Switch model</button><div class=note id=mnote>Switching takes a few seconds and needs no restart. Thresholds change with the model; rules and cameras stay.</div></div>
 <div class=card><h3>Thresholds</h3><div id=thr></div><h3 style="margin-top:16px">Rules</h3><div id=rules></div></div>
 <div class=card><h3>Cameras</h3><div id=camlist></div><h3 style="margin-top:16px">Mode</h3><div id=modeinfo></div></div>

@@ -1,9 +1,9 @@
 """Video wall: one 1920x1080 operator screen drawn from the live engine state.
 
-Camera tiles with the annotated live view, a red frame on a camera that alerted in the last few seconds,
-counters, the newest alerts with their snapshots, and a timeline of alerts per rule. Served as /wall.jpg
-and /wall.mjpg, and used by scripts/record_wall.py to record the demo video. Everything shown comes from
-Engine.status(), the camera states and the alert sink.
+Charcoal and cream, large type, three clear sections: the camera grid on the left, the counts and newest
+alerts on the right, and the alert timeline under them. A camera that alerted in the last few seconds gets
+a red frame. Served as /wall.jpg and /wall.mjpg, and used by scripts/record_wall.py to record the demo
+video. Everything shown comes from Engine.status(), the camera states and the alert sink.
 """
 from __future__ import annotations
 
@@ -19,24 +19,34 @@ from PIL import Image, ImageDraw, ImageFont
 from p2e.assets import ASSETS
 
 W, H = 1920, 1080
-BG, PANEL, LINE = (13, 16, 20), (21, 26, 33), (35, 42, 53)
-TEXT, MUTED = (232, 235, 240), (151, 160, 174)
-OK, BAD, WARN, ACC = (95, 217, 154), (255, 107, 107), (242, 201, 76), (124, 196, 255)
-RULE_COLOURS = {"no_helmet": (255, 107, 107), "no_vest": (255, 167, 72), "person_near_forklift": (186, 140, 255)}
+# RGB palette
+BG = (28, 27, 25)          # charcoal
+PANEL = (38, 36, 33)       # raised charcoal
+LINE = (62, 58, 52)
+CREAM = (242, 234, 216)    # main text and "compliant"
+MUTED = (184, 173, 153)    # secondary text
+RED = (229, 72, 77)        # violation
+AMBER = (224, 163, 58)
+PLUM = (190, 150, 200)
+RULE_COLOURS = {"no_helmet": RED, "no_vest": AMBER, "person_near_forklift": PLUM}
 RULE_NAMES = {"no_helmet": "No hard hat", "no_vest": "No vest", "person_near_forklift": "Near forklift"}
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=24)
 def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(str(ASSETS / "fonts" / ("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf")), size)
 
 
 def _rule_name(r: str) -> str:
-    return RULE_NAMES.get(r, r.replace("_", " "))
+    return RULE_NAMES.get(r, r.replace("_", " ").capitalize())
+
+
+def _plural(n: int, one: str, many: str) -> str:
+    return f"{n} {one if n == 1 else many}"
 
 
 def _paste_bgr(canvas: Image.Image, img: np.ndarray, box: tuple[int, int, int, int], cover: bool = False) -> None:
-    """Fit (or cover) a BGR image into box = (x, y, w, h), letterboxed on the panel colour."""
+    """Fit (or cover) a BGR image into box = (x, y, w, h)."""
     x, y, w, h = box
     ih, iw = img.shape[:2]
     s = max(w / iw, h / ih) if cover else min(w / iw, h / ih)
@@ -46,25 +56,22 @@ def _paste_bgr(canvas: Image.Image, img: np.ndarray, box: tuple[int, int, int, i
         ox, oy = (nw - w) // 2, (nh - h) // 2
         r = r[oy:oy + h, ox:ox + w]
         nw, nh = w, h
-    tile = Image.fromarray(cv2.cvtColor(r, cv2.COLOR_BGR2RGB))
-    canvas.paste(tile, (x + (w - nw) // 2, y + (h - nh) // 2))
+    canvas.paste(Image.fromarray(cv2.cvtColor(r, cv2.COLOR_BGR2RGB)), (x + (w - nw) // 2, y + (h - nh) // 2))
 
 
-def _pill(d: ImageDraw.ImageDraw, x: int, y: int, text: str, fg, bg) -> int:
-    f = font(17)
-    tw = int(d.textlength(text, font=f))
-    d.rounded_rectangle((x, y, x + tw + 24, y + 30), 15, fill=bg)
-    d.text((x + 12, y + 5), text, font=f, fill=fg)
-    return x + tw + 34
+def _ts(a: dict) -> float | None:
+    try:
+        return datetime.fromisoformat(a["at_utc"]).timestamp()
+    except (KeyError, ValueError):
+        return None
 
 
 def _timeline(alerts: list[dict], now: float, span_s: int = 180, bucket_s: int = 10) -> list[dict[str, int]]:
     n = span_s // bucket_s
-    out = [dict() for _ in range(n)]
+    out: list[dict[str, int]] = [dict() for _ in range(n)]
     for a in alerts:
-        try:
-            t = datetime.fromisoformat(a["at_utc"]).timestamp()
-        except (KeyError, ValueError):
+        t = _ts(a)
+        if t is None:
             continue
         k = n - 1 - int((now - t) // bucket_s)
         if 0 <= k < n:
@@ -72,151 +79,136 @@ def _timeline(alerts: list[dict], now: float, span_s: int = 180, bucket_s: int =
     return out
 
 
-def render(engine, title: str = "Prompt2Edge", subtitle: str = "Site safety · live", now: float | None = None) -> np.ndarray:
+def _section(d: ImageDraw.ImageDraw, x: int, y: int, text: str) -> None:
+    d.text((x, y), text.upper(), font=font(17, True), fill=MUTED)
+
+
+def render(engine, title: str = "Prompt2Edge", subtitle: str = "Site safety", now: float | None = None) -> np.ndarray:
     """Draw the wall for the engine's current state; returns a BGR image."""
     now = time.time() if now is None else now
     st = engine.status()
     cams = st["cameras"]
-    alerts = list(reversed(engine.sink.recent[-200:]))  # newest first
+    recent = list(engine.sink.recent[-200:])
+    alerts = list(reversed(recent))  # newest first
     snap_dir = Path(engine.sink.out_dir) / "snapshots"
+    names = {c["id"]: c.get("name") or c["id"] for c in cams}
 
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
 
-    # top bar
-    d.rectangle((0, 0, W, 64), fill=(17, 21, 27))
-    d.line((0, 64, W, 64), fill=LINE)
-    d.text((24, 14), title, font=font(28, True), fill=TEXT)
-    d.text((24 + d.textlength(title, font=font(28, True)) + 14, 22), subtitle, font=font(18), fill=MUTED)
+    # header
+    d.text((48, 30), title, font=font(34, True), fill=CREAM)
+    d.text((48 + d.textlength(title, font=font(34, True)) + 18, 42), subtitle, font=font(22), fill=MUTED)
     up = sum(1 for c in cams if c["connected"])
-    x = 560
-    x = _pill(d, x, 17, f"{up} of {len(cams)} cameras online", OK if up == len(cams) else BAD,
-              (17, 48, 31) if up == len(cams) else (58, 23, 23))
-    x = _pill(d, x, 17, "shadow mode · alerts logged, not sent" if st.get("shadow") else "live · alerts sent",
-              WARN if st.get("shadow") else OK, (59, 50, 20) if st.get("shadow") else (17, 48, 31))
-    x = _pill(d, x, 17, f"model {st.get('model', '')}", MUTED, LINE)
+    model = str(st.get("model", "")).split(" (")[0].replace(" INT8", "")
+    parts = [(f"{up} of {len(cams)} cameras online", CREAM if up == len(cams) else RED),
+             ("Shadow mode" if st.get("shadow") else "Live alerts", AMBER if st.get("shadow") else CREAM),
+             (f"Model {model}", MUTED)]
     clock = datetime.fromtimestamp(now, timezone.utc).strftime("%H:%M:%S UTC")
-    d.text((W - 24 - d.textlength(clock, font=font(22, True)), 18), clock, font=font(22, True), fill=TEXT)
+    x = W - 48 - d.textlength(clock, font=font(26, True))
+    d.text((x, 38), clock, font=font(26, True), fill=CREAM)
+    x -= 40
+    for text, colour in reversed(parts):
+        x -= d.textlength(text, font=font(20))
+        d.text((x, 42), text, font=font(20), fill=colour)
+        x -= 34
+        d.ellipse((x + 12, 51, x + 20, 59), fill=LINE)
+    d.line((48, 104, W - 48, 104), fill=LINE, width=1)
 
-    # camera grid (2 x 2)
-    gx, gy, tw, th, hdr, gap = 24, 84, 632, 356, 36, 16
-    recent_cams = set()
-    for a in alerts:
-        try:
-            if now - datetime.fromisoformat(a["at_utc"]).timestamp() <= 6:
-                recent_cams.add(a["camera_id"])
-        except ValueError:
-            pass
+    # cameras: 2 x 2 grid
+    recent_cams = {a["camera_id"] for a in alerts if (t := _ts(a)) is not None and now - t <= 3}
+    gx, gy, tw, th, hdr, gx_gap, gy_gap = 48, 128, 640, 360, 52, 24, 28
     for i, c in enumerate(cams[:4]):
-        cx = gx + (i % 2) * (tw + gap)
-        cy = gy + (i // 2) * (th + hdr + gap)
+        cx = gx + (i % 2) * (tw + gx_gap)
+        cy = gy + (i // 2) * (hdr + th + gy_gap)
         alerting = c["id"] in recent_cams
-        d.rounded_rectangle((cx - 2, cy - 2, cx + tw + 2, cy + hdr + th + 2), 10, fill=PANEL,
-                            outline=BAD if alerting else LINE, width=3 if alerting else 1)
-        d.ellipse((cx + 12, cy + 13, cx + 24, cy + 25), fill=OK if c["connected"] else BAD)
-        d.text((cx + 34, cy + 7), c.get("name") or c["id"], font=font(19, True), fill=TEXT)
-        ppl = f"{c['people_now']} {'person' if c['people_now'] == 1 else 'people'}"
-        right = f"{ppl} · {c['served_fps_10s']:.1f} fps · {c['alerts']} {'alert' if c['alerts'] == 1 else 'alerts'}"
-        d.text((cx + tw - 12 - d.textlength(right, font=font(16)), cy + 10), right, font=font(16), fill=MUTED)
-        frame = engine.cameras[c["id"]].live_frame
+        d.ellipse((cx, cy + 15, cx + 12, cy + 27), fill=CREAM if c["connected"] else RED)
+        d.text((cx + 24, cy + 8), names[c["id"]], font=font(23, True), fill=CREAM)
+        info = f"{_plural(c['people_now'], 'person', 'people')}   ·   {_plural(c['alerts'], 'alert', 'alerts')}"
+        d.text((cx + tw - d.textlength(info, font=font(19)), cy + 12), info, font=font(19), fill=MUTED)
         vx, vy = cx, cy + hdr
+        frame = engine.cameras[c["id"]].live_frame
+        d.rounded_rectangle((vx, vy, vx + tw, vy + th), 14, fill=(0, 0, 0))
         if frame is not None and c["connected"]:
             _paste_bgr(img, frame, (vx, vy, tw, th))
         else:
-            d.rectangle((vx, vy, vx + tw, vy + th), fill=(0, 0, 0))
-            msg = "Camera offline · reconnecting" if not c["connected"] else "Starting…"
-            d.text((vx + tw / 2 - d.textlength(msg, font=font(22)) / 2, vy + th / 2 - 12), msg, font=font(22),
-                   fill=BAD if not c["connected"] else MUTED)
+            msg = "Camera offline, reconnecting" if not c["connected"] else "Starting"
+            d.text((vx + tw / 2 - d.textlength(msg, font=font(24)) / 2, vy + th / 2 - 14), msg, font=font(24),
+                   fill=RED if not c["connected"] else MUTED)
         if alerting:
-            d.rounded_rectangle((vx + 10, vy + th - 44, vx + 230, vy + th - 10), 8, fill=(190, 40, 40))
-            d.text((vx + 22, vy + th - 39), "VIOLATION", font=font(20, True), fill=(255, 255, 255))
+            d.rounded_rectangle((vx - 3, vy - 3, vx + tw + 3, vy + th + 3), 16, outline=RED, width=5)
+            label = "Violation"
+            d.rounded_rectangle((vx + 16, vy + th - 54, vx + 32 + d.textlength(label, font=font(22, True)), vy + th - 16), 10, fill=RED)
+            d.text((vx + 24, vy + th - 49), label, font=font(22, True), fill=(255, 255, 255))
 
-    # per-camera table under the grid
-    ty = gy + 2 * (th + hdr + gap) + 4
-    d.rounded_rectangle((gx - 2, ty, gx + 2 * tw + gap + 2, H - 20), 10, fill=PANEL, outline=LINE)
-    cols = [("Camera", 24), ("Status", 380), ("Checked", 520), ("Delay p95", 660), ("People", 820), ("Reconnects", 940),
-            ("Alerts", 1110)]
-    for name, ox in cols:
-        d.text((gx + ox, ty + 10), name, font=font(15, True), fill=MUTED)
-    for r, c in enumerate(cams[:4]):
-        ry = ty + 36 + r * 28
-        vals = [c.get("name") or c["id"], "online" if c["connected"] else "OFFLINE", f"{c['served_fps_10s']:.1f} fps",
-                f"{c['latency_ms_p95']:.0f} ms", str(c["people_now"]), str(c["reconnects"]), str(c["alerts"])]
-        for (name, ox), v in zip(cols, vals):
-            colour = (OK if c["connected"] else BAD) if name == "Status" else (BAD if name == "Alerts" and c["alerts"] else TEXT)
-            d.text((gx + ox, ry), v, font=font(16), fill=colour)
-
-    # right panel
-    px, pw = 1320, 576
-    d.rounded_rectangle((px, 84, px + pw, H - 20), 12, fill=PANEL, outline=LINE)
+    # right column: counts
+    px = 1400
+    pw = W - 48 - px
+    _section(d, px, 128, "Since start")
     by_rule: dict[str, int] = {}
-    for a in engine.sink.recent:
+    for a in recent:
         by_rule[a["rule"]] = by_rule.get(a["rule"], 0) + 1
-    kpis = [(str(sum(c["alerts"] for c in cams)), "alerts since start", BAD),
-            (str(by_rule.get("no_helmet", 0)), "no hard hat", RULE_COLOURS["no_helmet"]),
-            (str(by_rule.get("no_vest", 0)), "no vest", RULE_COLOURS["no_vest"]),
-            (f"{st.get('verifier_rejected', 0)} of {st.get('verifier_checked', 0)}", "stopped by the second look", ACC)]
-    for k, (v, label, colour) in enumerate(kpis):
-        kx = px + 16 + (k % 2) * 280
-        ky = 100 + (k // 2) * 96
-        d.rounded_rectangle((kx, ky, kx + 264, ky + 84), 10, fill=(27, 33, 42))
-        d.text((kx + 14, ky + 8), v, font=font(32, True), fill=colour)
-        d.text((kx + 14, ky + 54), label, font=font(15), fill=MUTED)
+    stats = [(sum(c["alerts"] for c in cams), "alerts", CREAM),
+             (by_rule.get("no_helmet", 0), "no hard hat", RED),
+             (by_rule.get("no_vest", 0), "no vest", AMBER)]
+    sw = (pw - 2 * 16) // 3
+    for k, (v, lab, colour) in enumerate(stats):
+        sx = px + k * (sw + 16)
+        d.rounded_rectangle((sx, 160, sx + sw, 268), 14, fill=PANEL)
+        d.text((sx + 18, 170), str(v), font=font(46, True), fill=colour)
+        d.text((sx + 18, 230), lab, font=font(18), fill=MUTED)
+    d.text((px, 284), f"Second look stopped {st.get('verifier_rejected', 0)} of {st.get('verifier_checked', 0)}",
+           font=font(19), fill=MUTED)
 
-    d.text((px + 16, 302), "Latest alerts", font=font(20, True), fill=TEXT)
-    fy = 336
+    # latest alerts
+    _section(d, px, 334, "Latest alerts")
+    fy = 368
     if not alerts:
-        d.text((px + 16, fy + 8), "No alerts yet.", font=font(17), fill=MUTED)
-    for a in alerts[:5]:
-        d.rounded_rectangle((px + 16, fy, px + pw - 16, fy + 92), 8, fill=(27, 33, 42))
+        d.rounded_rectangle((px, fy, px + pw, fy + 96), 14, fill=PANEL)
+        d.text((px + 20, fy + 34), "No alerts yet", font=font(22), fill=MUTED)
+    for a in alerts[:4]:
+        d.rounded_rectangle((px, fy, px + pw, fy + 100), 14, fill=PANEL)
         sp = snap_dir / a.get("snapshot", "")
         thumb = cv2.imread(str(sp)) if sp.is_file() else None
         if thumb is not None:
-            # crop around the alerted person so the reason is visible in a small thumbnail
             x1, y1, x2, y2 = (int(v) for v in a.get("box", [0, 0, thumb.shape[1], thumb.shape[0]]))
-            bw, bh = x2 - x1, y2 - y1
             cxm, cym = (x1 + x2) / 2, (y1 + y2) / 2
-            half_h = max(bh * 0.9, 60)
-            half_w = half_h * 16 / 9
+            half_h = max((y2 - y1) * 0.75, 60)
+            half_w = half_h * 4 / 3
             xa, xb = int(max(0, cxm - half_w)), int(min(thumb.shape[1], cxm + half_w))
             ya, yb = int(max(0, cym - half_h)), int(min(thumb.shape[0], cym + half_h))
             crop = thumb[ya:yb, xa:xb] if xb > xa and yb > ya else thumb
-            _paste_bgr(img, crop, (px + 24, fy + 8, 136, 76), cover=True)
-        colour = RULE_COLOURS.get(a["rule"], BAD)
-        d.text((px + 176, fy + 10), _rule_name(a["rule"]), font=font(19, True), fill=colour)
-        cam_name = next((c.get("name") for c in cams if c["id"] == a["camera_id"]), a["camera_id"])
-        d.text((px + 176, fy + 38), f"{cam_name} · person #{a.get('track_id', '?')}", font=font(15), fill=TEXT)
-        when = a.get("at_utc", "")[11:19] + " UTC" + (" · shadow" if a.get("shadow") else "")
-        d.text((px + 176, fy + 62), when, font=font(14), fill=MUTED)
-        fy += 100
+            _paste_bgr(img, crop, (px + 12, fy + 12, 101, 76), cover=True)
+        colour = RULE_COLOURS.get(a["rule"], RED)
+        tx = px + 132
+        d.text((tx, fy + 10), _rule_name(a["rule"]), font=font(24, True), fill=colour)
+        d.text((tx, fy + 42), names.get(a["camera_id"], a["camera_id"]), font=font(19), fill=CREAM)
+        d.text((tx, fy + 68), a.get("at_utc", "")[11:19] + " UTC", font=font(17), fill=MUTED)
+        fy += 110
 
     # timeline
-    ty2 = H - 20 - 190
-    d.text((px + 16, ty2), "Alerts in the last 3 minutes", font=font(18, True), fill=TEXT)
-    buckets = _timeline(engine.sink.recent, now)
+    ty = H - 48 - 196
+    _section(d, px, ty, "Last 3 minutes")
+    buckets = _timeline(recent, now)
     peak = max([sum(b.values()) for b in buckets] + [1])
-    cx0, cy0, cw, ch = px + 24, ty2 + 34, pw - 48, 110
-    d.line((cx0, cy0 + ch, cx0 + cw, cy0 + ch), fill=LINE)
-    bw_ = cw / len(buckets)
+    cx0, cy0, cw, ch = px, ty + 34, pw, 112
+    d.rounded_rectangle((cx0, cy0 - 8, cx0 + cw, cy0 + ch + 8), 14, fill=PANEL)
+    inner_x, inner_w = cx0 + 16, cw - 32
+    bw = inner_w / len(buckets)
+    base_y = cy0 + ch - 4
     for k, b in enumerate(buckets):
-        base = cy0 + ch
+        base = base_y
         for rule in ("no_helmet", "no_vest", "person_near_forklift"):
             n = b.get(rule, 0)
-            if not n:
-                continue
-            hgt = ch * n / peak
-            d.rectangle((cx0 + k * bw_ + 2, base - hgt, cx0 + (k + 1) * bw_ - 2, base), fill=RULE_COLOURS[rule])
-            base -= hgt
-    d.text((cx0, cy0 + ch + 6), "-3 min", font=font(13), fill=MUTED)
-    d.text((cx0 + cw - d.textlength("now", font=font(13)), cy0 + ch + 6), "now", font=font(13), fill=MUTED)
-    lx = cx0 + 80
+            if n:
+                hgt = (ch - 20) * n / peak
+                d.rectangle((inner_x + k * bw + 3, base - hgt, inner_x + (k + 1) * bw - 3, base), fill=RULE_COLOURS[rule])
+                base -= hgt
+    lx = cx0
     for rule in ("no_helmet", "no_vest", "person_near_forklift"):
-        d.rectangle((lx, cy0 + ch + 9, lx + 12, cy0 + ch + 21), fill=RULE_COLOURS[rule])
-        d.text((lx + 18, cy0 + ch + 6), _rule_name(rule), font=font(13), fill=MUTED)
-        lx += 130
-    d.text((cx0 + cw - d.textlength(f"max {peak} per 10 s", font=font(12)), ty2 + 6), f"max {peak} per 10 s",
-           font=font(12), fill=MUTED)
-
+        d.rounded_rectangle((lx, cy0 + ch + 22, lx + 16, cy0 + ch + 38), 4, fill=RULE_COLOURS[rule])
+        d.text((lx + 24, cy0 + ch + 18), _rule_name(rule), font=font(17), fill=MUTED)
+        lx += 34 + d.textlength(_rule_name(rule), font=font(17)) + 10
     return cv2.cvtColor(np.asarray(img), cv2.COLOR_RGB2BGR)
 
 

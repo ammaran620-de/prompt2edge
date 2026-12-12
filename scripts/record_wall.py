@@ -33,6 +33,7 @@ def main() -> None:
     ap.add_argument("--fps", type=float, default=5.0, help="wall frames per second in the video")
     ap.add_argument("--out", default=str(ROOT / "docs" / "assets" / "wall"))
     ap.add_argument("--stills", default="25,50,75", help="seconds at which to save PNG stills")
+    ap.add_argument("--keep-alerts", default=None, help="copy the alert log and snapshots here (for scripts/analyse_wall.py)")
     a = ap.parse_args()
 
     out = Path(a.out)
@@ -46,6 +47,7 @@ def main() -> None:
                                 "cameras": cams}))
     cfg = SiteConfig.load(site)
     eng = Engine(cfg).start()
+    started_utc = time.time()
 
     raw = work / "wall_raw.mp4"
     vw = cv2.VideoWriter(str(raw), cv2.VideoWriter_fourcc(*"mp4v"), a.fps, (W, H))
@@ -69,7 +71,8 @@ def main() -> None:
     mp4 = out / "wall.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-c:v", "libx264", "-crf", "24", "-preset", "medium",
                     "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(mp4)], check=True)
-    summary = {"seconds": round(a.seconds, 1), "wall_frames": n, "model": status["model"], "inference_ms_p50": status["inference_ms_p50"],
+    summary = {"engine_started_unix": round(started_utc, 3), "scene": str(Path(a.scene).resolve()),
+               "cameras_sources": cams, "seconds": round(a.seconds, 1), "wall_frames": n, "model": status["model"], "inference_ms_p50": status["inference_ms_p50"],
                "verifier_checked": status["verifier_checked"], "verifier_rejected": status["verifier_rejected"],
                "cameras": [{k: c[k] for k in ("id", "name", "served_fps_10s", "latency_ms_p95", "alerts", "candidates")}
                            for c in status["cameras"]],
@@ -78,6 +81,8 @@ def main() -> None:
                        "(4 s each), picked from the human labels only. Shadow mode, so nothing was sent."}
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results" / "wall_recording.json").write_text(json.dumps(summary, indent=2))
+    if a.keep_alerts:
+        shutil.copytree(work / "alerts", a.keep_alerts, dirs_exist_ok=True)
     shutil.rmtree(work, ignore_errors=True)
     print(json.dumps({k: v for k, v in summary.items() if k != "alerts"}, indent=1), f"\nalerts: {len(summary['alerts'])}")
 

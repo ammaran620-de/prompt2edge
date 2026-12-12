@@ -63,13 +63,29 @@ Measured on a 4-core CPU with no GPU. Accuracy is on 200 held-out human-labelled
 
 `p2e serve` (or `p2e demo`) opens a dashboard at http://localhost:8080 with four tabs:
 
-- **Video wall:** every camera with live boxes (green compliant, red violation), the newest alerts with snapshots,
+- **Video wall:** every camera with live boxes (cream compliant, amber still checking, red violation), the newest alerts with snapshots,
   counters and a 3-minute alert timeline. The same screen is served as `/wall.jpg` and as an MJPEG stream at
   `/wall.mjpg` for a control-room TV.
 - **Cameras:** one live view per camera with its speed, delay, people in view, reconnects and alerts.
 - **Alerts:** history with filters by rule and camera, zoomable snapshots and CSV export.
 - **Settings:** switch between the default and the accurate model without a restart (`POST /settings/model`,
   disable with `P2E_READONLY=1`), plus the thresholds, rules and cameras in use.
+
+**Checked recording (accurate model, 90 s, 4 cameras, shadow mode).** `scripts/analyse_wall.py` matched every
+alert in the recording to the human labels of the photo on screen. Camera 1 is a real video where every worker is
+compliant; cameras 2 to 4 replay held-out test photos for 4 s each.
+
+| | Result |
+|---|---|
+| PPE alerts that were right | 47 of 54 (87%) |
+| Labelled violators on screen that got an alert | 37 of 60 (62%) |
+| False alerts on the compliant real video | 0 |
+| Forklift alerts with a forklift in the labels | 19 of 19 (distance not checked) |
+| Speed per camera / delay p95 | 4.9 fps / 220-250 ms |
+
+All 7 wrong alerts were tiny, distant people in two wide shots, repeated as the clips looped. Most misses were
+small or partly hidden people, or people on screen for less than the 5-of-8-frame confirmation. Photo replay is
+not real video, so treat these numbers as a check of the whole pipeline, not as a site measurement.
 
 ## What it does
 
@@ -136,7 +152,8 @@ python scripts/ov_bench.py                       # network-only FP32 / bfloat16 
 python scripts/soak.py --minutes 20              # soak test with a network camera restart
 python scripts/demo.py --test-images data/construction-ppe/images/val
 python scripts/make_scene.py --test-dir data/construction-ppe/images/val --out work/scene
-python scripts/record_wall.py --model accurate --seconds 90   # video wall recording in docs/assets/wall
+python scripts/record_wall.py --scene work/scene --seconds 90 --keep-alerts work/wall_alerts   # video wall recording
+python scripts/analyse_wall.py --alerts work/wall_alerts --test-dir data/construction-ppe/images/val  # check every alert
 python scripts/experiments.py report             # rebuilds docs/index.html and the table above
 ```
 
