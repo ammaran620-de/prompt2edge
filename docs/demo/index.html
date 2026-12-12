@@ -78,6 +78,11 @@ p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font
 <div id=lb><img alt=""></div>
 <pre id=dbg style="display:none;white-space:pre-wrap;font-size:12px;color:#b8ad99;padding:0 28px 30px"></pre>
 <script>
+// Keep the last warnings so ?debug=1 can show why a start failed.
+window.P2E_LOG = [];
+['warn', 'error'].forEach(k => { const f = console[k].bind(console); console[k] = (...a) => { P2E_LOG.push(k + ': ' + a.map(x => x && x.stack ? x.stack : String(x)).join(' ')); if (P2E_LOG.length > 30) P2E_LOG.shift(); f(...a); }; });
+window.addEventListener('error', e => P2E_LOG.push('page error: ' + e.message + ' ' + (e.filename || '')));
+window.addEventListener('unhandledrejection', e => P2E_LOG.push('rejection: ' + (e.reason && (e.reason.stack || e.reason))));
 // Several CPU threads need cross-origin isolation; a small service worker adds the headers, then the page reloads once.
 if (!window.crossOriginIsolated && 'serviceWorker' in navigator && !sessionStorage.getItem('p2e-coi')) {
   sessionStorage.setItem('p2e-coi', '1');
@@ -361,6 +366,6 @@ $('go').onclick = async () => {
     $('start').style.display = 'none';
     loop();
     session(M(SYSTEMS.wildlife).file).catch(() => {});
-  } catch (e) { $('status').textContent = 'This browser could not start the model: ' + e.message; $('go').disabled = false; }
+  } catch (e) { $('status').textContent = 'This browser could not start the model: ' + e.message + (DEBUG ? '\n' + 'gpu ' + !!navigator.gpu + ' isolated ' + self.crossOriginIsolated + ' threads ' + ort.env.wasm.numThreads + '\n' + P2E_LOG.join('\n') : ''); $('status').style.whiteSpace = 'pre-wrap'; $('go').disabled = false; }
 };
 </script></body></html>
