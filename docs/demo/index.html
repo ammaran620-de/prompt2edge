@@ -22,7 +22,7 @@ main{padding:18px 28px 40px;max-width:1880px;margin:0 auto}.view{display:none}.v
 .tile .top{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.tile .top b{font-size:19px;flex:1}.tile .top span{color:var(--mute);font-size:15px;white-space:nowrap}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--text);margin-right:8px;vertical-align:middle}
 .frame{position:relative;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden;outline:3px solid transparent;outline-offset:2px}
-.frame video,.frame canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.frame video,.frame canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.frame video{opacity:0}.frame.idle video{opacity:1}
 .frame.alert{outline-color:var(--bad)}.frame.sight{outline-color:var(--warn)}
 .badge{position:absolute;left:14px;bottom:12px;padding:4px 12px;border-radius:8px;font-weight:700;font-size:17px;display:none;color:#fff;background:var(--bad)}
 .frame.alert .badge{display:block}.frame.sight .badge{display:block;background:var(--warn);color:var(--bg)}
@@ -76,6 +76,14 @@ p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font
 <p>Two camera systems behind one toggle: site safety (hard hats, vests, forklifts) and wildlife cameras. The detection runs on this device, so the first start downloads about 13 MB.</p>
 <button id=go>Start the demo</button><p id=status></p></div></div>
 <div id=lb><img alt=""></div>
+<pre id=dbg style="display:none;white-space:pre-wrap;font-size:12px;color:#b8ad99;padding:0 28px 30px"></pre>
+<script>
+// Several CPU threads need cross-origin isolation; a small service worker adds the headers, then the page reloads once.
+if (!window.crossOriginIsolated && 'serviceWorker' in navigator && !sessionStorage.getItem('p2e-coi')) {
+  sessionStorage.setItem('p2e-coi', '1');
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => location.reload()).catch(() => {});
+}
+</script>
 <script src="ort/ort.wasm.min.js"></script>
 <script src="core.js"></script>
 <script>
@@ -107,7 +115,7 @@ let active = 'safety', view = 'wall', ruleFilter = 'all', nextEvent = 1, started
 
 for (const [key, S] of Object.entries(SYSTEMS)) {
   S.key = key; S.events = []; S.times = []; S.rr = 0;
-  S.cams = S.cams.map(([id, name, src]) => ({id, name, src, tracker: new P2E.Tracker(), rules: new P2E.Rules(S), dets: [], tracks: [], now: 0, alertUntil: new Map(), checks: [], count: 0, events: 0}));
+  S.cams = S.cams.map(([id, name, src]) => ({id, name, src, tracker: new P2E.Tracker(0.1, 4, 1), rules: new P2E.Rules(S), dets: [], tracks: [], now: 0, alertUntil: new Map(), checks: [], count: 0, events: 0}));
 }
 
 function buildGrid() {
@@ -116,7 +124,7 @@ function buildGrid() {
   for (const c of S.cams) {
     if (!c.el) {
       c.el = document.createElement('div'); c.el.className = 'tile';
-      c.el.innerHTML = '<div class=top><b><i class=dot></i>' + esc(c.name) + '</b><span class=info></span></div><div class=frame><video muted playsinline loop preload=auto></video><canvas width=640 height=360></canvas><div class=badge></div></div>';
+      c.el.innerHTML = '<div class=top><b><i class=dot></i>' + esc(c.name) + '</b><span class=info></span></div><div class="frame idle"><video muted playsinline loop preload=auto></video><canvas width=640 height=360></canvas><div class=badge></div></div>';
       c.video = c.el.querySelector('video'); c.video.src = c.src; c.canvas = c.el.querySelector('canvas'); c.frame = c.el.querySelector('.frame');
       c.el.querySelector('.badge').textContent = S.event == 'alert' ? 'Violation' : 'Sighting';
     }
@@ -167,7 +175,13 @@ async function step() {
   S.times.push(ms); if (S.times.length > 30) S.times.shift();
   const dets = P2E.toFrame(P2E.decode(out.data, out.dims[1] - 4, out.dims[2], S.conf, 0.6), lb, vw, vh);
   const now = Date.now();
-  c.tracks = c.tracker.update(dets); c.checks.push(now); c.checks = c.checks.filter(t => now - t < 10000);
+  // Subjects (people, animals) are tracked across checks so each keeps an id for the rules. Gear and forklifts are
+  // judged on the checked frame itself: at a check every second or two, small moving boxes rarely overlap their last place.
+  const subjects = new Set(S.rules.map(r => S.classes.indexOf(r.params.subject)));
+  const tracked = c.tracker.update(dets.filter(d => subjects.has(d.cls)));
+  c.tracks = tracked.concat(dets.filter(d => !subjects.has(d.cls)).map(d => ({id: -1, cls: d.cls, box: d.box, score: d.score})));
+  c.dets = dets; c.vt = v.currentTime;
+  c.checks.push(now); c.checks = c.checks.filter(t => now - t < 10000);
   for (const cand of c.rules.update(c.tracks, now)) raise(S, c, cand, vw, vh);
   for (const [k, v2] of c.alertUntil) if (v2.until < now) c.alertUntil.delete(k);
   draw(S, c, vw, vh, now);
@@ -194,7 +208,7 @@ function label(g, text, x, y, bg, fg, k) {
 }
 function draw(S, c, vw, vh) {
   const cv = c.canvas; if (cv.width != vw) { cv.width = vw; cv.height = vh; }
-  const g = cv.getContext('2d'), k = Math.max(1, vw / 640); g.clearRect(0, 0, vw, vh); g.lineWidth = 2 * k;
+  const g = cv.getContext('2d'), k = Math.max(1, vw / 640); g.drawImage(snapC, 0, 0, vw, vh); g.lineWidth = 2 * k;
   const names = S.classes, items = n => c.tracks.filter(t => names[t.cls] == n).map(t => t.box);
   let alerting = false, subjects = 0;
   const order = c.tracks.slice().sort((a, b) => (names[a.cls] == 'person') - (names[b.cls] == 'person')); // people last, labels on top
@@ -216,7 +230,7 @@ function draw(S, c, vw, vh) {
       if (bad) alerting = true;
     }
   }
-  c.count = subjects;
+  c.count = subjects; c.frame.classList.remove('idle');
   c.frame.classList.toggle('alert', alerting && S.key == 'safety'); c.frame.classList.toggle('sight', alerting && S.key != 'safety');
   const fps = c.checks.length / 10;
   c.el.querySelector('.info').textContent = subjects + ' ' + (subjects == 1 ? S.subject[0] : S.subject[1]) + ' · ' + c.events + ' ' + S.event + (c.events == 1 ? '' : 's') + ' · ' + fps.toFixed(1) + ' checks/s';
@@ -279,10 +293,17 @@ function renderCard() {
     '<div class=card><h3>Data</h3><table><tbody><tr><td>Photos</td><td>1,463</td></tr><tr><td>Train / validation / test</td><td>1,027 / 220 / 216</td></tr><tr><td>Near copies found</td><td>24, none crossing into test</td></tr></tbody></table><p class=m>Ultralytics African Wildlife, CC BY 4.0.</p></div>' +
     '<div class=card><h3>How it was built</h3><p class=t>One command, <code>p2e build</code>: checked the labels, kept the dataset\'s own split, trained from a small pretrained detector for 25 epochs at 512 px on a 4-core CPU with no GPU (62 minutes), exported to INT8, scored again on the test photos and registered it. Whole build 63 minutes.</p><p class=m>An easier dataset than site safety: the animals are large and the starting weights already knew elephants and zebras.</p></div>';
 }
-function tick() { $('clock').textContent = fmt(new Date()) + ' ' + zoneShort; if (view == 'wall') timeline(); }
+const DEBUG = new URLSearchParams(location.search).has('debug');
+function debugDump() { // ?debug: per camera, the video time of the last checked frame and its raw detections
+  const S = SYSTEMS[active];
+  $('dbg').style.display = 'block';
+  $('dbg').textContent = 'threads ' + ort.env.wasm.numThreads + ' · isolated ' + self.crossOriginIsolated + '\n' + S.cams.map(c => c.id + ' t=' + (c.vt ?? 0).toFixed(2) + ' ' +
+    (c.dets || []).map(d => S.classes[d.cls] + ':' + d.score.toFixed(2) + '@' + d.box.map(Math.round).join(',')).join(' ')).join('\n');
+}
+function tick() { $('clock').textContent = fmt(new Date()) + ' ' + zoneShort; if (view == 'wall') timeline(); if (DEBUG) debugDump(); }
 setInterval(tick, 1000); tick();
 setSystem('safety');
-ort.env.wasm.wasmPaths = {mjs: new URL('ort/ort-wasm-simd-threaded.js', location.href).href, wasm: new URL('ort/ort-wasm-simd-threaded.wasm', location.href).href}; ort.env.wasm.numThreads = 1;
+ort.env.wasm.wasmPaths = {mjs: new URL('ort/ort-wasm-simd-threaded.js', location.href).href, wasm: new URL('ort/ort-wasm-simd-threaded.wasm', location.href).href}; ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)) : 1;
 $('go').onclick = async () => {
   $('go').disabled = true;
   try {
