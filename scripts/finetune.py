@@ -1,4 +1,4 @@
-"""Fine-tune the accurate site-safety model at a larger input size, with a checkpoint after every epoch.
+"""Fine-tune (or train from pretrained COCO weights) the site-safety model at a larger input size, with a checkpoint after every epoch.
 
     python scripts/finetune.py                 # start
     python scripts/finetune.py --resume        # carry on from the last saved epoch after a stop
@@ -33,6 +33,8 @@ def main() -> None:
     ap.add_argument("--batch", type=int, default=4)  # 768 px at batch 8 needs over 12 GB RAM; gradients still accumulate to 64
     ap.add_argument("--lr0", type=float, default=0.002)
     ap.add_argument("--name", default="ft_m768")
+    ap.add_argument("--warmup", type=float, default=0.5, help="warm-up epochs (use 3 when starting from COCO weights)")
+    ap.add_argument("--close-mosaic", type=int, default=3)
     ap.add_argument("--resume", action="store_true")
     a = ap.parse_args()
     from ultralytics import YOLO
@@ -43,8 +45,8 @@ def main() -> None:
     else:
         YOLO(a.weights).train(
             data=a.data, imgsz=a.imgsz, epochs=a.epochs, patience=a.patience, batch=a.batch, device="cpu", workers=2,
-            optimizer="SGD", lr0=a.lr0, lrf=0.1, cos_lr=True, warmup_epochs=0.5, momentum=0.937, weight_decay=5e-4,
-            mosaic=1.0, close_mosaic=3, scale=0.5, fliplr=0.5, degrees=0.0, mixup=0.0,
+            optimizer="SGD", lr0=a.lr0, lrf=0.1, cos_lr=True, warmup_epochs=a.warmup, momentum=0.937, weight_decay=5e-4,
+            mosaic=1.0, close_mosaic=a.close_mosaic, scale=0.5, fliplr=0.5, degrees=0.0, mixup=0.0,
             save_period=1, seed=0, deterministic=True, project=str(WORK / "train"), name=a.name, exist_ok=True,
             plots=True, amp=True)
     (run / "p2e_finetune.json").write_text(json.dumps({
