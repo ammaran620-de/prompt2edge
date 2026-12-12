@@ -1,0 +1,84 @@
+# Operator guide
+
+For the person who installs Prompt2Edge on a site and looks after it.
+
+## Install
+
+```bash
+pip install git+https://github.com/ammaran620-de/prompt2edge
+p2e init site.yaml        # writes a config to edit
+p2e serve --site site.yaml --port 8080
+```
+
+Or with Docker: edit `configs/site.example.yaml`, then `docker compose up -d`. The container restarts on failure
+and Docker uses `/health` to tell when a camera has stopped sending frames.
+
+A 4-core CPU runs 8 cameras with the default model or 4 with the accurate one, at 5 analysed frames per second
+each. No GPU is needed.
+
+## Cameras
+
+Use each camera's sub-stream (640x360 to 720p), not the full-resolution main stream:
+
+```yaml
+cameras:
+  - id: gate-02
+    name: Gate 2
+    source: rtsp://user:pass@192.168.1.64:554/Streaming/Channels/102
+    rules: [no_helmet, no_vest]          # leave out for all rules
+  - id: dock-03
+    source: rtsp://...
+    zones:
+      person_near_forklift: [[0.1, 0.5], [0.9, 0.5], [0.9, 1.0], [0.1, 1.0]]   # share of the frame
+  - id: desk
+    source: "0"                          # a USB webcam
+```
+
+Each camera has its own reader thread. A dropped stream reconnects by itself with a growing wait, and passwords
+in camera addresses are hidden in logs and in `/status`.
+
+## The first weeks on a new site
+
+Keep `shadow: true`. Alerts are recorded and shown, but nothing goes to the webhook. Each day, open the Alerts tab
+and press Confirm or False alarm on each one. The line above the table shows the share that were right. That is
+the accuracy on this site, and it is the number to agree with the client before switching to live
+(`shadow: false`, set `webhook_url`).
+
+If tiny, far-away people cause false alarms, set `min_subject_height` (for example 0.08 = people shorter than 8%
+of the frame are shown grey and not judged). On the validation images this traded recall for precision
+(see the README), so decide per camera view.
+
+## Security
+
+- Set `P2E_TOKEN` to require an access token on every route except `/health`. Open the dashboard once as
+  `http://host:8080/?token=...`; the browser keeps a cookie after that.
+- `P2E_READONLY=1` stops model switching and alert reviews, for a demo screen.
+- Put the service behind your VPN or reverse proxy with TLS. It does not terminate TLS itself.
+
+## Monitoring
+
+| What | Where |
+|---|---|
+| Up or not, per camera | `GET /health` (503 when any camera has sent nothing for 10 s) |
+| Speed, delay, alerts, reconnects | `GET /metrics` (Prometheus) |
+| Everything at once | `GET /status` |
+| Logs | stdout; `P2E_LOG_LEVEL=DEBUG`, `P2E_LOG_FORMAT=json` for a log collector |
+
+Alerts are stored in `alerts_dir`: `alerts.db` (SQLite, history and reviews), `alerts.jsonl` and `snapshots/`.
+Back up that folder. History survives restarts.
+
+## Changing the model
+
+The Settings tab lists the bundled models and every model in the registry (`./models`, or `P2E_REGISTRY`).
+Switching takes a few seconds and needs no restart. Only models with the same classes as the running rules can be
+switched live; a model for a different job is started from its own site config (`model: wildlife@v1`).
+See [RETRAINING.md](RETRAINING.md) to train one.
+
+## When something looks wrong
+
+| Symptom | Check |
+|---|---|
+| Camera tile grey, `/health` 503 | The stream address and password; `last_error` in `/status` |
+| Speed below 5 fps | Too many cameras for the CPU, or the main stream instead of the sub-stream |
+| Many false alarms on one camera | Review them, then `p2e export-reviews` and retrain, or raise `min_subject_height` |
+| No alerts at all | Shadow mode only stops sending: check the Alerts tab. Check the camera's `rules:` list |

@@ -71,6 +71,17 @@ def test_engine_alerts_and_service(tmp_path):
         st = client.get("/settings").json()
         assert st["model"] == "custom" and "no_vest" in [r["name"] for r in st["rules"]]
         assert client.post("/settings/model", json={"choice": "nonsense"}).status_code == 400
+        reg = tmp_path / "registry" / "other" / "v1"
+        (reg / "model").mkdir(parents=True)
+        (reg / "card.json").write_text('{"classes": ["cat"], "test": {"map50": 0.5}, "created_utc": "2026-12-12", '
+                                       '"speed_ms_per_image": 9}')
+        os.environ["P2E_REGISTRY"] = str(tmp_path / "registry")
+        try:
+            keys = [m["key"] for m in client.get("/settings").json()["models"]]
+            assert "other@v1" in keys
+            assert client.post("/settings/model", json={"choice": "other@v1"}).status_code == 409  # other classes
+        finally:
+            del os.environ["P2E_REGISTRY"]
         hist = client.get("/alerts?rule=no_vest").json()
         assert hist and hist[0]["review"] == "open"
         aid = hist[0]["alert_id"]

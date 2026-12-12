@@ -165,25 +165,49 @@ def wall_mjpg(fps: float = Query(2.0, gt=0, le=10)):
 @app.get("/settings")
 def settings():
     eng = get_engine()
-    from p2e.assets import MODEL, MODEL_ACCURATE
-    choice = "accurate" if Path(eng.cfg.model) == MODEL_ACCURATE else "builtin" if Path(eng.cfg.model) == MODEL else "custom"
+    models = model_choices(eng)
+    here = Path(eng.cfg.model).resolve()
+    choice = next((m["key"] for m in models if Path(m["path"]).resolve() == here), "custom")
     return {"model": choice, "model_label": eng.status()["model"], "shadow": eng.cfg.shadow, "verify": eng.cfg.verify,
             "motion": eng.cfg.motion, "analysis_fps": eng.cfg.analysis_fps,
             "thresholds": dict(zip(eng.spec.class_names, eng.thresholds)),
             "rules": [{"name": r.name, "params": r.params} for r in eng.spec.rules],
             "cameras": [{"id": c.cfg.id, "name": c.cfg.name or c.cfg.id, "rules": c.cfg.rules or "all"} for c in eng.cameras.values()],
-            "models": {"builtin": "YOLO26s INT8: 89.8% mAP@50, 8 cameras per 4-core CPU",
-                       "accurate": "YOLO26m INT8: 92.0% mAP@50, 4 cameras per 4-core CPU"}}
+            "models": models}
+
+
+def model_choices(eng: Engine) -> list[dict]:
+    """Bundled models plus every registry version. Only models with the running spec's classes can be switched
+    to live, because the rules and cameras refer to those classes."""
+    from p2e.assets import MODEL, MODEL_ACCURATE
+    from p2e.registry import list_models
+    ppe = eng.spec.class_names == ["person", "helmet", "vest", "forklift"]
+    out = [{"key": "builtin", "title": "Default (YOLO26s)", "path": str(MODEL), "compatible": ppe,
+            "desc": "Bundled. 89.8% mAP@50 on 200 test images, 8 cameras per 4-core CPU"},
+           {"key": "accurate", "title": "Accurate (YOLO26m)", "path": str(MODEL_ACCURATE), "compatible": ppe,
+            "desc": "Bundled. 92.0% mAP@50 on 200 test images, 4 cameras per 4-core CPU"}]
+    for m in list_models():
+        t = m["test"] or {}
+        out.append({"key": m["ref"], "title": m["ref"], "path": str(Path(m["path"]) / "model"),
+                    "compatible": m["classes"] == eng.spec.class_names,
+                    "desc": f"Trained {str(m['created_utc'])[:10]}. {t.get('map50', 0):.1%} mAP@50 on its test split, "
+                            f"{m['speed_ms_per_image']} ms per image. Classes: {', '.join(m['classes'] or [])}"})
+    return out
 
 
 @app.post("/settings/model")
 def set_model(choice: str = Body(..., embed=True)):
-    """Switch between the bundled models without a restart. Set P2E_READONLY=1 to disable."""
+    """Switch to a bundled or registry model without a restart. Set P2E_READONLY=1 to disable."""
     if os.environ.get("P2E_READONLY") == "1":
         raise HTTPException(403, "settings are read-only on this server")
-    if choice not in ("builtin", "accurate"):
-        raise HTTPException(400, "choice must be builtin or accurate")
-    return get_engine().switch_model(choice)
+    eng = get_engine()
+    m = next((m for m in model_choices(eng) if m["key"] == choice), None)
+    if m is None:
+        raise HTTPException(400, "unknown model: use builtin, accurate or a registry name such as site_a@v1")
+    if not m["compatible"]:
+        raise HTTPException(409, "this model has different classes from the running rules; "
+                                 "point a site config at it instead (model: " + choice + ")")
+    return eng.switch_model(choice)
 
 
 @app.get("/cameras/{cam_id}/live.jpg")
@@ -228,7 +252,7 @@ td img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;cursor:z
 .card{background:var(--panel);border-radius:14px;padding:22px}.card h3{margin:0 0 14px;font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .card table{background:none}.card td{padding:10px 0;border-color:var(--line)}
 .mopt{display:block;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;cursor:pointer}.mopt.on{border-color:var(--text);background:var(--panel2)}
-.mopt b{display:block;font-size:18px}.mopt span{color:var(--mute);font-size:15px}.note{color:var(--mute);font-size:14px;margin-top:12px}
+.mopt.off{opacity:.55;cursor:not-allowed}.mopt b{display:block;font-size:18px}.mopt span{color:var(--mute);font-size:15px}.note{color:var(--mute);font-size:14px;margin-top:12px}
 .empty{color:var(--mute);padding:28px;background:var(--panel);border-radius:14px}
 .rv{font:inherit;font-size:14px;background:none;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;margin:2px}
 .rv:hover{border-color:var(--text)}.rv-done{font-weight:700}.rv-confirmed{color:var(--text)}.rv-false_alarm{color:var(--warn)}
@@ -317,15 +341,15 @@ $('csv').onclick = () => { const rows = [['time_utc','camera','violation','perso
 async function loadSettings(){
   try{ settings = await (await fetch('/settings')).json(); }catch(e){ return; }
   pick = pick || settings.model;
-  $('mopts').innerHTML = Object.entries(settings.models).map(([k,v]) => '<label class="mopt'+(k==pick?' on':'')+'" data-m="'+k+'"><b>'+(k=='builtin'?'Default':'Accurate')+
-    (k==settings.model?' · running':'')+'</b><span>'+esc(v)+'</span></label>').join('');
+  $('mopts').innerHTML = settings.models.map(m => '<label class="mopt'+(m.key==pick?' on':'')+(m.compatible?'':' off')+'" data-m="'+esc(m.key)+'"><b>'+esc(m.title)+
+    (m.key==settings.model?' · running':'')+'</b><span>'+esc(m.desc)+(m.compatible?'':'. Different classes: start it from a site config')+'</span></label>').join('');
   $('thr').innerHTML = '<table><tbody>'+Object.entries(settings.thresholds).map(([k,v]) => '<tr><td>'+esc(k)+'</td><td>'+Number(v).toFixed(2)+'</td></tr>').join('')+'</tbody></table>';
   $('rules').innerHTML = '<table><tbody>'+settings.rules.map(r => '<tr><td class="rule r-'+esc(r.name)+'">'+esc(nice(r.name))+'</td><td>'+esc(Object.entries(r.params).filter(([k])=>k!='polygon').map(([k,v])=>k+' '+v).join(', '))+'</td></tr>').join('')+'</tbody></table>';
   $('camlist').innerHTML = '<table><tbody>'+settings.cameras.map(c => '<tr><td>'+esc(c.name)+'</td><td>'+esc(Array.isArray(c.rules)?c.rules.map(nice).join(', '):'all rules')+'</td></tr>').join('')+'</tbody></table>';
   $('modeinfo').innerHTML = '<table><tbody><tr><td>Alerts</td><td>'+(settings.shadow?'shadow mode: logged, not sent':'live: sent to the webhook')+'</td></tr><tr><td>Second look</td><td>'+(settings.verify?'on':'off')+
     '</td></tr><tr><td>Motion gate</td><td>'+(settings.motion?'on':'off')+'</td></tr><tr><td>Analysis rate</td><td>'+settings.analysis_fps+' fps per camera</td></tr></tbody></table>';
 }
-$('mopts').onclick = e => { const l = e.target.closest('.mopt'); if (l){ pick = l.dataset.m; loadSettings(); } };
+$('mopts').onclick = e => { const l = e.target.closest('.mopt'); if (l && !l.classList.contains('off')){ pick = l.dataset.m; loadSettings(); } };
 $('apply').onclick = async () => { if (!pick || !settings || pick==settings.model) return; $('mnote').textContent = 'Switching…';
   try{ const r = await fetch('/settings/model', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({choice: pick})});
     const j = await r.json(); $('mnote').textContent = r.ok ? 'Now running '+j.model+'.' : 'Not switched: '+(j.detail||r.status); }catch(e){ $('mnote').textContent = 'Not switched: service unreachable.'; }

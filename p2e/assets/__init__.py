@@ -19,9 +19,16 @@ DEMO_VIDEO = ASSETS / "demo.mp4"
 
 
 def resolve(value: str | None, kind: str) -> str:
-    """'builtin' (or empty) means the bundled default model / spec, 'accurate' the bundled YOLO26m one."""
+    """'builtin' (or empty) means the bundled default model / spec, 'accurate' the bundled YOLO26m one, and a
+    registry name ('wildlife' or 'wildlife@v2', see p2e.registry) that build's model and spec. Anything else is
+    a path."""
     if value in (None, "", "builtin"):
         return str(MODEL if kind == "model" else SPEC)
     if value == "accurate":
         return str(MODEL_ACCURATE if kind == "model" else SPEC_ACCURATE)
+    if not Path(value).exists():
+        from p2e.registry import find
+        hit = find(value)
+        if hit is not None:
+            return str(hit / "model" if kind == "model" else hit / "spec.yaml")
     return str(value)

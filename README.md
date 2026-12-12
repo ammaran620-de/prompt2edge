@@ -166,6 +166,27 @@ Both detectors are standard Ultralytics YOLO26 models, so the same weights expor
 The engine, rules, verifier and alerts only need a detector that returns boxes, scores and classes, so a TensorRT
 backend is a drop-in next to the OpenVINO one. This was not tested: everything here was built and measured without a GPU.
 
+## Train on a client's dataset
+
+Hand it a labelled dataset in YOLO, COCO or Pascal VOC format and one command checks the labels, trains, scores
+the model on a held-out test split, exports it for CPUs, times it, and saves it in a model registry:
+
+```bash
+pip install "prompt2edge[train] @ git+https://github.com/ammaran620-de/prompt2edge"
+p2e dataset check path/to/client_data           # label problems, duplicates, class counts: report.md
+p2e build --dataset path/to/client_data --name site_a --compare site_a@v1
+p2e models                                       # every version with its test score and speed
+```
+
+The check drops broken images and exact copies, clips boxes that leave the image, flags tiny boxes, rare classes
+and unknown class ids, and keeps near copies inside one split so the test score is not inflated. Every build lands
+in `models/<name>/vN` with its OpenVINO INT8 model, a `spec.yaml` for its classes and rules, `card.json` with every
+number, and a readable `report.md`. Pick any version in the dashboard, or name it in a site config
+(`model: site_a@v2`). Full steps: [docs/RETRAINING.md](docs/RETRAINING.md). Running a site: [docs/OPERATOR.md](docs/OPERATOR.md).
+
+<!-- WILDLIFE:START -->
+<!-- WILDLIFE:END -->
+
 ## A new detector from a text prompt
 
 When a client asks for a new item, a first detector can be built with no hand labels: an open-vocabulary
@@ -210,7 +231,9 @@ python scripts/experiments.py report             # rebuilds docs/index.html and 
 |---|---|
 | Runtime: streams, motion gate, OpenVINO detector, tracker, rules, verifier, alerts, overlay, engine | `p2e/runtime/` |
 | HTTP service and dashboard | `p2e/service.py` |
-| CLI (`p2e demo / init / serve / export-reviews / autolabel / train / export`) | `p2e/cli.py` |
+| CLI (`p2e demo / init / serve / dataset / build / models / export-reviews / autolabel / train / export`) | `p2e/cli.py` |
+| Dataset import and checks (YOLO, COCO, VOC), build pipeline, model registry | `p2e/dataset.py`, `p2e/pipeline.py`, `p2e/registry.py` |
+| Operator and retraining guides | `docs/OPERATOR.md`, `docs/RETRAINING.md` |
 | Alert history and operator reviews (SQLite) | `p2e/runtime/store.py` |
 | Bundled model, spec and sample clip | `p2e/assets/` |
 | Teachers, auto-labelling, training, evaluation | `p2e/teachers.py`, `p2e/autolabel.py`, `p2e/train.py`, `p2e/evaluate.py` |

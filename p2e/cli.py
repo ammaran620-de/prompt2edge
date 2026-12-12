@@ -91,6 +91,35 @@ def cmd_init(a) -> None:
     print(f"wrote {out}: edit the cameras, then run  p2e serve --site {out}")
 
 
+def cmd_dataset(a) -> None:
+    from p2e.dataset import import_dataset, report_markdown
+
+    r = import_dataset(a.path, a.out if a.action == "import" else None, fmt=a.format, seed=a.seed)
+    print(report_markdown(r))
+    if a.action == "import":
+        print(f"YOLO dataset written: {r['data_yaml']}")
+
+
+def cmd_build(a) -> None:
+    from p2e.pipeline import build
+
+    card = build(a.dataset, a.name, work=a.work, base=a.base, epochs=a.epochs, imgsz=a.imgsz, batch=a.batch,
+                 compare=a.compare, rules=a.rules, fmt=a.format, seed=a.seed)
+    print(json.dumps({k: card[k] for k in ("name", "version", "test_int8", "speed_ms_per_image")}, indent=1))
+
+
+def cmd_models(a) -> None:
+    from p2e.registry import list_models, root
+
+    rows = list_models()
+    if not rows:
+        print(f"no models in {root()} yet: run p2e build")
+    for r in rows:
+        t = r["test"]
+        print(f"{r['ref']:<24} {', '.join(r['classes'] or [])[:40]:<42} mAP@50 {t.get('map50', 0):.1%}  "
+              f"{r['speed_ms_per_image']} ms  {r['created_utc'][:10]}")
+
+
 def cmd_export_reviews(a) -> None:
     """Copy reviewed alerts (snapshots + a JSON list) out of an alerts folder, ready to label for the next
     training round. False alarms are the hard negatives the model got wrong on this site."""
@@ -125,6 +154,21 @@ def cmd_demo(a) -> None:
                                          model="accurate" if getattr(a, "accurate", False) else "builtin "))
     a.site = str(site)
     cmd_serve(a)
+
+
+def setup_logging() -> None:
+    """P2E_LOG_LEVEL (default INFO); P2E_LOG_FORMAT=json gives one JSON object per line for log collectors."""
+    import logging
+
+    class JsonFormatter(logging.Formatter):
+        def format(self, r: logging.LogRecord) -> str:
+            return json.dumps({"ts": self.formatTime(r, "%Y-%m-%dT%H:%M:%S"), "level": r.levelname,
+                               "logger": r.name, "msg": r.getMessage()})
+
+    h = logging.StreamHandler()
+    h.setFormatter(JsonFormatter() if os.environ.get("P2E_LOG_FORMAT") == "json"
+                   else logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s"))
+    logging.basicConfig(level=os.environ.get("P2E_LOG_LEVEL", "INFO").upper(), handlers=[h], force=True)
 
 
 def main() -> None:
@@ -176,6 +220,31 @@ def main() -> None:
     s.add_argument("--accurate", action="store_true", help="use the bundled YOLO26m (more accurate, about half the cameras)")
     s.set_defaults(fn=cmd_init)
 
+    s = sub.add_parser("dataset", help="check or import a YOLO, COCO or Pascal VOC dataset")
+    s.add_argument("action", choices=["check", "import"])
+    s.add_argument("path")
+    s.add_argument("--out", default="work/dataset")
+    s.add_argument("--format", choices=["yolo", "coco", "voc"], default=None, help="default: detect")
+    s.add_argument("--seed", type=int, default=0)
+    s.set_defaults(fn=cmd_dataset)
+
+    s = sub.add_parser("build", help="dataset -> checked, trained, tested, exported and registered model")
+    s.add_argument("--dataset", required=True)
+    s.add_argument("--name", required=True, help="registry name, e.g. site_a")
+    s.add_argument("--base", default="yolo26n.pt", help="starting weights (yolo26n/s/m.pt or a .pt of yours)")
+    s.add_argument("--epochs", type=int, default=30)
+    s.add_argument("--imgsz", type=int, default=640)
+    s.add_argument("--batch", type=int, default=16)
+    s.add_argument("--compare", default=None, help="registry model to compare with, e.g. site_a@v1")
+    s.add_argument("--rules", default=None, help="YAML with rules: and thresholds: for the new spec")
+    s.add_argument("--format", choices=["yolo", "coco", "voc"], default=None)
+    s.add_argument("--work", default="work/builds")
+    s.add_argument("--seed", type=int, default=0)
+    s.set_defaults(fn=cmd_build)
+
+    s = sub.add_parser("models", help="list models in the registry (./models or P2E_REGISTRY)")
+    s.set_defaults(fn=cmd_models)
+
     s = sub.add_parser("export-reviews", help="copy reviewed alerts out for the next training round")
     s.add_argument("--alerts", default="runs/alerts", help="alerts folder of a site (alerts_dir)")
     s.add_argument("--out", default="runs/reviews")
@@ -189,6 +258,7 @@ def main() -> None:
     s.set_defaults(fn=cmd_serve)
 
     a = ap.parse_args()
+    setup_logging()
     if getattr(a, "int8", False) and a.cmd == "export" and not a.data:
         ap.error("--data is required for INT8 calibration (or pass --fp32)")
     a.fn(a)

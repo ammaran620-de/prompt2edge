@@ -17,6 +17,12 @@ import numpy as np
 log = logging.getLogger("p2e.streams")
 
 
+
+def redact(source: str) -> str:
+    """rtsp://user:pass@host/... -> rtsp://***@host/...: camera passwords never reach logs or /status."""
+    import re
+    return re.sub(r"(?<=://)[^/@\s]+@", "***@", source)
+
 @dataclass
 class FramePacket:
     camera_id: str
@@ -87,7 +93,7 @@ class CameraStream:
             cap = cv2.VideoCapture(src)
         if not cap.isOpened():
             cap.release()
-            raise ConnectionError(f"cannot open {self.source}")
+            raise ConnectionError(f"cannot open {redact(self.source)}")
         return cap
 
     def _run(self) -> None:

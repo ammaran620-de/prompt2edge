@@ -10,7 +10,9 @@ def train_student(data_yaml: str | Path, out_dir: str | Path, name: str, weights
                   epochs: int = 30, imgsz: int = 640, batch: int = 16, seed: int = 0,
                   device: str | None = None, workers: int = 4, patience: int = 15, **extra) -> dict:
     import torch
-    from ultralytics import YOLO
+    from ultralytics import YOLO, settings
+
+    settings.update({"sync": False})  # no usage analytics from a client's training run
 
     device = device or ("0" if torch.cuda.is_available() else "cpu")
     out_dir = Path(out_dir)

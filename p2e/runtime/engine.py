@@ -71,8 +71,10 @@ class SiteConfig:
         cams = [CameraConfig(id=str(c["id"]), source=str(c["source"]), rules=c.get("rules"),
                              zones=c.get("zones") or {}, name=c.get("name")) for c in raw.pop("cameras")]
         from p2e.assets import resolve
-        if raw.get("model") == "accurate" and raw.get("spec") in (None, "", "builtin"):
-            raw["spec"] = "accurate"  # the accurate model has its own tuned thresholds
+        if raw.get("spec") in (None, "", "builtin") and raw.get("model") not in (None, "", "builtin"):
+            from p2e.registry import find
+            if raw["model"] == "accurate" or find(str(raw["model"])) is not None:
+                raw["spec"] = raw["model"]  # bundled and registry models bring their own spec
         raw["spec"], raw["model"] = resolve(raw.get("spec"), "spec"), resolve(raw.get("model"), "model")
         cfg = SiteConfig(cameras=cams, **raw)
         for attr in ("spec", "model"):
@@ -142,13 +144,17 @@ class Engine:
         self._thread: threading.Thread | None = None
 
     def switch_model(self, choice: str) -> dict[str, Any]:
-        """Swap the detector at runtime: 'builtin' (YOLO26s), 'accurate' (YOLO26m) or a model folder.
+        """Swap the detector at runtime: 'builtin' (YOLO26s), 'accurate' (YOLO26m), a registry model
+        ('site_a' or 'site_a@v2') or a model folder.
 
-        The bundled models bring their own tuned thresholds; the rules and cameras stay as they are.
+        Bundled and registry models bring their own thresholds; the rules and cameras stay as they are, so a
+        registry model must have the same classes as the running spec (checked by the caller).
         """
         from p2e.assets import resolve
+        from p2e.registry import find
         model = resolve(choice, "model")
-        spec_path = resolve(choice, "spec") if choice in ("builtin", "accurate") else self.cfg.spec
+        own_spec = choice in ("builtin", "accurate") or find(choice) is not None
+        spec_path = resolve(choice, "spec") if own_spec else self.cfg.spec
         spec = load_spec(spec_path)
         thresholds = spec.thresholds(self.cfg.conf)
         det = Detector(model, imgsz=self.cfg.imgsz, conf=min(thresholds))

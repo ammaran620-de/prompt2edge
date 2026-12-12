@@ -132,3 +132,9 @@ def test_alert_store_survives_reopen(tmp_path):
     rows = s2.query()
     assert rows[0]["box"] == [1.0, 2.0, 3.0, 4.0] and rows[0]["review"] == "confirmed"
     assert s2.review_stats()["overall"]["precision"] == 1.0
+
+
+def test_camera_passwords_are_redacted():
+    from p2e.runtime.streams import redact
+    assert redact("rtsp://admin:s3cret@10.0.0.5:554/ch1") == "rtsp://***@10.0.0.5:554/ch1"
+    assert redact("rtsp://10.0.0.5/ch1") == "rtsp://10.0.0.5/ch1"
