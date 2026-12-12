@@ -8,6 +8,8 @@ The operator video wall running four cameras at once on a 4-core CPU ([140 s rec
 Cameras 1 to 3 are real CCTV-style videos; camera 4 replays held-out test photos with human labels. Every alert in the
 recording was checked by hand: 34 of 36 alerts on the real videos were right.
 
+One-page summary for firms (results and how to test it on your own cameras): **https://ammaran620-de.github.io/prompt2edge/brief/**
+
 Live demo, running in your browser with the toggle between both systems: **https://ammaran620-de.github.io/prompt2edge/demo/**
 (the models run on your device in full precision, so the first start downloads about 90 MB; a laptop with a recent
 browser uses its graphics card, a phone runs slower but checks every frame the same way).

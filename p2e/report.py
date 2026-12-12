@@ -230,7 +230,7 @@ a{{color:var(--accent)}}@media(max-width:860px){{.hero{{grid-template-columns:1f
 Every alert was checked: on the real videos <b style="color:#fff">{real_right} of {real_alerts}</b> alerts were right and {real_caught} of {real_need} violations were caught. {gate_false} false alarms came from workers in vests flagged as "no vest" while turning.</p></div>
 <div class=stats>{hero_html}</div>
 </div>
-<div class=btns><a class="btn p" href="demo/">Live demo in your browser</a><a class="btn s" href="#install">Install</a><a class="btn s" href="{REPO}">Code on GitHub</a></div>
+<div class=btns><a class="btn p" href="demo/">Live demo in your browser</a><a class="btn s" href="brief/">One-page summary</a><a class="btn s" href="#install">Install</a><a class="btn s" href="{REPO}">Code on GitHub</a></div>
 </div></header>
 
 <section><div class=wrap>
