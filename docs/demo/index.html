@@ -168,11 +168,37 @@ $('nav').onclick = e => { const v = e.target.dataset.v; if (!v) return; view = v
 // ---------- detection ----------
 const work = document.createElement('canvas'), wctx = work.getContext('2d', {willReadFrequently: true});
 const snapC = document.createElement('canvas'), sctx = snapC.getContext('2d');
+// WebGPU when the device has a usable graphics adapter, otherwise the CPU in a worker so the page stays responsive.
+let BACKEND = null, CHECK = null;
+async function pickBackend() {
+  if (BACKEND) return BACKEND;
+  let gpu = false;
+  try { gpu = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch (e) { console.warn('no WebGPU adapter', e); }
+  if (!gpu) ort.env.wasm.proxy = true;
+  return BACKEND = gpu ? 'webgpu' : 'wasm';
+}
+// Before trusting the graphics card, run one known image and compare with the CPU result (media/check.json).
+async function gpuAgrees(sess, file) {
+  const name = file.split('/').pop().replace('.onnx', ''), wild = name == 'wildlife', size = wild ? 512 : 640;
+  const conf = wild ? SYSTEMS.wildlife.models.standard.conf : name == 'safety' ? SYSTEMS.safety.models.accurate.conf : SYSTEMS.safety.models.fast.conf;
+  CHECK = CHECK || await (await fetch('media/check.json')).json();
+  const img = new Image(); img.src = 'media/check_' + (wild ? 'wild' : 'site') + '.png'; await img.decode();
+  const c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently: true}), lb = P2E.letterbox(img.width, img.height, size);
+  c.width = c.height = size; x.fillStyle = 'rgb(114,114,114)'; x.fillRect(0, 0, size, size); x.drawImage(img, lb.left, lb.top);
+  const out = (await sess.run({images: new ort.Tensor('float32', P2E.toInput(x.getImageData(0, 0, size, size).data, size), [1, 3, size, size])})).output0;
+  const got = P2E.toFrame(P2E.decode(out.data, out.dims[1] - 4, out.dims[2], conf, 0.6), lb, img.width, img.height);
+  const ok = CHECK[name].every(r => got.some(d => d.cls == r.cls && P2E.iou(d.box, r.box) > 0.9 && Math.abs(d.score - r.score) < 0.05));
+  if (!ok) console.warn('WebGPU result differs from the CPU reference for ' + name, JSON.stringify(got));
+  return ok;
+}
 async function session(file) {
   if (!sessions[file]) {
     sessions[file] = (async () => {
-      if (navigator.gpu) {
-        try { const s = await ort.InferenceSession.create(file, {executionProviders: ['webgpu'], graphOptimizationLevel: 'all'}); s.ep = 'WebGPU'; return s; } catch (e) { console.warn('WebGPU unavailable, using the CPU', e); }
+      if (await pickBackend() == 'webgpu') {
+        try {
+          const s = await ort.InferenceSession.create(file, {executionProviders: ['webgpu'], graphOptimizationLevel: 'all'});
+          if (await gpuAgrees(s, file)) { s.ep = 'WebGPU'; return s; }
+        } catch (e) { console.warn('WebGPU unavailable, using the CPU', e); }
       }
       const s = await ort.InferenceSession.create(file, {executionProviders: ['wasm'], graphOptimizationLevel: 'all'}); s.ep = 'CPU, ' + ort.env.wasm.numThreads + (ort.env.wasm.numThreads > 1 ? ' threads' : ' thread'); return s;
     })().catch(e => { delete sessions[file]; throw e; });
