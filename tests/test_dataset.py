@@ -45,11 +45,11 @@ def test_yolo_import_checks_and_splits(tmp_path):
 
 def test_coco_import_keeps_splits(tmp_path):
     root = tmp_path / "coco"
-    for split in ("train", "val", "test"):
+    for k, split in enumerate(("train", "val", "test")):
         imgs, anns = [], []
         for i in range(4):
             name = f"{split}_{i}.jpg"
-            _img(root / "images" / name, hash(name) % 1000)
+            _img(root / "images" / name, 100 * k + i)  # fixed seeds: str hash() changes per run
             imgs.append({"id": i + 1, "file_name": name, "width": 320, "height": 240})
             anns.append({"id": i + 1, "image_id": i + 1, "category_id": 3, "bbox": [10, 20, 50, 60], "iscrowd": 0})
         (root / "annotations").mkdir(parents=True, exist_ok=True)
