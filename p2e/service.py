@@ -8,8 +8,10 @@ import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response
+import time
+
+from fastapi import Body, FastAPI, HTTPException, Query
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response, StreamingResponse
 
 from p2e.runtime.engine import Engine, SiteConfig
 
@@ -46,7 +48,6 @@ def attach(engine: Engine) -> None:
 @app.get("/health")
 def health():
     """200 when every camera delivered a frame recently; 503 otherwise (for load balancers / Docker)."""
-    import time
 
     eng = get_engine()
     now = time.monotonic()
@@ -94,6 +95,51 @@ def metrics():
     return "\n".join(lines) + "\n"
 
 
+@app.get("/wall.jpg")
+def wall_jpg():
+    """The whole operator screen (camera grid, alerts, counters, timeline) as one 1920x1080 image."""
+    from p2e.runtime.wall import encode_jpeg, render
+    return Response(encode_jpeg(render(get_engine())), media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/wall.mjpg")
+def wall_mjpg(fps: float = Query(2.0, gt=0, le=10)):
+    """The same screen as a continuous MJPEG stream, for a TV or video-wall browser."""
+    from p2e.runtime.wall import encode_jpeg, render
+    eng = get_engine()
+
+    def frames():
+        while True:
+            jpg = encode_jpeg(render(eng), 75)
+            yield b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + jpg + b"\r\n"
+            time.sleep(1.0 / fps)
+    return StreamingResponse(frames(), media_type="multipart/x-mixed-replace; boundary=frame")
+
+
+@app.get("/settings")
+def settings():
+    eng = get_engine()
+    from p2e.assets import MODEL, MODEL_ACCURATE
+    choice = "accurate" if Path(eng.cfg.model) == MODEL_ACCURATE else "builtin" if Path(eng.cfg.model) == MODEL else "custom"
+    return {"model": choice, "model_label": eng.status()["model"], "shadow": eng.cfg.shadow, "verify": eng.cfg.verify,
+            "motion": eng.cfg.motion, "analysis_fps": eng.cfg.analysis_fps,
+            "thresholds": dict(zip(eng.spec.class_names, eng.thresholds)),
+            "rules": [{"name": r.name, "params": r.params} for r in eng.spec.rules],
+            "cameras": [{"id": c.cfg.id, "name": c.cfg.name or c.cfg.id, "rules": c.cfg.rules or "all"} for c in eng.cameras.values()],
+            "models": {"builtin": "YOLO26s INT8: 89.8% mAP@50, 8 cameras per 4-core CPU",
+                       "accurate": "YOLO26m INT8: 92.0% mAP@50, 4 cameras per 4-core CPU"}}
+
+
+@app.post("/settings/model")
+def set_model(choice: str = Body(..., embed=True)):
+    """Switch between the bundled models without a restart. Set P2E_READONLY=1 to disable."""
+    if os.environ.get("P2E_READONLY") == "1":
+        raise HTTPException(403, "settings are read-only on this server")
+    if choice not in ("builtin", "accurate"):
+        raise HTTPException(400, "choice must be builtin or accurate")
+    return get_engine().switch_model(choice)
+
+
 @app.get("/cameras/{cam_id}/live.jpg")
 def live(cam_id: str):
     """Latest analysed frame of a camera, annotated (people green when compliant, red while alerting)."""
@@ -106,108 +152,127 @@ def live(cam_id: str):
 DASHBOARD = """<!doctype html><html lang=en><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1"><title>Prompt2Edge · site safety</title>
 <style>
-:root{--bg:#0d1014;--panel:#151a21;--line:#232a35;--text:#e8ebf0;--mute:#97a0ae;--ok:#5fd99a;--bad:#ff7d7d;--warn:#f2c94c;--acc:#7cc4ff}
+:root{--bg:#0d1014;--panel:#151a21;--panel2:#1b212a;--line:#232a35;--text:#e8ebf0;--mute:#97a0ae;--ok:#5fd99a;--bad:#ff6b6b;--warn:#f2c94c;--acc:#7cc4ff}
 *{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
-header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 22px;background:#12161ccc;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-h1{font-size:17px;margin:0 8px 0 0;letter-spacing:.2px}h1 small{color:var(--mute);font-weight:400}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 22px;background:#12161ccc;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+h1{font-size:17px;margin:0 6px 0 0}h1 small{color:var(--mute);font-weight:400}
 .pill{padding:3px 10px;border-radius:99px;font-size:12px;background:var(--line);color:var(--mute);white-space:nowrap}
 .pill.ok{background:#11301f;color:var(--ok)}.pill.bad{background:#3a1717;color:var(--bad)}.pill.warn{background:#3b3214;color:var(--warn)}
-.sp{flex:1}header a{color:var(--mute);text-decoration:none;font-size:12px}header a:hover{color:var(--text)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;padding:16px 22px 0}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);font-size:12px}
-main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;padding:16px 22px 22px}
-.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px;align-content:start}
-.cam{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.cam.alerting{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
-.view{position:relative;background:#000;aspect-ratio:16/9}.view img{width:100%;height:100%;object-fit:contain;display:block}
-.off{position:absolute;inset:0;display:none;place-items:center;text-align:center;background:#000c;color:var(--bad);padding:20px}
-.cam.down .off{display:grid}.off small{display:block;color:var(--mute);margin-top:6px}
-.title{display:flex;align-items:center;gap:8px;padding:9px 12px 0}.dot{width:9px;height:9px;border-radius:50%;background:var(--ok)}
-.cam.down .dot{background:var(--bad)}.title b{flex:1}.title em{font-style:normal;color:var(--bad);font-size:12px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 12px 11px;color:var(--mute);font-size:12px}
-.stats b{display:block;color:var(--text);font-size:13px;font-variant-numeric:tabular-nums}
-aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;align-self:start;position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto}
-aside h2{font-size:14px;margin:2px 0 8px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.chip{border:1px solid var(--line);background:none;color:var(--mute);border-radius:99px;padding:3px 10px;font-size:12px;cursor:pointer}
-.chip.on{background:var(--acc);border-color:var(--acc);color:#0d1014}
-.al{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:center}
-.al img{width:104px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;cursor:zoom-in;background:#000}
-.al b{color:var(--bad);text-transform:capitalize}.al span{display:block;font-size:12px;color:var(--mute)}
-.empty{color:var(--mute);font-size:13px;padding:8px 0}
-#lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:9;cursor:zoom-out}#lb img{max-width:94vw;max-height:88vh;border-radius:8px}
-#lb p{color:var(--text);text-align:center;margin:10px 0 0}
-@media(max-width:960px){main{grid-template-columns:1fr}aside{position:static;max-height:none}.cams{grid-template-columns:1fr}}
+nav{display:flex;gap:4px;margin-left:auto}nav button{background:none;border:1px solid transparent;color:var(--mute);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:13px}
+nav button.on{background:var(--panel2);border-color:var(--line);color:var(--text)}
+main{padding:16px 22px 22px}.view{display:none}.view.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.kpi span{color:var(--mute);font-size:12px}
+#wallimg{width:100%;max-width:1920px;aspect-ratio:16/9;display:block;margin:0 auto;border-radius:10px;border:1px solid var(--line);background:#000}
+.cams{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:14px}
+.cam{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}.cam.down .vw img{opacity:.25}
+.title{display:flex;align-items:center;gap:8px;padding:9px 12px}.dot{width:9px;height:9px;border-radius:50%;background:var(--ok)}.cam.down .dot{background:var(--bad)}.title b{flex:1}
+.vw{background:#000;aspect-ratio:16/9}.vw img{width:100%;height:100%;object-fit:contain;display:block}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 12px 11px;color:var(--mute);font-size:12px}.stats b{display:block;color:var(--text);font-size:13px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:none;color:var(--mute);border-radius:99px;padding:4px 11px;font-size:12px;cursor:pointer}.chip.on{background:var(--acc);border-color:var(--acc);color:#0d1014}
+select,.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px}.btn{cursor:pointer}.btn.p{background:var(--acc);color:#0d1014;border-color:var(--acc);font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:middle}th{color:var(--mute);font-weight:600;background:var(--panel2)}
+td img{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;cursor:zoom-in;background:#000;display:block}
+.rule{font-weight:600;text-transform:capitalize}.r-no_helmet{color:#ff6b6b}.r-no_vest{color:#ffa748}.r-person_near_forklift{color:#ba8cff}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}.card h3{margin:0 0 10px;font-size:15px}
+.mopt{display:block;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;cursor:pointer}.mopt.on{border-color:var(--acc);background:#13202c}
+.mopt b{display:block}.mopt span{color:var(--mute);font-size:12px}.note{color:var(--mute);font-size:12px;margin-top:8px}
+.empty{color:var(--mute);padding:16px}
+#lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:9;cursor:zoom-out}#lb img{max-width:94vw;max-height:86vh;border-radius:8px}#lb p{text-align:center;color:var(--text)}
+@media(max-width:900px){.cams{grid-template-columns:1fr}nav{margin-left:0;width:100%}}
 </style></head><body>
-<header><h1>Prompt2Edge <small>site safety</small></h1><span id=health class=pill>connecting…</span><span id=mode class=pill></span>
-<span id=model class=pill></span><span class=sp></span><a href="/status">status</a><a href="/metrics">metrics</a><a href="/health">health</a></header>
-<section class=kpis>
-<div class=kpi><b id=k-up>–</b><span>cameras online</span></div>
-<div class=kpi><b id=k-al>–</b><span>alerts since start</span></div>
-<div class=kpi><b id=k-ms>–</b><span>model time per frame (median)</span></div>
-<div class=kpi><b id=k-vr>–</b><span>false alarms stopped by the second look</span></div>
-<div class=kpi><b id=k-ut>–</b><span>running for</span></div>
-</section>
-<main><section class=cams id=cams></section>
-<aside><h2>Alerts</h2><div class=chips id=chips></div><div id=alerts><div class=empty>No alerts yet. People without a hard hat or vest show up here with a snapshot.</div></div></aside></main>
+<header><h1>Prompt2Edge <small>site safety</small></h1><span id=health class=pill>connecting…</span><span id=mode class=pill></span><span id=model class=pill></span>
+<nav><button data-v=wall class=on>Video wall</button><button data-v=cams>Cameras</button><button data-v=alerts>Alerts</button><button data-v=settings>Settings</button></nav></header>
+<main>
+<section class="view on" id=v-wall><img id=wallimg alt="Video wall: every camera with live detections, latest alerts and the alert timeline"></section>
+<section class=view id=v-cams>
+<div class=kpis><div class=kpi><b id=k-up>–</b><span>cameras online</span></div><div class=kpi><b id=k-al>–</b><span>alerts since start</span></div>
+<div class=kpi><b id=k-ms>–</b><span>model time per frame (median)</span></div><div class=kpi><b id=k-vr>–</b><span>false alarms stopped by the second look</span></div><div class=kpi><b id=k-ut>–</b><span>running for</span></div></div>
+<div class=cams id=cams></div></section>
+<section class=view id=v-alerts>
+<div class=bar><span id=chips></span><select id=camsel><option value="">all cameras</option></select><span style="flex:1"></span><button class=btn id=csv>Download CSV</button></div>
+<div id=atable><div class=empty>No alerts yet. People without a hard hat or vest show up here with a snapshot.</div></div></section>
+<section class=view id=v-settings><div class=grid2>
+<div class=card><h3>Detection model</h3><div id=mopts></div><button class="btn p" id=apply>Switch model</button><div class=note id=mnote>Switching takes a few seconds and needs no restart. Thresholds change with the model; rules and cameras stay.</div></div>
+<div class=card><h3>Thresholds</h3><div id=thr></div><h3 style="margin-top:16px">Rules</h3><div id=rules></div></div>
+<div class=card><h3>Cameras</h3><div id=camlist></div><h3 style="margin-top:16px">Mode</h3><div id=modeinfo></div></div>
+</div></section>
+</main>
 <div id=lb><div><img alt=""><p></p></div></div>
 <script>
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const nice = r => String(r).replace(/_/g,' ');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nice = r => ({no_helmet:'no hard hat', no_vest:'no vest', person_near_forklift:'near forklift'}[r] || String(r).replace(/_/g,' '));
 const dur = s => { s=Math.floor(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h? h+'h '+m+'m' : m? m+'m '+(s%60)+'s' : s+'s'; };
-let filter = 'all', lastAlerts = [], alertingCams = new Set();
+let view = 'wall', camNames = {}, alertsCache = [], rule = 'all', settings = null, pick = null;
+function show(v){ view = v; document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v==v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id=='v-'+v));
+  $('wallimg').src = v=='wall' ? '/wall.mjpg?fps=2&t=' + Date.now() : '';
+  if (v=='settings') loadSettings(); if (v=='alerts') renderAlerts(); }
+document.querySelector('nav').onclick = e => { if (e.target.dataset.v) show(e.target.dataset.v); };
 async function tick(){
   try{
-    const s = await (await fetch('/status')).json();
-    const cams = s.cameras, up = cams.filter(c=>c.connected).length;
-    const h = $('health'); h.textContent = up + ' of ' + cams.length + ' cameras online'; h.className = 'pill ' + (up==cams.length?'ok':'bad');
-    const m = $('mode'); m.textContent = s.shadow ? 'shadow mode · alerts logged, not sent' : 'live · alerts sent'; m.className = 'pill ' + (s.shadow?'warn':'ok');
+    const s = await (await fetch('/status')).json(), cams = s.cameras, up = cams.filter(c=>c.connected).length;
+    $('health').textContent = up+' of '+cams.length+' cameras online'; $('health').className = 'pill '+(up==cams.length?'ok':'bad');
+    $('mode').textContent = s.shadow ? 'shadow mode · alerts logged, not sent' : 'live · alerts sent'; $('mode').className = 'pill '+(s.shadow?'warn':'ok');
     $('model').textContent = 'model ' + s.model;
-    $('k-up').textContent = up + ' / ' + cams.length;
-    $('k-al').textContent = cams.reduce((a,c)=>a+c.alerts,0);
-    $('k-ms').textContent = s.inference_ms_p50 + ' ms';
-    $('k-vr').textContent = s.verifier_rejected + ' of ' + s.verifier_checked;
-    $('k-ut').textContent = dur(s.uptime_s);
-    const box = $('cams');
+    cams.forEach(c => camNames[c.id] = c.name || c.id);
+    if (view != 'cams') return;
+    $('k-up').textContent = up+' / '+cams.length; $('k-al').textContent = cams.reduce((a,c)=>a+c.alerts,0);
+    $('k-ms').textContent = s.inference_ms_p50+' ms'; $('k-vr').textContent = s.verifier_rejected+' of '+s.verifier_checked; $('k-ut').textContent = dur(s.uptime_s);
     for (const c of cams){
       let el = $('cam-'+c.id);
       if(!el){ el = document.createElement('div'); el.className='cam'; el.id='cam-'+c.id;
-        el.innerHTML = '<div class=title><i class=dot></i><b></b><em></em></div><div class=view><img alt=""><div class=off></div></div><div class=stats></div>';
-        box.appendChild(el); }
-      el.classList.toggle('down', !c.connected); el.classList.toggle('alerting', alertingCams.has(c.id));
-      el.querySelector('.title b').textContent = c.id;
-      el.querySelector('.title em').textContent = alertingCams.has(c.id) ? 'violation in the last minute' : '';
-      el.querySelector('.off').innerHTML = 'Camera offline · reconnecting<small>' + esc(c.last_error || 'no frames yet') + '</small>';
-      if (c.connected) el.querySelector('img').src = '/cameras/' + encodeURIComponent(c.id) + '/live.jpg?t=' + Date.now();
-      el.querySelector('.stats').innerHTML =
-        '<div><b>' + c.served_fps_10s + '</b>fps checked</div><div><b>' + c.latency_ms_p95 + ' ms</b>p95 delay</div>' +
-        '<div><b>' + c.reconnects + '</b>reconnects</div><div><b>' + c.alerts + '</b>alerts</div>';
+        el.innerHTML = '<div class=title><i class=dot></i><b></b></div><div class=vw><img alt=""></div><div class=stats></div>'; $('cams').appendChild(el); }
+      el.classList.toggle('down', !c.connected); el.querySelector('.title b').textContent = c.name || c.id;
+      if (c.connected) el.querySelector('img').src = '/cameras/'+encodeURIComponent(c.id)+'/live.jpg?t='+Date.now();
+      el.querySelector('.stats').innerHTML = '<div><b>'+c.served_fps_10s+'</b>fps checked</div><div><b>'+c.latency_ms_p95+' ms</b>p95 delay</div><div><b>'+c.people_now+
+        '</b>people now</div><div><b>'+c.reconnects+'</b>reconnects</div><div><b>'+c.alerts+'</b>alerts</div>';
     }
   }catch(e){ $('health').textContent='service unreachable'; $('health').className='pill bad'; }
 }
-function render(){
-  const rules = [...new Set(lastAlerts.map(x=>x.rule))];
-  $('chips').innerHTML = rules.length ? ['all',...rules].map(r => '<button class="chip' + (r==filter?' on':'') + '" data-r="' + esc(r) + '">' +
-    esc(r=='all'?'all':nice(r)) + ' · ' + (r=='all'?lastAlerts.length:lastAlerts.filter(x=>x.rule==r).length) + '</button>').join('') : '';
-  const shown = lastAlerts.filter(x => filter=='all' || x.rule==filter);
-  if (!shown.length) return;
-  $('alerts').innerHTML = shown.map(x => '<div class=al><img loading=lazy src="/snapshots/' + encodeURIComponent(x.snapshot) + '" data-cap="' +
-    esc(nice(x.rule) + ' · ' + x.camera_id + ' · ' + x.at_utc.replace('T',' ').slice(0,19) + ' UTC') + '"><div><b>' + esc(nice(x.rule)) +
-    '</b><span>' + esc(x.camera_id) + '</span><span>' + esc(x.at_utc.replace('T',' ').slice(0,19)) + ' UTC' + (x.shadow?' · shadow':'') + '</span></div></div>').join('');
+function filtered(){ const cam = $('camsel').value; return alertsCache.filter(a => (rule=='all'||a.rule==rule) && (!cam||a.camera_id==cam)); }
+function renderAlerts(){
+  const rules = [...new Set(alertsCache.map(a=>a.rule))];
+  $('chips').innerHTML = ['all',...rules].map(r => '<button class="chip'+(r==rule?' on':'')+'" data-r="'+esc(r)+'">'+esc(r=='all'?'all':nice(r))+' · '+
+    (r=='all'?alertsCache.length:alertsCache.filter(a=>a.rule==r).length)+'</button> ').join('');
+  const sel = $('camsel'), have = new Set([...sel.options].map(o=>o.value));
+  Object.keys(camNames).forEach(id => { if(!have.has(id)){ const o=document.createElement('option'); o.value=id; o.textContent=camNames[id]; sel.appendChild(o);} });
+  const rows = filtered();
+  if (!rows.length) return;
+  $('atable').innerHTML = '<table><thead><tr><th>Snapshot</th><th>Violation</th><th>Camera</th><th>Person</th><th>Time (UTC)</th><th>Sent</th></tr></thead><tbody>' +
+    rows.map(a => '<tr><td><img loading=lazy src="/snapshots/'+encodeURIComponent(a.snapshot)+'" data-cap="'+esc(nice(a.rule)+' · '+(camNames[a.camera_id]||a.camera_id)+' · '+a.at_utc.slice(11,19)+' UTC')+'"></td>'+
+      '<td class="rule r-'+esc(a.rule)+'">'+esc(nice(a.rule))+'</td><td>'+esc(camNames[a.camera_id]||a.camera_id)+'</td><td>#'+esc(a.track_id)+'</td><td>'+esc(a.at_utc.replace('T',' ').slice(0,19))+
+      '</td><td>'+(a.shadow?'no (shadow mode)':'yes')+'</td></tr>').join('') + '</tbody></table>';
 }
-async function alerts(){
-  try{
-    lastAlerts = await (await fetch('/alerts?limit=60')).json();
-    const now = Date.now(); alertingCams = new Set(lastAlerts.filter(x => now - Date.parse(x.at_utc) < 60000).map(x=>x.camera_id));
-    render();
-  }catch(e){}
+async function alerts(){ try{ alertsCache = await (await fetch('/alerts?limit=200')).json(); if (view=='alerts') renderAlerts(); }catch(e){} }
+$('chips').onclick = e => { if (e.target.dataset.r){ rule = e.target.dataset.r; renderAlerts(); } };
+$('camsel').onchange = renderAlerts;
+$('csv').onclick = () => { const rows = [['time_utc','camera','violation','person','snapshot','sent']].concat(filtered().map(a => [a.at_utc, camNames[a.camera_id]||a.camera_id, a.rule, a.track_id, a.snapshot, a.shadow?'no':'yes']));
+  const blob = new Blob([rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\\n')], {type:'text/csv'});
+  const u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = 'p2e_alerts.csv'; l.click(); URL.revokeObjectURL(u); };
+async function loadSettings(){
+  try{ settings = await (await fetch('/settings')).json(); }catch(e){ return; }
+  pick = pick || settings.model;
+  $('mopts').innerHTML = Object.entries(settings.models).map(([k,v]) => '<label class="mopt'+(k==pick?' on':'')+'" data-m="'+k+'"><b>'+(k=='builtin'?'Default':'Accurate')+
+    (k==settings.model?' · running':'')+'</b><span>'+esc(v)+'</span></label>').join('');
+  $('thr').innerHTML = '<table><tbody>'+Object.entries(settings.thresholds).map(([k,v]) => '<tr><td>'+esc(k)+'</td><td>'+Number(v).toFixed(2)+'</td></tr>').join('')+'</tbody></table>';
+  $('rules').innerHTML = '<table><tbody>'+settings.rules.map(r => '<tr><td class="rule r-'+esc(r.name)+'">'+esc(nice(r.name))+'</td><td>'+esc(Object.entries(r.params).filter(([k])=>k!='polygon').map(([k,v])=>k+' '+v).join(', '))+'</td></tr>').join('')+'</tbody></table>';
+  $('camlist').innerHTML = '<table><tbody>'+settings.cameras.map(c => '<tr><td>'+esc(c.name)+'</td><td>'+esc(Array.isArray(c.rules)?c.rules.map(nice).join(', '):'all rules')+'</td></tr>').join('')+'</tbody></table>';
+  $('modeinfo').innerHTML = '<table><tbody><tr><td>Alerts</td><td>'+(settings.shadow?'shadow mode: logged, not sent':'live: sent to the webhook')+'</td></tr><tr><td>Second look</td><td>'+(settings.verify?'on':'off')+
+    '</td></tr><tr><td>Motion gate</td><td>'+(settings.motion?'on':'off')+'</td></tr><tr><td>Analysis rate</td><td>'+settings.analysis_fps+' fps per camera</td></tr></tbody></table>';
 }
-$('chips').onclick = e => { const r = e.target.dataset.r; if (r){ filter = r; render(); } };
-$('alerts').onclick = e => { if (e.target.tagName=='IMG'){ $('lb').querySelector('img').src = e.target.src; $('lb').querySelector('p').textContent = e.target.dataset.cap; $('lb').style.display='grid'; } };
-$('lb').onclick = () => $('lb').style.display='none';
-document.onkeydown = e => { if (e.key=='Escape') $('lb').style.display='none'; };
-tick(); alerts(); setInterval(tick, 1000); setInterval(alerts, 3000);
+$('mopts').onclick = e => { const l = e.target.closest('.mopt'); if (l){ pick = l.dataset.m; loadSettings(); } };
+$('apply').onclick = async () => { if (!pick || !settings || pick==settings.model) return; $('mnote').textContent = 'Switching…';
+  try{ const r = await fetch('/settings/model', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({choice: pick})});
+    const j = await r.json(); $('mnote').textContent = r.ok ? 'Now running '+j.model+'.' : 'Not switched: '+(j.detail||r.status); }catch(e){ $('mnote').textContent = 'Not switched: service unreachable.'; }
+  loadSettings(); };
+$('atable').onclick = e => { if (e.target.tagName=='IMG'){ $('lb').querySelector('img').src = e.target.src; $('lb').querySelector('p').textContent = e.target.dataset.cap; $('lb').style.display='grid'; } };
+$('lb').onclick = () => $('lb').style.display='none'; document.onkeydown = e => { if (e.key=='Escape') $('lb').style.display='none'; };
+show('wall'); tick(); alerts(); setInterval(tick, 1000); setInterval(alerts, 3000);
 </script></body></html>"""
 
 

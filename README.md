@@ -2,7 +2,10 @@
 
 **Hard hat, vest and forklift-proximity alerts from the CCTV cameras a site already has, on a plain CPU.**
 
-![Prompt2Edge running the bundled sample clip: workers in hard hats and vests stay green, no alerts](docs/assets/demo.gif)
+![Prompt2Edge video wall: four cameras with live detections, latest alerts with snapshots, alert timeline](docs/assets/wall/wall_040s.jpg)
+
+The dashboard's video wall with the accurate model on four cameras ([90 s recording](docs/assets/wall/wall.mp4)). Camera 1 is a
+sample site video; cameras 2 to 4 replay held-out test photos picked from the human labels only.
 
 Install it with pip, point it at your camera sub-streams, and open the dashboard. A rule has to hold for
 several frames and pass a zoomed second look before an alert goes out. No GPU, no PyTorch at runtime.
@@ -55,6 +58,18 @@ Measured on a 4-core CPU with no GPU. Accuracy is on 200 held-out human-labelled
 | Soak test | 5 cameras, 20 min, memory 333 to 348 MB, network camera reconnect pass |
 | New detector from text prompts only (no hand labels) | 82.7% mAP@50 |
 <!-- RESULTS:END -->
+
+## Dashboard
+
+`p2e serve` (or `p2e demo`) opens a dashboard at http://localhost:8080 with four tabs:
+
+- **Video wall:** every camera with live boxes (green compliant, red violation), the newest alerts with snapshots,
+  counters and a 3-minute alert timeline. The same screen is served as `/wall.jpg` and as an MJPEG stream at
+  `/wall.mjpg` for a control-room TV.
+- **Cameras:** one live view per camera with its speed, delay, people in view, reconnects and alerts.
+- **Alerts:** history with filters by rule and camera, zoomable snapshots and CSV export.
+- **Settings:** switch between the default and the accurate model without a restart (`POST /settings/model`,
+  disable with `P2E_READONLY=1`), plus the thresholds, rules and cameras in use.
 
 ## What it does
 
@@ -120,6 +135,8 @@ python scripts/tune_rules.py --val-dir work/human_ppe/images/val --labels-root d
 python scripts/ov_bench.py                       # network-only FP32 / bfloat16 / INT8 timing
 python scripts/soak.py --minutes 20              # soak test with a network camera restart
 python scripts/demo.py --test-images data/construction-ppe/images/val
+python scripts/make_scene.py --test-dir data/construction-ppe/images/val --out work/scene
+python scripts/record_wall.py --model accurate --seconds 90   # video wall recording in docs/assets/wall
 python scripts/experiments.py report             # rebuilds docs/index.html and the table above
 ```
 

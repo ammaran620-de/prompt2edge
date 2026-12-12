@@ -39,6 +39,7 @@ class CameraConfig:
     source: str
     rules: list[str] | None = None          # subset of spec rule names; None = all
     zones: dict[str, list[list[float]]] = field(default_factory=dict)  # rule name -> polygon
+    name: str | None = None                 # display name on the dashboard and video wall
 
 
 @dataclass
@@ -64,7 +65,7 @@ class SiteConfig:
         raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
         base = Path(path).resolve().parent
         cams = [CameraConfig(id=str(c["id"]), source=str(c["source"]), rules=c.get("rules"),
-                             zones=c.get("zones") or {}) for c in raw.pop("cameras")]
+                             zones=c.get("zones") or {}, name=c.get("name")) for c in raw.pop("cameras")]
         from p2e.assets import resolve
         if raw.get("model") == "accurate" and raw.get("spec") in (None, "", "builtin"):
             raw["spec"] = "accurate"  # the accurate model has its own tuned thresholds
@@ -103,6 +104,8 @@ class CameraState:
         self.served_at: deque = deque(maxlen=200)  # analysed or deliberately skipped by the motion gate
         self.alert_until: dict[int, tuple[str, float]] = {}  # track id -> (rule, show-until) for the live view
         self.live_jpeg: bytes | None = None
+        self.live_frame: np.ndarray | None = None
+        self.people_now = 0
 
     def snapshot(self) -> dict[str, Any]:
         lat = np.array(self.latency_ms) if self.latency_ms else np.array([0.0])
@@ -110,12 +113,12 @@ class CameraState:
         recent = [t for t in self.analysed_at if now - t <= 10.0]
         served = [t for t in self.served_at if now - t <= 10.0]
         s = self.stream.stats
-        return {"id": self.cfg.id, "connected": s.connected, "source_fps": round(s.fps_measured, 1),
+        return {"id": self.cfg.id, "name": self.cfg.name or self.cfg.id, "connected": s.connected, "source_fps": round(s.fps_measured, 1),
                 "frames_read": s.frames_read, "reconnects": s.reconnects, "last_error": s.last_error,
                 "analysed": self.analysed, "analysed_fps_10s": round(len(recent) / 10.0, 2),
                 "served_fps_10s": round(len(served) / 10.0, 2),
                 "skipped_motion": self.skipped_motion, "candidates": self.candidates, "alerts": self.alerts,
-                "latency_ms_p50": round(float(np.percentile(lat, 50)), 1),
+                "latency_ms_p50": round(float(np.percentile(lat, 50)), 1), "people_now": self.people_now,
                 "latency_ms_p95": round(float(np.percentile(lat, 95)), 1)}
 
 
@@ -133,6 +136,23 @@ class Engine:
         self.inference_ms: deque = deque(maxlen=500)
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
+
+    def switch_model(self, choice: str) -> dict[str, Any]:
+        """Swap the detector at runtime: 'builtin' (YOLO26s), 'accurate' (YOLO26m) or a model folder.
+
+        The bundled models bring their own tuned thresholds; the rules and cameras stay as they are.
+        """
+        from p2e.assets import resolve
+        model = resolve(choice, "model")
+        spec_path = resolve(choice, "spec") if choice in ("builtin", "accurate") else self.cfg.spec
+        spec = load_spec(spec_path)
+        thresholds = spec.thresholds(self.cfg.conf)
+        det = Detector(model, imgsz=self.cfg.imgsz, conf=min(thresholds))
+        ver = CropVerifier(det, spec, crop_imgsz=self.cfg.verify_imgsz) if self.cfg.verify else None
+        self.detector, self.verifier, self.thresholds = det, ver, thresholds  # picked up by the next batch
+        self.cfg.model, self.cfg.spec = model, spec_path
+        self.inference_ms.clear()
+        return {"model": getattr(det, "label", None) or Path(model).name, "thresholds": dict(zip(spec.class_names, thresholds))}
 
     def start(self) -> "Engine":
         for c in self.cameras.values():
@@ -209,6 +229,8 @@ class Engine:
                 cam.alert_until = {k: v for k, v in cam.alert_until.items() if v[1] >= now}
                 view = draw(pkt.frame.copy(), self.spec.class_names, tracks,
                             {k: v[0] for k, v in cam.alert_until.items()})
+                cam.live_frame = view
+                cam.people_now = sum(1 for t in tracks if self.spec.class_names[t.cls] == "person")
                 ok_enc, buf = cv2.imencode(".jpg", view, [cv2.IMWRITE_JPEG_QUALITY, 75])
                 if ok_enc:
                     cam.live_jpeg = buf.tobytes()

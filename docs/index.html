@@ -31,9 +31,9 @@ a{color:var(--accent)}@media(max-width:860px){.hero{grid-template-columns:1fr}}
 <h1>Prompt2Edge</h1>
 <p class=lead>Hard hat, vest and forklift-proximity alerts from the CCTV cameras a site already has, running on a plain CPU. Install it with pip, point it at your cameras, and it alerts only after a second look.</p>
 <div class=hero>
-<div><video src="assets/demo.mp4" poster="assets/demo_poster.jpg" autoplay muted loop playsinline controls></video>
-<p class=muted style="color:#9aa3b2">The engine's real alert logic on the bundled sample clip (76 s of workers in hard hats and vests).
-Green means compliant. Alerts raised: <b style="color:#fff">0</b>; the second look stopped 7 would-be false alarms.</p></div>
+<div><video src="assets/wall/wall.mp4" poster="assets/wall/wall_040s.jpg" autoplay muted loop playsinline controls></video>
+<p class=muted style="color:#9aa3b2">The dashboard's video wall, recorded while the real engine ran the accurate model on 4 cameras on this CPU. Camera 1 is a sample site video; cameras 2 to 4 replay held-out test photos, 4 s each, picked from the human labels only.
+In 90 s it raised <b style="color:#fff">77</b> alerts in shadow mode and the second look stopped 13 more. 2 of the alerts on the sample video were false alarms: a worker in a vest flagged as no vest.</p></div>
 <div class=stats><div class=stat><b>92.0%</b><span>detection accuracy (mAP@50) on 200 held-out construction images with the bundled accurate model, YOLO26m INT8 (the default YOLO26s gets 89.8%)</span></div><div class=stat><b>8</b><span>cameras on one 4-core CPU with no GPU at 5 fps with the default model (4 with the accurate model)</span></div><div class=stat><b>88%</b><span>of no-hard-hat alerts are real violations (85% for no vest), checked person by person on held-out images</span></div></div>
 </div>
 <div class=btns><a class="btn p" href="#install">Install</a><a class="btn s" href="https://github.com/ammaran620-de/prompt2edge">Code on GitHub</a></div>
@@ -45,6 +45,7 @@ Green means compliant. Alerts raised: <b style="color:#fff">0</b>; the second lo
 <pre><code>pip install git+https://github.com/ammaran620-de/prompt2edge
 p2e demo                      # default model + sample camera, dashboard at http://localhost:8080
 p2e demo --accurate           # same, with the accurate model
+                              # the dashboard opens on the video wall; /wall.mjpg streams it to a TV
 
 p2e init site.yaml            # write a config, add your RTSP sub-streams
 p2e serve --site site.yaml</code></pre>
@@ -66,7 +67,7 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 <div class=card><b>Safety rules</b>No hard hat, no vest, person near a forklift, person inside a drawn zone. Per-camera rule lists and zones in one YAML file.</div>
 <div class=card><b>Alerts people trust</b>A rule must hold in 5 of the last 8 analysed frames, then a zoomed second look re-checks the person before anything is sent. One alert per person per 30 s.</div>
 <div class=card><b>Many cameras, one CPU</b>A thread per camera, newest frame wins, a motion gate skips empty scenes, and cameras reconnect on their own after a network drop.</div>
-<div class=card><b>Live dashboard</b>Annotated live view per camera, alert feed with snapshots, and a shadow-mode badge.</div>
+<div class=card><b>Operator dashboard</b>A video wall with every camera, live boxes, the newest alerts with snapshots and an alert timeline (also served as an MJPEG stream for a control-room TV); per-camera views; alert history with filters and CSV export; and a settings tab that switches models without a restart.</div>
 <div class=card><b>Fits existing systems</b>Webhook per alert (JSON), JSON Lines log, snapshots, Prometheus <code>/metrics</code> and <code>/health</code> for Docker or a load balancer.</div>
 <div class=card><b>Shadow mode</b>For the first weeks on a new site, alerts are logged for review and nothing is sent, so precision can be checked on that site before going live.</div>
 </div>
@@ -127,7 +128,7 @@ p2e export --weights work/train/my_det/weights/best.pt --data work/my_ds/data.ya
 <li>On still images 24% of hard-hat violators and 29% of vest violators are missed, mostly small or partly hidden people.</li>
 <li>Ultralytics is AGPL-3.0, so this project is AGPL-3.0. Closed-source commercial use needs an Ultralytics licence.</li>
 </ul>
-<p class=muted>Measured on Intel(R) Xeon(R) Processor @ 2.10GHz · 4 logical cores · no GPU · OpenVINO 2026.5.1. Page built 12 Dec 2026 01:55 UTC from <code>results/*.json</code>.
+<p class=muted>Measured on Intel(R) Xeon(R) Processor @ 2.10GHz · 4 logical cores · no GPU · OpenVINO 2026.5.1. Page built 12 Dec 2026 06:06 UTC from <code>results/*.json</code>.
 Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0). Models: YOLO26s (default), YOLO26m (accurate) and YOLOE-26X (teacher), Ultralytics.</p>
 </div></section>
 </body></html>

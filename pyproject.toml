@@ -19,6 +19,7 @@ dependencies = [
   "uvicorn>=0.29",
   "requests>=2.31",
   "psutil>=5.9",
+  "pillow>=10.0",
 ]
 
 [project.optional-dependencies]
@@ -33,4 +34,4 @@ p2e = "p2e.cli:main"
 include = ["p2e*"]
 
 [tool.setuptools.package-data]
-p2e = ["assets/*.yaml", "assets/*.mp4", "assets/*.md", "assets/model/*", "assets/model_accurate/*"]
+p2e = ["assets/*.yaml", "assets/*.mp4", "assets/*.md", "assets/model/*", "assets/model_accurate/*", "assets/fonts/*"]

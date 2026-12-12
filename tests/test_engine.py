@@ -65,6 +65,11 @@ def test_engine_alerts_and_service(tmp_path):
         assert client.get(f"/snapshots/{a['snapshot']}").status_code == 200
         assert client.get("/snapshots/..%2F..%2Fetc%2Fpasswd").status_code == 404
         assert "Prompt2Edge" in client.get("/").text
+        w = client.get("/wall.jpg")
+        assert w.status_code == 200 and w.content[:2] == b"\xff\xd8"  # a JPEG of the operator screen
+        st = client.get("/settings").json()
+        assert st["model"] == "custom" and "no_vest" in [r["name"] for r in st["rules"]]
+        assert client.post("/settings/model", json={"choice": "nonsense"}).status_code == 400
     finally:
         eng.stop()
 

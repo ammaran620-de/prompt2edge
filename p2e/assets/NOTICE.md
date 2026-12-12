@@ -5,3 +5,4 @@
 - `model_accurate/`: YOLO26m detector, OpenVINO INT8, same training data and licence as `model/`.
 - `demo.mp4`: "worker-zone-detection" from the Intel IoT DevKit sample-videos repository (CC BY 4.0),
   re-encoded to 640x360 at 15 fps.
+- `fonts/`: DejaVu Sans (Bitstream Vera licence, see `fonts/LICENSE_DEJAVU`), used to draw the video wall.

@@ -54,6 +54,7 @@ def collect(results: Path) -> dict:
         "rules": (rules.get("production_model") or {}).get("rules", {}),
         "cap": cap,
         "soak": _load(results, "soak") or {},
+        "wall": _load(results, "wall_recording") or {},
         "demo": _load(results, "demo_clip") or {},
         "tune": _load(results, "rule_tuning") or {},
         "tsel": _load(results, "teacher_selection") or {},
@@ -71,6 +72,9 @@ def build_report(results: Path, out: Path) -> Path:
     nv_v = (rules.get("no_vest") or {}).get("with_verifier", {})
     max_on, max_off = cap.get("max_cameras_motion_on"), cap.get("max_cameras_motion_off")
     vid = demo.get("video", {})
+    wall = d["wall"]
+    wall_alerts = wall.get("alerts", [])
+    gate_false = sum(1 for a in wall_alerts if a.get("camera_id") == "gate-01")
 
     acc, acc_cap, acc_rules = d["acc"], d["acc_cap"], d["acc_rules"]
     a_nh = (acc_rules.get("no_helmet") or {}).get("with_verifier", {})
@@ -185,9 +189,9 @@ a{{color:var(--accent)}}@media(max-width:860px){{.hero{{grid-template-columns:1f
 <h1>Prompt2Edge</h1>
 <p class=lead>Hard hat, vest and forklift-proximity alerts from the CCTV cameras a site already has, running on a plain CPU. Install it with pip, point it at your cameras, and it alerts only after a second look.</p>
 <div class=hero>
-<div><video src="assets/demo.mp4" poster="assets/demo_poster.jpg" autoplay muted loop playsinline controls></video>
-<p class=muted style="color:#9aa3b2">The engine's real alert logic on the bundled sample clip ({_num(vid.get('seconds'), 0)} s of workers in hard hats and vests).
-Green means compliant. Alerts raised: <b style="color:#fff">{vid.get('alerts', 'n/a')}</b>; the second look stopped {vid.get('verifier_rejected', 'n/a')} would-be false alarms.</p></div>
+<div><video src="assets/wall/wall.mp4" poster="assets/wall/wall_040s.jpg" autoplay muted loop playsinline controls></video>
+<p class=muted style="color:#9aa3b2">The dashboard's video wall, recorded while the real engine ran the accurate model on 4 cameras on this CPU. Camera 1 is a sample site video; cameras 2 to 4 replay held-out test photos, 4 s each, picked from the human labels only.
+In {_num(wall.get('seconds'), 0)} s it raised <b style="color:#fff">{len(wall_alerts)}</b> alerts in shadow mode and the second look stopped {wall.get('verifier_rejected', 'n/a')} more. {gate_false} of the alerts on the sample video were false alarms: a worker in a vest flagged as no vest.</p></div>
 <div class=stats>{hero_html}</div>
 </div>
 <div class=btns><a class="btn p" href="#install">Install</a><a class="btn s" href="{REPO}">Code on GitHub</a></div>
@@ -199,6 +203,7 @@ Green means compliant. Alerts raised: <b style="color:#fff">{vid.get('alerts', '
 <pre><code>{INSTALL}
 p2e demo                      # default model + sample camera, dashboard at http://localhost:8080
 p2e demo --accurate           # same, with the accurate model
+                              # the dashboard opens on the video wall; /wall.mjpg streams it to a TV
 
 p2e init site.yaml            # write a config, add your RTSP sub-streams
 p2e serve --site site.yaml</code></pre>
@@ -220,7 +225,7 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 <div class=card><b>Safety rules</b>No hard hat, no vest, person near a forklift, person inside a drawn zone. Per-camera rule lists and zones in one YAML file.</div>
 <div class=card><b>Alerts people trust</b>A rule must hold in 5 of the last 8 analysed frames, then a zoomed second look re-checks the person before anything is sent. One alert per person per 30 s.</div>
 <div class=card><b>Many cameras, one CPU</b>A thread per camera, newest frame wins, a motion gate skips empty scenes, and cameras reconnect on their own after a network drop.</div>
-<div class=card><b>Live dashboard</b>Annotated live view per camera, alert feed with snapshots, and a shadow-mode badge.</div>
+<div class=card><b>Operator dashboard</b>A video wall with every camera, live boxes, the newest alerts with snapshots and an alert timeline (also served as an MJPEG stream for a control-room TV); per-camera views; alert history with filters and CSV export; and a settings tab that switches models without a restart.</div>
 <div class=card><b>Fits existing systems</b>Webhook per alert (JSON), JSON Lines log, snapshots, Prometheus <code>/metrics</code> and <code>/health</code> for Docker or a load balancer.</div>
 <div class=card><b>Shadow mode</b>For the first weeks on a new site, alerts are logged for review and nothing is sent, so precision can be checked on that site before going live.</div>
 </div>
