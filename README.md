@@ -9,7 +9,8 @@ Cameras 1 to 3 are real CCTV-style videos; camera 4 replays held-out test photos
 recording was checked by hand: 34 of 36 alerts on the real videos were right.
 
 Live demo, running in your browser with the toggle between both systems: **https://ammaran620-de.github.io/prompt2edge/demo/**
-(the models run on your device, so the first start downloads about 13 MB).
+(the models run on your device in full precision, so the first start downloads about 90 MB; a laptop with a recent
+browser uses its graphics card, a phone runs slower but checks every frame the same way).
 
 Project page: **https://ammaran620-de.github.io/prompt2edge/**
 
@@ -182,7 +183,7 @@ python scripts/record_wall.py --videos work/sample-videos --scene work/scene --s
 python scripts/analyse_wall.py --alerts work/wall_alerts --test-dir data/construction-ppe/images/val  # check every alert
 p2e build --dataset work/african-wildlife-coco --name wildlife --base yolo26n.pt --epochs 25 --imgsz 512
 python scripts/record_toggle.py --videos work/sample-videos --scene work/scene   # both systems, checks every sighting
-python scripts/export_browser.py                 # INT8 ONNX models for the browser demo (docs/demo)
+python scripts/export_browser.py                 # full-precision ONNX models for the browser demo (docs/demo)
 python scripts/experiments.py report             # rebuilds docs/index.html and the table above
 ```
 

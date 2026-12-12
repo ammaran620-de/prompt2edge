@@ -64,11 +64,11 @@ p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font
 <section class=view id=v-card><div class=cards id=cards></div></section>
 <section class=view id=v-about><div class=card>
 <h3>What runs here</h3>
-<p class=t>Everything you see is computed on your own device. The page downloads the detection model (10 MB for site safety, 3 MB for wildlife) and runs it in the browser with ONNX Runtime Web, frame by frame, on the camera videos. The same steps as the server follow: per-class thresholds, a tracker that keeps an id on each person or animal, and rules that must hold over several frames before an alert, with one alert per subject every 30 seconds.</p>
-<p class=t>Two things differ from the installed system, because a browser is slower than the server's OpenVINO runtime. Each camera is checked as fast as your device allows (shown on every camera) instead of 5 times a second, so a rule needs 3 of the last 5 checks instead of 5 of 8. The zoomed second look before a safety alert is not run here. Expect a few more false alarms and some missed people who pass quickly.</p>
-<p class=t>The browser models are INT8 ONNX copies of the shipped models, measured on the same held-out test photos: site safety 89.1% mAP@50 on 200 images (the installed OpenVINO model scores 89.8%), wildlife 96.4% mAP@50 on 216 photos (installed: 97.0%).</p>
+<p class=t>Everything you see is computed on your own device. The page downloads the full-precision detection models and runs them in the browser with ONNX Runtime Web, on your graphics card where the browser allows it (WebGPU) and otherwise on the CPU. Each camera is processed the way the installed system processes it: the same frames (5 per second of video for site safety, 3 for wildlife), the same per-class thresholds, a tracker that keeps an id on each person or animal, the same rules (a violation must hold in 5 of 8 checked frames; a sighting in 3 of 5), the zoomed second look before every safety alert, and one alert per subject every 30 seconds of video.</p>
+<p class=t>Accuracy comes first, so no frame is skipped on a slow device: each camera steps to its next frame only after the current one is checked. On a fast laptop with WebGPU the cameras play close to real time; on a phone or an older laptop they play slower. The Fast model in the header is about three times quicker for 2 points less accuracy.</p>
+<p class=t>Measured on the held-out test photos, as run on this page: site safety accurate model 91.7% mAP@50 on 200 images (fast model 89.8%), wildlife 96.8% mAP@50 on 216 photos.</p>
 <h3 style="margin-top:20px">Cameras</h3>
-<p class=t>Site safety: three real CCTV-style videos from Intel's sample-videos library (CC BY 4.0) and a camera that replays held-out Construction-PPE test photos (CC BY 4.0), 8 seconds each. Wildlife: 32 held-out photos from Ultralytics African Wildlife (CC BY 4.0), one kind of animal per photo, 6 seconds each.</p>
+<p class=t>Site safety: three real CCTV-style videos from Intel's sample-videos library (CC BY 4.0) and a camera that replays held-out Construction-PPE test photos (CC BY 4.0), 8 seconds each. Wildlife: 32 held-out photos from Ultralytics African Wildlife (CC BY 4.0), one kind of animal per photo, 6 seconds each, every feed cycling through all four animals.</p>
 <p class=m>Times are shown in <span id=tzname></span>; add <code>?tz=Europe/London</code> (or any zone) to the address to change it. Code and the installable system: <a href="https://github.com/ammaran620-de/prompt2edge">github.com/ammaran620-de/prompt2edge</a>. ONNX Runtime Web is MIT licensed (Microsoft).</p>
 </div></section>
 </main>
@@ -95,9 +95,10 @@ const fmt = (d, opt) => new Intl.DateTimeFormat('en-GB', Object.assign({timeZone
 const zoneShort = (() => { if (TZ == 'Asia/Karachi') return 'PKT'; try { return new Intl.DateTimeFormat('en-GB', {timeZone: TZ, timeZoneName: 'short'}).formatToParts(new Date()).find(p => p.type == 'timeZoneName').value; } catch (e) { return TZ; } })();
 $('tzname').textContent = TZ + ' (' + zoneShort + ')';
 const RED = '#e5484d', AMBER = '#e0a33a', PLUM = '#be96c8', SLATE = '#8caac8', SAND = '#d6b282', CREAM = '#f2ead8', GREY = '#bab2aa', CHAR = '#1c1b19';
-const RULES = {min_frames: 3, window: 5, cooldown_s: 30};
+const RULES = {min_frames: 5, window: 8, cooldown_s: 30};   // the server's site-safety rules
+const SEEN = {min_frames: 3, window: 5, cooldown_s: 30};    // the server's wildlife rules
 const SYSTEMS = {
-  safety: { title: 'Site safety', size: 640, step: 0.4, subject: ['person', 'people'], event: 'alert', classes: ['person', 'helmet', 'vest', 'forklift'],
+  safety: { title: 'Site safety', size: 640, step: 0.2, subject: ['person', 'people'], event: 'alert', classes: ['person', 'helmet', 'vest', 'forklift'],
     models: { accurate: {file: 'weights/safety.onnx', name: 'YOLO26m, full precision', short: 'Accurate (YOLO26m)', conf: [0.6, 0.25, 0.2, 0.35], score: '91.7% mAP@50 on 200 test images', mb: 82},
               fast: {file: 'weights/safety_fast.onnx', name: 'YOLO26s, full precision', short: 'Fast (YOLO26s)', conf: [0.6, 0.35, 0.25, 0.35], score: '89.8% mAP@50 on 200 test images', mb: 38} },
     model: 'accurate', verify: true,
@@ -105,10 +106,10 @@ const SYSTEMS = {
             {name: 'no_vest', label: 'No vest', kind: 'missing_item', params: {subject: 'person', item: 'vest', region: 'torso', min_overlap: 0.2}, colour: AMBER, ...RULES},
             {name: 'person_near_forklift', label: 'Near forklift', kind: 'proximity', params: {subject: 'person', other: 'forklift', max_gap_heights: 0.5, skip_inside: 0.6}, colour: PLUM, ...RULES}],
     cams: [['gate', 'Gate · worker zone', 'media/gate.mp4'], ['hall', 'Entry hall', 'media/hall.mp4'], ['corridor', 'Corridor', 'media/corridor.mp4'], ['photos', 'Test photos · labelled', 'media/photos.mp4']] },
-  wildlife: { title: 'Wildlife cameras', size: 512, step: 0.5, subject: ['animal', 'animals'], event: 'sighting', classes: ['buffalo', 'elephant', 'rhino', 'zebra'],
+  wildlife: { title: 'Wildlife cameras', size: 512, step: 1 / 3, subject: ['animal', 'animals'], event: 'sighting', classes: ['buffalo', 'elephant', 'rhino', 'zebra'],
     models: { standard: {file: 'weights/wildlife.onnx', name: 'wildlife v1, full precision', short: 'wildlife v1', conf: [0.35, 0.35, 0.35, 0.35], score: '96.8% mAP@50 on 216 test photos', mb: 10} },
     model: 'standard', verify: false,
-    rules: [['elephant', AMBER], ['rhino', PLUM], ['buffalo', SLATE], ['zebra', SAND]].map(([a, c]) => ({name: a + '_seen', label: a[0].toUpperCase() + a.slice(1), kind: 'presence', params: {subject: a}, colour: c, ...RULES})),
+    rules: [['elephant', AMBER], ['rhino', PLUM], ['buffalo', SLATE], ['zebra', SAND]].map(([a, c]) => ({name: a + '_seen', label: a[0].toUpperCase() + a.slice(1), kind: 'presence', params: {subject: a}, colour: c, ...SEEN})),
     cams: [1, 2, 3, 4].map(i => ['feed-' + i, 'Test photos ' + i, 'media/wild' + i + '.mp4']) }
 };
 const CLASS_COLOURS = [SAND, CREAM, PLUM, AMBER];
