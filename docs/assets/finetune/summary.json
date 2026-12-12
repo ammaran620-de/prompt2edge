@@ -1,0 +1,11 @@
+{
+  "epochs_run": 6,
+  "best_epoch": 3,
+  "best_val_map50": 0.91568,
+  "best_val_map50_95": 0.74258,
+  "last_val_map50": 0.89549,
+  "baseline_val_map50": 0.8957,
+  "loss_gap_at_best": -0.1392,
+  "loss_gap_at_last": 0.0214,
+  "val_loss_rising_at_end": false
+}

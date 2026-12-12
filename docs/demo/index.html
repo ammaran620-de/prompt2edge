@@ -182,10 +182,11 @@ async function pickBackend() {
 }
 // Before trusting the graphics card, run one known image and compare with the CPU result (media/check.json).
 async function gpuAgrees(sess, file) {
-  const name = file.split('/').pop().replace('.onnx', ''), wild = name == 'wildlife', size = wild ? 512 : 640;
+  const name = file.split('/').pop().replace('.onnx', ''), wild = name == 'wildlife';
+  const model = Object.values(SYSTEMS).flatMap(T => Object.values(T.models).map(m => [m, T])).find(([m]) => m.file == file), size = model[0].size || model[1].size;
   const conf = wild ? SYSTEMS.wildlife.models.standard.conf : name == 'safety' ? SYSTEMS.safety.models.accurate.conf : SYSTEMS.safety.models.fast.conf;
   CHECK = CHECK || await (await fetch('media/check.json')).json();
-  const img = new Image(); img.src = 'media/check_' + (wild ? 'wild' : 'site') + '.png'; await img.decode();
+  const img = new Image(); img.src = 'media/check_' + (wild ? 'wild' : 'site') + (size == 768 ? '768' : '') + '.png'; await img.decode();
   const c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently: true}), lb = P2E.letterbox(img.width, img.height, size);
   c.width = c.height = size; x.fillStyle = 'rgb(114,114,114)'; x.fillRect(0, 0, size, size); x.drawImage(img, lb.left, lb.top);
   const out = (await sess.run({images: new ort.Tensor('float32', P2E.toInput(x.getImageData(0, 0, size, size).data, size), [1, 3, size, size])})).output0;
@@ -210,14 +211,15 @@ async function session(file) {
 }
 // run the model on a region of an image source, letterboxed into the model input; boxes come back in source pixels
 async function detect(S, src, region, conf) {
-  const lb = P2E.letterbox(region.w, region.h, S.size);
-  work.width = work.height = S.size;
-  wctx.fillStyle = 'rgb(114,114,114)'; wctx.fillRect(0, 0, S.size, S.size);
+  const size = M(S).size || S.size;
+  const lb = P2E.letterbox(region.w, region.h, size);
+  work.width = work.height = size;
+  wctx.fillStyle = 'rgb(114,114,114)'; wctx.fillRect(0, 0, size, size);
   wctx.drawImage(src, region.x, region.y, region.w, region.h, lb.left, lb.top, lb.nw, lb.nh);
-  const pixels = wctx.getImageData(0, 0, S.size, S.size).data;
+  const pixels = wctx.getImageData(0, 0, size, size).data;
   const sess = await session(M(S).file);
   const t0 = performance.now();
-  const out = (await sess.run({images: new ort.Tensor('float32', P2E.toInput(pixels, S.size), [1, 3, S.size, S.size])})).output0;
+  const out = (await sess.run({images: new ort.Tensor('float32', P2E.toInput(pixels, size), [1, 3, size, size])})).output0;
   const ms = performance.now() - t0;
   const dets = P2E.toFrame(P2E.decode(out.data, out.dims[1] - 4, out.dims[2], conf, 0.6), lb, region.w, region.h)
     .map(d => ({...d, box: [d.box[0] + region.x, d.box[1] + region.y, d.box[2] + region.x, d.box[3] + region.y]}));

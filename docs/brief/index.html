@@ -1,0 +1,84 @@
+<!doctype html><html lang=en><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>Prompt2Edge in one page: results and how to test it</title>
+<meta name=description content="What Prompt2Edge does, what was measured, and how a site can test it on its own cameras.">
+<style>
+:root{--ink:#14161a;--muted:#5b6270;--line:#e3e6eb;--accent:#0b6e4f;--bg:#f6f7f9}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:#fff}
+.wrap{max-width:900px;margin:0 auto;padding:0 24px}
+header{background:#0f1115;color:#fff;padding:40px 0 30px}h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 12px}
+header p{color:#c9ced8;font-size:18px;margin:0 0 18px;max-width:720px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}.btn{display:inline-block;padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}
+.btn.p{background:#7be0b5;color:#0f1115}.btn.s{border:1px solid #3a404c;color:#e7e9ee}
+section{padding:30px 0;border-bottom:1px solid var(--line)}h2{font-size:22px;margin:0 0 12px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--bg)}
+.muted{color:var(--muted);font-size:14px}a{color:var(--accent)}li{margin:4px 0}
+img{max-width:100%;border:1px solid var(--line);border-radius:8px}
+</style></head><body>
+<header><div class=wrap>
+<h1>Prompt2Edge in one page</h1>
+<p>Hard hat, vest and forklift alerts from the CCTV cameras a site already has. It runs on an ordinary CPU on site, with no cloud and no GPU, and retrains on a new site's own photos with one command.</p>
+<div class=btns><a class="btn p" href="../demo/">Open the live demo</a><a class="btn s" href="../">Full project page</a><a class="btn s" href="https://github.com/ammaran620-de/prompt2edge">Code</a></div>
+</div></header>
+<main class=wrap>
+
+<section><h2>What a site gets</h2>
+<ul>
+<li>Alerts when a person in view has no hard hat, no vest, or stands too close to a forklift, with a snapshot of each one.</li>
+<li>A video wall for the control room, alert history, per-camera settings and zones.</li>
+<li>Every alert is checked twice: once on the full frame, then again on a zoomed crop around the person before it is raised.</li>
+<li>Shadow mode for the first weeks, so alerts are logged and reviewed before anyone is notified.</li>
+<li>The same system runs other detectors: a wildlife-camera model was trained with the same one command and runs in the same dashboard.</li>
+</ul></section>
+
+<section><h2>Measured results</h2>
+<p>All numbers were measured on data the model never trained on. Nothing was tuned on the test sets.</p>
+<div class=tw><table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Detection accuracy, accurate model (YOLO26m), 200 held-out construction images</td><td>92.0% mAP@50 (installed INT8 model); 91.7% for the full-precision copy in the browser demo</td></tr>
+<tr><td>Alert precision on the same 200 images</td><td>88% of no-hard-hat alerts and 85% of no-vest alerts are real violations</td></tr>
+<tr><td>Real video, everyone compliant (gate camera)</td><td>0 false alarms over the whole clip</td></tr>
+<tr><td>Real video, nobody in PPE (hall and corridor)</td><td>18 of 18 alerts right; 18 of 26 violations caught (people walking quickly through the edge of the frame are the misses)</td></tr>
+<tr><td>Held-out labelled photos on a camera feed</td><td>16 of 19 alerts right; 16 of 21 labelled violations caught</td></tr>
+<tr><td>Cameras per 4-core CPU at 5 checks a second</td><td>8 with the default model, 4 with the accurate model</td></tr>
+<tr><td>Wildlife model, trained with the same command, 216 held-out photos</td><td>97.0% mAP@50; 50 of 50 sightings right in the demo</td></tr>
+</table></div>
+<p class=muted>Real-video counts come from the browser demo's own detection code run over every frame the system checks (5 per second of video), with the hand counts in the repository. Server run on the same clips: 34 of 36 alerts right.</p>
+</section>
+
+<section id=accuracy><h2>Accuracy work, December 12</h2>
+<p>One fine-tuning run of the accurate model at a larger input (768 px instead of 640) so small hard hats get more pixels. Validation after every epoch, a checkpoint after every epoch, early stop after 3 epochs with no gain. It stopped after epoch 6 and kept epoch 3.</p>
+<div class=tw><table>
+<tr><th></th><th>Current model (640 px)</th><th>Fine-tuned (768 px)</th></tr>
+<tr><td>Validation, 80 held-in images, mAP@50</td><td>89.6%</td><td>91.6%</td></tr>
+<tr><td>Test, 200 held-out images, mAP@50</td><td>91.7%</td><td>91.7%</td></tr>
+<tr><td>Test, hard hat AP50</td><td>90.3%</td><td>92.3%</td></tr>
+<tr><td>Test, vest AP50</td><td>95.1%</td><td>95.9%</td></tr>
+<tr><td>Test, forklift AP50 (73 forklifts)</td><td>83.9%</td><td>80.8%</td></tr>
+<tr><td>Compute per frame</td><td>1x</td><td>about 1.4x</td></tr>
+</table></div>
+<p>Hard hats and vests got better, forklifts got worse, and the overall score on the test set is the same. The live system keeps the current model; the fine-tuned one is saved and can be switched in. The training and validation losses fell together with no rising validation loss, so there was no sign of overfitting.</p>
+<img src="../assets/finetune/curves.png" alt="Training and validation loss and validation accuracy per epoch">
+<p class=muted>Both models scored in full precision with the same code (mAP@50-95: 73.6% current, 73.8% fine-tuned). The test set was scored once for the fine-tuned model, after it was chosen on validation.</p>
+</section>
+
+<section><h2>How a firm can test it on its own cameras</h2>
+<ol>
+<li>Open the live demo on a laptop: the detection runs on the laptop itself, nothing is uploaded.</li>
+<li>Share 100 to 200 frames from your own cameras, or let the system run in shadow mode on one camera for a few days.</li>
+<li>We label those frames, retrain with <code>p2e build</code>, and report precision and recall on frames from your cameras that the model never saw.</li>
+<li>Go live only when the numbers on your own footage are good enough for you.</li>
+</ol>
+<p class=muted>Accuracy on one site's footage after this step is what decides a rollout. The public test set above shows the starting point, not the result on your cameras.</p>
+</section>
+
+<section><h2>Limits, stated plainly</h2>
+<ul>
+<li>Very small or distant workers (a few pixels tall) are where most misses and wrong alerts happen.</li>
+<li>The browser demo is for trying the system. On a phone or a laptop without a graphics card the accurate model checks a frame every one to three seconds, so the videos play slowly; tap one camera to check only that one.</li>
+<li>The public training data is about 700 labelled photos. More photos from real sites, especially the client's own, are the main way to raise accuracy further.</li>
+</ul></section>
+
+<p class=muted style="padding:20px 0">Prompt2Edge. Data: Ultralytics Construction-PPE and African Wildlife (CC BY 4.0), Intel sample videos (CC BY 4.0).</p>
+</main></body></html>
