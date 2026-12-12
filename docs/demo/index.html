@@ -51,7 +51,7 @@ p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font
 #go{margin-top:14px;background:var(--text);color:var(--bg);border:0;border-radius:12px;padding:14px 28px;font:700 18px system-ui,sans-serif;cursor:pointer}
 #go:disabled{opacity:.6;cursor:wait}#lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:10;cursor:zoom-out}#lb img{max-width:94vw;max-height:88vh;border-radius:8px}
 @media(max-width:1100px){.wall{grid-template-columns:1fr}}
-@media(max-width:700px){.grid{grid-template-columns:1fr}header{padding:12px 16px}nav,main{padding-left:16px;padding-right:16px}#clock{font-size:17px}.kpi b{font-size:28px}}
+@media(max-width:700px){.pill{white-space:normal}.grid{grid-template-columns:1fr}header{padding:12px 16px}nav,main{padding-left:16px;padding-right:16px}#clock{font-size:17px}.kpi b{font-size:28px}}
 </style></head><body>
 <header><h1>Prompt2Edge</h1><div class=seg id=seg><button data-s=safety class=on>Site safety</button><button data-s=wildlife>Wildlife cameras</button></div>
 <span class="pill ok" id=p-cams>4 of 4 cameras online</span><span class="pill warn">Browser demo</span><select id=msel style="background:#262421;color:#f2ead8;border:1px solid #3e3a34;border-radius:8px;padding:4px 8px;font-size:14px"><option value=accurate>Accurate model (YOLO26m)</option><option value=fast>Fast model (YOLO26s)</option></select><span class=pill id=p-model></span><span id=clock></span></header>
@@ -142,7 +142,8 @@ function buildGrid() {
       c.el.innerHTML = '<div class=top><b><i class=dot></i>' + esc(c.name) + '</b><span class=info></span></div><div class="frame idle"><video muted playsinline preload=auto></video><canvas width=640 height=360></canvas><div class=badge></div></div>';
       c.video = c.el.querySelector('video'); c.video.src = c.src; c.canvas = c.el.querySelector('canvas'); c.frame = c.el.querySelector('.frame');
       c.el.querySelector('.badge').textContent = S.event == 'alert' ? 'Violation' : 'Sighting';
-      c.frame.onclick = () => { const T = SYSTEMS[active]; T.focus = T.focus == c.id ? null : c.id; T.cams.forEach(x => x.el && x.el.classList.toggle('paused', !!T.focus && x.id != T.focus)); };
+      c.el.style.cursor = 'pointer'; c.el.title = 'Tap to check only this camera';
+      c.el.onclick = () => { const T = SYSTEMS[active]; T.focus = T.focus == c.id ? null : c.id; T.cams.forEach(x => x.el && x.el.classList.toggle('paused', !!T.focus && x.id != T.focus)); };
     }
     $('grid').appendChild(c.el);
   }
