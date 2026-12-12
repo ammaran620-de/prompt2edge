@@ -53,7 +53,7 @@ p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font
 @media(max-width:700px){.grid{grid-template-columns:1fr}header{padding:12px 16px}nav,main{padding-left:16px;padding-right:16px}#clock{font-size:17px}.kpi b{font-size:28px}}
 </style></head><body>
 <header><h1>Prompt2Edge</h1><div class=seg id=seg><button data-s=safety class=on>Site safety</button><button data-s=wildlife>Wildlife cameras</button></div>
-<span class="pill ok" id=p-cams>4 of 4 cameras online</span><span class="pill warn">Browser demo</span><span class=pill id=p-model></span><span id=clock></span></header>
+<span class="pill ok" id=p-cams>4 of 4 cameras online</span><span class="pill warn">Browser demo</span><select id=msel style="background:#262421;color:#f2ead8;border:1px solid #3e3a34;border-radius:8px;padding:4px 8px;font-size:14px"><option value=accurate>Accurate model (YOLO26m)</option><option value=fast>Fast model (YOLO26s)</option></select><span class=pill id=p-model></span><span id=clock></span></header>
 <nav id=nav><button data-v=wall class=on>Video wall</button><button data-v=events id=nav-ev>Alerts</button><button data-v=card>Model card</button><button data-v=about>About this demo</button></nav>
 <main>
 <section class="view on" id=v-wall><div class=wall><div class=grid id=grid></div>
@@ -73,7 +73,7 @@ p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font
 </div></section>
 </main>
 <div id=start><div><h2>Prompt2Edge, live in your browser</h2>
-<p>Two camera systems behind one toggle: site safety (hard hats, vests, forklifts) and wildlife cameras. The detection runs on this device, so the first start downloads about 13 MB.</p>
+<p>Two camera systems behind one toggle: site safety (hard hats, vests, forklifts) and wildlife cameras. The detection runs on this device with full-precision models, so the first start downloads about 90 MB. Accuracy comes first: on a slow device the cameras play slower, but no frame the system should check is skipped.</p>
 <button id=go>Start the demo</button><p id=status></p></div></div>
 <div id=lb><img alt=""></div>
 <pre id=dbg style="display:none;white-space:pre-wrap;font-size:12px;color:#b8ad99;padding:0 28px 30px"></pre>
@@ -84,7 +84,7 @@ if (!window.crossOriginIsolated && 'serviceWorker' in navigator && !sessionStora
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => location.reload()).catch(() => {});
 }
 </script>
-<script src="ort/ort.wasm.min.js"></script>
+<script src="ort/ort.webgpu.min.js"></script>
 <script src="core.js"></script>
 <script>
 'use strict';
@@ -95,28 +95,36 @@ const fmt = (d, opt) => new Intl.DateTimeFormat('en-GB', Object.assign({timeZone
 const zoneShort = (() => { if (TZ == 'Asia/Karachi') return 'PKT'; try { return new Intl.DateTimeFormat('en-GB', {timeZone: TZ, timeZoneName: 'short'}).formatToParts(new Date()).find(p => p.type == 'timeZoneName').value; } catch (e) { return TZ; } })();
 $('tzname').textContent = TZ + ' (' + zoneShort + ')';
 const RED = '#e5484d', AMBER = '#e0a33a', PLUM = '#be96c8', SLATE = '#8caac8', SAND = '#d6b282', CREAM = '#f2ead8', GREY = '#bab2aa', CHAR = '#1c1b19';
-const RULE3 = {min_frames: 3, window: 5, cooldown_s: 30};
+const RULES = {min_frames: 3, window: 5, cooldown_s: 30};
 const SYSTEMS = {
-  safety: { title: 'Site safety', model: 'weights/safety.onnx', modelName: 'YOLO26s INT8', size: 640, subject: ['person', 'people'], event: 'alert',
-    classes: ['person', 'helmet', 'vest', 'forklift'], conf: [0.6, 0.35, 0.25, 0.35],
-    rules: [{name: 'no_helmet', label: 'No hard hat', kind: 'missing_item', params: {subject: 'person', item: 'helmet', region: 'top', min_overlap: 0.2}, colour: RED, ...RULE3},
-            {name: 'no_vest', label: 'No vest', kind: 'missing_item', params: {subject: 'person', item: 'vest', region: 'torso', min_overlap: 0.2}, colour: AMBER, ...RULE3},
-            {name: 'person_near_forklift', label: 'Near forklift', kind: 'proximity', params: {subject: 'person', other: 'forklift', max_gap_heights: 0.5, skip_inside: 0.6}, colour: PLUM, ...RULE3}],
-    cams: [['gate', 'Gate · worker zone', 'media/gate.mp4'], ['hall', 'Entry hall', 'media/hall.mp4'], ['corridor', 'Corridor', 'media/corridor.mp4'], ['photos', 'Test photos · labelled', 'media/photos.mp4']],
-    note: 'In this browser: 3 of 5 checks, no second look' },
-  wildlife: { title: 'Wildlife cameras', model: 'weights/wildlife.onnx', modelName: 'wildlife v1 INT8', size: 512, subject: ['animal', 'animals'], event: 'sighting',
-    classes: ['buffalo', 'elephant', 'rhino', 'zebra'], conf: [0.35, 0.35, 0.35, 0.35],
-    rules: [['elephant', AMBER], ['rhino', PLUM], ['buffalo', SLATE], ['zebra', SAND]].map(([a, c]) => ({name: a + '_seen', label: a[0].toUpperCase() + a.slice(1), kind: 'presence', params: {subject: a}, colour: c, ...RULE3})),
-    cams: [1, 2, 3, 4].map(i => ['feed-' + i, 'Test photos ' + i, 'media/wild' + i + '.mp4']),
-    note: 'Test score 96.4% mAP@50 on 216 photos (this browser model)' }
+  safety: { title: 'Site safety', size: 640, step: 0.4, subject: ['person', 'people'], event: 'alert', classes: ['person', 'helmet', 'vest', 'forklift'],
+    models: { accurate: {file: 'weights/safety.onnx', name: 'YOLO26m, full precision', short: 'Accurate (YOLO26m)', conf: [0.6, 0.25, 0.2, 0.35], score: '91.7% mAP@50 on 200 test images', mb: 82},
+              fast: {file: 'weights/safety_fast.onnx', name: 'YOLO26s, full precision', short: 'Fast (YOLO26s)', conf: [0.6, 0.35, 0.25, 0.35], score: '89.8% mAP@50 on 200 test images', mb: 38} },
+    model: 'accurate', verify: true,
+    rules: [{name: 'no_helmet', label: 'No hard hat', kind: 'missing_item', params: {subject: 'person', item: 'helmet', region: 'top', min_overlap: 0.2}, colour: RED, ...RULES},
+            {name: 'no_vest', label: 'No vest', kind: 'missing_item', params: {subject: 'person', item: 'vest', region: 'torso', min_overlap: 0.2}, colour: AMBER, ...RULES},
+            {name: 'person_near_forklift', label: 'Near forklift', kind: 'proximity', params: {subject: 'person', other: 'forklift', max_gap_heights: 0.5, skip_inside: 0.6}, colour: PLUM, ...RULES}],
+    cams: [['gate', 'Gate · worker zone', 'media/gate.mp4'], ['hall', 'Entry hall', 'media/hall.mp4'], ['corridor', 'Corridor', 'media/corridor.mp4'], ['photos', 'Test photos · labelled', 'media/photos.mp4']] },
+  wildlife: { title: 'Wildlife cameras', size: 512, step: 0.5, subject: ['animal', 'animals'], event: 'sighting', classes: ['buffalo', 'elephant', 'rhino', 'zebra'],
+    models: { standard: {file: 'weights/wildlife.onnx', name: 'wildlife v1, full precision', short: 'wildlife v1', conf: [0.35, 0.35, 0.35, 0.35], score: '96.8% mAP@50 on 216 test photos', mb: 10} },
+    model: 'standard', verify: false,
+    rules: [['elephant', AMBER], ['rhino', PLUM], ['buffalo', SLATE], ['zebra', SAND]].map(([a, c]) => ({name: a + '_seen', label: a[0].toUpperCase() + a.slice(1), kind: 'presence', params: {subject: a}, colour: c, ...RULES})),
+    cams: [1, 2, 3, 4].map(i => ['feed-' + i, 'Test photos ' + i, 'media/wild' + i + '.mp4']) }
 };
 const CLASS_COLOURS = [SAND, CREAM, PLUM, AMBER];
-let active = 'safety', view = 'wall', ruleFilter = 'all', nextEvent = 1, started = false;
+let active = 'safety', view = 'wall', ruleFilter = 'all', nextEvent = 1, started = false, gen = 0;
+const sessions = {};
 
-for (const [key, S] of Object.entries(SYSTEMS)) {
-  S.key = key; S.events = []; S.times = []; S.rr = 0;
-  S.cams = S.cams.map(([id, name, src]) => ({id, name, src, tracker: new P2E.Tracker(0.1, 4, 1), rules: new P2E.Rules(S), dets: [], tracks: [], now: 0, alertUntil: new Map(), checks: [], count: 0, events: 0}));
+function resetSystem(S) {
+  S.events = []; S.times = []; S.rr = 0; S.checked = 0; S.rejected = 0;
+  for (const c of S.cams) { c.tracker = new P2E.Tracker(0.1, 4, 1); c.rules = new P2E.Rules(S); c.tracks = []; c.dets = []; c.alertUntil = new Map(); c.events = 0; c.t = 0; c.vclock = 0; }
 }
+for (const [key, S] of Object.entries(SYSTEMS)) {
+  S.key = key;
+  S.cams = S.cams.map(([id, name, src]) => ({id, name, src}));
+  resetSystem(S);
+}
+const M = S => S.models[S.model];
 
 function buildGrid() {
   const S = SYSTEMS[active];
@@ -124,7 +132,7 @@ function buildGrid() {
   for (const c of S.cams) {
     if (!c.el) {
       c.el = document.createElement('div'); c.el.className = 'tile';
-      c.el.innerHTML = '<div class=top><b><i class=dot></i>' + esc(c.name) + '</b><span class=info></span></div><div class="frame idle"><video muted playsinline loop preload=auto></video><canvas width=640 height=360></canvas><div class=badge></div></div>';
+      c.el.innerHTML = '<div class=top><b><i class=dot></i>' + esc(c.name) + '</b><span class=info></span></div><div class="frame idle"><video muted playsinline preload=auto></video><canvas width=640 height=360></canvas><div class=badge></div></div>';
       c.video = c.el.querySelector('video'); c.video.src = c.src; c.canvas = c.el.querySelector('canvas'); c.frame = c.el.querySelector('.frame');
       c.el.querySelector('.badge').textContent = S.event == 'alert' ? 'Violation' : 'Sighting';
     }
@@ -132,63 +140,101 @@ function buildGrid() {
   }
 }
 function setSystem(key) {
-  if (SYSTEMS[active].cams[0].video) SYSTEMS[active].cams.forEach(c => c.video.pause());
-  active = key; ruleFilter = 'all';
+  active = key; ruleFilter = 'all'; gen++;
   document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.s == key));
   const S = SYSTEMS[key];
   $('nav-ev').textContent = S.event == 'alert' ? 'Alerts' : 'Sightings'; $('latest-h').textContent = 'Latest ' + S.event + 's';
-  $('p-model').textContent = 'Model ' + S.modelName;
+  $('msel').style.display = Object.keys(S.models).length > 1 ? '' : 'none';
   document.title = 'Prompt2Edge · ' + S.title.toLowerCase() + ' · live demo';
-  buildGrid(); if (started) S.cams.forEach(c => c.video.play().catch(() => {}));
-  renderSide(); renderEvents(); renderCard();
+  buildGrid(); modelPill(); renderSide(); renderEvents(); renderCard();
 }
+function modelPill() { const S = SYSTEMS[active], m = M(S), sess = sessions[m.file];
+  let t = 'Model ' + m.short;
+  if (S.times.length) { const med = S.times.slice().sort((a, b) => a - b)[S.times.length >> 1]; t += ' · ' + Math.round(med) + ' ms per frame here (' + (sess && sess.ep || 'wasm') + ')'; }
+  $('p-model').textContent = t; }
 $('seg').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.s != active) setSystem(b.dataset.s); };
+$('msel').onchange = e => { const S = SYSTEMS.safety; S.model = e.target.value; resetSystem(S); S.cams.forEach(c => c.frame && c.frame.classList.add('idle')); gen++; modelPill(); renderSide(); renderEvents(); renderCard(); };
 $('nav').onclick = e => { const v = e.target.dataset.v; if (!v) return; view = v;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v == v));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id == 'v-' + v));
   if (v == 'events') renderEvents(); if (v == 'card') renderCard(); };
 
-// ---------- detection loop ----------
+// ---------- detection ----------
 const work = document.createElement('canvas'), wctx = work.getContext('2d', {willReadFrequently: true});
 const snapC = document.createElement('canvas'), sctx = snapC.getContext('2d');
-async function loadModel(S) {
-  if (!S.loading) {
-    if (!started) $('status').textContent = 'Downloading the ' + S.title.toLowerCase() + ' model…';
-    S.loading = ort.InferenceSession.create(S.model, {executionProviders: ['wasm'], graphOptimizationLevel: 'all'})
-      .then(sess => (S.session = sess)).catch(e => { S.loading = null; throw e; });
+async function session(file) {
+  if (!sessions[file]) {
+    sessions[file] = (async () => {
+      if (navigator.gpu) {
+        try { const s = await ort.InferenceSession.create(file, {executionProviders: ['webgpu'], graphOptimizationLevel: 'all'}); s.ep = 'WebGPU'; return s; } catch (e) { console.warn('WebGPU unavailable, using the CPU', e); }
+      }
+      const s = await ort.InferenceSession.create(file, {executionProviders: ['wasm'], graphOptimizationLevel: 'all'}); s.ep = 'CPU, ' + ort.env.wasm.numThreads + (ort.env.wasm.numThreads > 1 ? ' threads' : ' thread'); return s;
+    })().catch(e => { delete sessions[file]; throw e; });
   }
-  return S.loading;
+  const s = await sessions[file]; sessions[file].ep = s.ep; return s;
 }
-async function step() {
-  const S = SYSTEMS[active], ready = S.cams.filter(c => c.video && c.video.readyState >= 2 && c.video.videoWidth);
-  if (!ready.length) return false;
-  const c = ready[S.rr++ % ready.length], v = c.video, vw = v.videoWidth, vh = v.videoHeight;
-  const lb = P2E.letterbox(vw, vh, S.size);
+// run the model on a region of an image source, letterboxed into the model input; boxes come back in source pixels
+async function detect(S, src, region, conf) {
+  const lb = P2E.letterbox(region.w, region.h, S.size);
   work.width = work.height = S.size;
   wctx.fillStyle = 'rgb(114,114,114)'; wctx.fillRect(0, 0, S.size, S.size);
-  wctx.drawImage(v, lb.left, lb.top, lb.nw, lb.nh);
-  snapC.width = vw; snapC.height = vh; sctx.drawImage(v, 0, 0, vw, vh);
+  wctx.drawImage(src, region.x, region.y, region.w, region.h, lb.left, lb.top, lb.nw, lb.nh);
   const pixels = wctx.getImageData(0, 0, S.size, S.size).data;
+  const sess = await session(M(S).file);
   const t0 = performance.now();
-  const out = (await S.session.run({images: new ort.Tensor('float32', P2E.toInput(pixels, S.size), [1, 3, S.size, S.size])})).output0;
+  const out = (await sess.run({images: new ort.Tensor('float32', P2E.toInput(pixels, S.size), [1, 3, S.size, S.size])})).output0;
   const ms = performance.now() - t0;
-  S.times.push(ms); if (S.times.length > 30) S.times.shift();
-  const dets = P2E.toFrame(P2E.decode(out.data, out.dims[1] - 4, out.dims[2], S.conf, 0.6), lb, vw, vh);
-  const now = Date.now();
-  // Subjects (people, animals) are tracked across checks so each keeps an id for the rules. Gear and forklifts are
-  // judged on the checked frame itself: at a check every second or two, small moving boxes rarely overlap their last place.
+  const dets = P2E.toFrame(P2E.decode(out.data, out.dims[1] - 4, out.dims[2], conf, 0.6), lb, region.w, region.h)
+    .map(d => ({...d, box: [d.box[0] + region.x, d.box[1] + region.y, d.box[2] + region.x, d.box[3] + region.y]}));
+  return {dets, ms};
+}
+function seek(v, t) {
+  return new Promise(res => {
+    let done = false; const fin = () => { if (!done) { done = true; v.removeEventListener('seeked', fin); res(); } };
+    v.addEventListener('seeked', fin); v.currentTime = t; setTimeout(fin, 4000);
+  });
+}
+// One check: step this camera's video to its next frame, detect, track, apply the rules, second look, draw.
+async function step() {
+  const S = SYSTEMS[active], myGen = gen;
+  const ready = S.cams.filter(c => c.video && c.video.readyState >= 1 && c.video.duration);
+  if (!ready.length) return false;
+  const c = ready[S.rr++ % ready.length], v = c.video;
+  if (c.t > v.duration - 0.05) c.t = 0;
+  await seek(v, c.t);
+  if (myGen != gen || !v.videoWidth) return true;
+  const vw = v.videoWidth, vh = v.videoHeight;
+  snapC.width = vw; snapC.height = vh; sctx.drawImage(v, 0, 0, vw, vh);
+  const {dets, ms} = await detect(S, snapC, {x: 0, y: 0, w: vw, h: vh}, M(S).conf);
+  if (myGen != gen) return true;
+  S.times.push(ms); if (S.times.length > 20) S.times.shift();
+  const now = c.vclock * 1000;
+  // Subjects keep an id across checks for the rules; gear and forklifts are judged on this frame.
   const subjects = new Set(S.rules.map(r => S.classes.indexOf(r.params.subject)));
   const tracked = c.tracker.update(dets.filter(d => subjects.has(d.cls)));
   c.tracks = tracked.concat(dets.filter(d => !subjects.has(d.cls)).map(d => ({id: -1, cls: d.cls, box: d.box, score: d.score})));
-  c.dets = dets; c.vt = v.currentTime;
-  c.checks.push(now); c.checks = c.checks.filter(t => now - t < 10000);
-  for (const cand of c.rules.update(c.tracks, now)) raise(S, c, cand, vw, vh);
-  for (const [k, v2] of c.alertUntil) if (v2.until < now) c.alertUntil.delete(k);
+  c.dets = dets; c.vt = c.t;
+  for (const cand of c.rules.update(c.tracks, now)) {
+    if (S.verify && !(await secondLook(S, c, cand))) { c.rules.reject(cand, now); continue; }
+    raise(S, c, cand, vw, vh, now);
+  }
+  for (const [k, a] of c.alertUntil) if (a.until < now) c.alertUntil.delete(k);
   draw(S, c, vw, vh, now);
+  c.t += S.step; c.vclock += S.step;
   return true;
 }
-function raise(S, c, cand, vw, vh) {
-  const t = cand.track, prev = c.alertUntil.get(t.id), now = Date.now();
+// The server's zoomed second look: re-detect on a crop around the person (all classes from 0.15) and re-apply the rule.
+async function secondLook(S, c, cand) {
+  S.checked++;
+  const others = cand.rule.kind == 'proximity' ? c.tracks.filter(t => S.classes[t.cls] == cand.rule.params.other).map(t => t.box) : [];
+  const region = P2E.cropRegion(cand.track.box, others, snapC.width, snapC.height, 0.25);
+  const {dets} = await detect(S, snapC, region, S.classes.map(() => 0.15));
+  const still = P2E.violates(cand.rule, S.classes, cand.track, dets.concat([cand.track]));
+  if (!still) S.rejected++;
+  return still;
+}
+function raise(S, c, cand, vw, vh, now) {
+  const t = cand.track, prev = c.alertUntil.get(t.id);
   c.alertUntil.set(t.id, {rules: prev && prev.until >= now ? [...new Set(prev.rules.concat(cand.rule.name))] : [cand.rule.name], until: now + 3000});
   const snap = document.createElement('canvas'); snap.width = 480; snap.height = Math.round(480 * vh / vw);
   const g = snap.getContext('2d'), k = 480 / vw; g.drawImage(snapC, 0, 0, snap.width, snap.height);
@@ -196,7 +242,7 @@ function raise(S, c, cand, vw, vh) {
   const b = t.box.map(x => x * k); g.lineWidth = 3; g.strokeStyle = colour; g.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
   label(g, cand.rule.label.toUpperCase(), b[0], b[1], colour, S.key == 'safety' ? '#fff' : CHAR, 1);
   c.events++;
-  S.events.unshift({id: nextEvent++, cam: c.id, camName: c.name, rule: cand.rule.name, label: cand.rule.label, colour: cand.rule.colour, track: t.id, at: new Date(now), snap: snap.toDataURL('image/jpeg', 0.82), review: 'open'});
+  S.events.unshift({id: nextEvent++, cam: c.id, camName: c.name, rule: cand.rule.name, label: cand.rule.label, colour: cand.rule.colour, track: t.id, at: new Date(), vt: c.t, snap: snap.toDataURL('image/jpeg', 0.82), review: 'open'});
   if (S.events.length > 300) S.events.pop();
   renderSide(); if (view == 'events') renderEvents();
 }
@@ -206,14 +252,14 @@ function label(g, text, x, y, bg, fg, k) {
   x = Math.max(0, Math.min(x, g.canvas ? g.canvas.width - w : x));
   g.fillStyle = bg; g.fillRect(x, ty - h, w, h); g.fillStyle = fg; g.fillText(text, x + 5 * k, ty - 5 * k);
 }
-function draw(S, c, vw, vh) {
+function draw(S, c, vw, vh, now) {
   const cv = c.canvas; if (cv.width != vw) { cv.width = vw; cv.height = vh; }
-  const g = cv.getContext('2d'), k = Math.max(1, vw / 640); g.drawImage(snapC, 0, 0, vw, vh); g.lineWidth = 2 * k;
-  const names = S.classes, items = n => c.tracks.filter(t => names[t.cls] == n).map(t => t.box);
+  const g = cv.getContext('2d'), k = Math.max(1, vw / 640); g.drawImage(snapC, 0, 0, vw, vh);
+  const names = S.classes;
   let alerting = false, subjects = 0;
-  const order = c.tracks.slice().sort((a, b) => (names[a.cls] == 'person') - (names[b.cls] == 'person')); // people last, labels on top
+  const order = c.tracks.slice().sort((a, b) => (names[a.cls] == 'person') - (names[b.cls] == 'person'));
   for (const t of order) {
-    const [x1, y1, x2, y2] = t.box, name = names[t.cls], bad = c.alertUntil.get(t.id);
+    const [x1, y1, x2, y2] = t.box, name = names[t.cls], bad = t.id > 0 ? c.alertUntil.get(t.id) : null;
     if (S.key == 'safety') {
       if (name == 'person') {
         subjects++;
@@ -223,25 +269,23 @@ function draw(S, c, vw, vh) {
         const txt = bad ? bad.rules.map(r => S.rules.find(q => q.name == r).label.toUpperCase()).join(' + ') : missing ? 'CHECKING' : 'OK';
         label(g, txt, x1, y1 - 2, col, bad ? '#fff' : CHAR, k); if (bad) alerting = true;
       } else if (name == 'forklift') { g.strokeStyle = GREY; g.lineWidth = 2 * k; g.strokeRect(x1, y1, x2 - x1, y2 - y1); label(g, 'forklift', x1, y1 - 2, GREY, CHAR, k); }
-      else { g.strokeStyle = SAND; g.lineWidth = 1 * k; g.strokeRect(x1, y1, x2 - x1, y2 - y1); }
+      else { g.strokeStyle = SAND; g.lineWidth = 1.5 * k; g.strokeRect(x1, y1, x2 - x1, y2 - y1); }
     } else {
       subjects++; const col = CLASS_COLOURS[t.cls % 4];
       g.strokeStyle = col; g.lineWidth = (bad ? 3 : 2) * k; g.strokeRect(x1, y1, x2 - x1, y2 - y1); label(g, name.toUpperCase(), x1, y1 - 2, col, CHAR, k);
       if (bad) alerting = true;
     }
   }
-  c.count = subjects; c.frame.classList.remove('idle');
+  c.frame.classList.remove('idle');
   c.frame.classList.toggle('alert', alerting && S.key == 'safety'); c.frame.classList.toggle('sight', alerting && S.key != 'safety');
-  const fps = c.checks.length / 10;
-  c.el.querySelector('.info').textContent = subjects + ' ' + (subjects == 1 ? S.subject[0] : S.subject[1]) + ' · ' + c.events + ' ' + S.event + (c.events == 1 ? '' : 's') + ' · ' + fps.toFixed(1) + ' checks/s';
+  c.el.querySelector('.info').textContent = subjects + ' ' + (subjects == 1 ? S.subject[0] : S.subject[1]) + ' · ' + c.events + ' ' + S.event + (c.events == 1 ? '' : 's') + ' · video ' + Math.floor(c.t) + ' s';
 }
 async function loop() {
   for (;;) {
     let did = false;
-    try { await loadModel(SYSTEMS[active]); did = await step(); } catch (e) { console.error(e); $('status').textContent = 'Error: ' + e.message; }
-    const S = SYSTEMS[active];
-    if (S.times.length) { const m = S.times.slice().sort((a, b) => a - b)[S.times.length >> 1]; $('p-model').textContent = 'Model ' + S.modelName + ' · ' + Math.round(m) + ' ms per frame here'; }
-    await new Promise(r => did ? requestAnimationFrame(() => setTimeout(r, 0)) : setTimeout(r, 200));
+    try { did = await step(); } catch (e) { console.error(e); $('status').textContent = 'Error: ' + e.message; }
+    modelPill();
+    await new Promise(r => did ? setTimeout(r, 0) : setTimeout(r, 200));
   }
 }
 
@@ -250,7 +294,7 @@ function renderSide() {
   const S = SYSTEMS[active], ev = S.events, r = S.rules;
   const kp = [[ev.length, S.event + 's', CREAM], ...r.slice(0, 2).map(q => [ev.filter(e => e.rule == q.name).length, q.label.toLowerCase(), q.colour])];
   $('kpis').innerHTML = kp.map(([n, l, col]) => '<div class=kpi><b style="color:' + col + '">' + n + '</b><span>' + esc(l) + '</span></div>').join('');
-  $('note').textContent = S.note;
+  $('note').textContent = S.verify ? 'Second look stopped ' + S.rejected + ' of ' + S.checked + ' · ' + M(S).score : 'Test score ' + M(S).score;
   $('latest').innerHTML = ev.length ? ev.slice(0, 4).map(e => '<div class=ev><img src="' + e.snap + '" alt=""><div><b style="color:' + e.colour + '">' + esc(e.label) + '</b><span>' + esc(e.camName) + '</span><small>' + fmt(e.at) + ' ' + esc(zoneShort) + '</small></div></div>').join('')
     : '<div class=empty>Waiting for the first ' + S.event + '. ' + (S.key == 'safety' ? 'People without a hard hat or vest show up here.' : 'Each confirmed animal shows up here.') + '</div>';
   $('legend').innerHTML = r.map(q => '<span><i style="background:' + q.colour + '"></i>' + esc(q.label) + '</span>').join('');
@@ -270,7 +314,7 @@ function renderEvents() {
   const rev = all.filter(e => e.review != 'open'), ok = rev.filter(e => e.review == 'confirmed').length;
   $('revstat').textContent = rev.length ? rev.length + ' reviewed: ' + ok + ' confirmed, ' + (rev.length - ok) + ' false alarms (' + Math.round(100 * ok / rev.length) + '% right)' : 'Mark ' + S.event + 's as confirmed or false alarm to measure accuracy, as an operator would on site.';
   $('etable').innerHTML = rows.length ? '<table><thead><tr><th>Snapshot</th><th>' + (S.key == 'safety' ? 'Violation' : 'Seen') + '</th><th>Camera</th><th>' + esc(S.subject[0]) + '</th><th>Time (' + esc(zoneShort) + ')</th><th>Review</th></tr></thead><tbody>' +
-    rows.map(e => '<tr><td><img src="' + e.snap + '" alt=""></td><td style="color:' + e.colour + ';font-weight:700">' + esc(e.label) + '</td><td>' + esc(e.camName) + '</td><td>#' + e.track + '</td><td>' + fmt(e.at, {year: 'numeric', month: '2-digit', day: '2-digit'}) + '</td><td>' +
+    rows.map(e => '<tr><td><img src="' + e.snap + '" alt=""></td><td style="color:' + e.colour + ';font-weight:700">' + esc(e.label) + '</td><td>' + esc(e.camName) + ' · ' + Math.floor(e.vt) + ' s</td><td>#' + e.track + '</td><td>' + fmt(e.at, {year: 'numeric', month: '2-digit', day: '2-digit'}) + '</td><td>' +
       (e.review == 'open' ? '<button class=rv data-id=' + e.id + ' data-s=confirmed>Confirm</button><button class=rv data-id=' + e.id + ' data-s=false_alarm>False alarm</button>' : (e.review == 'confirmed' ? 'Confirmed' : 'False alarm') + ' <button class=rv data-id=' + e.id + ' data-s=open>Undo</button>') + '</td></tr>').join('') + '</tbody></table>'
     : '<div class=empty>No ' + S.event + 's yet.</div>';
 }
@@ -283,36 +327,39 @@ const pct = v => (100 * v).toFixed(1) + '%';
 function bars(obj, cols) { return '<div class=bars>' + Object.entries(obj).map(([k, v], i) => '<div><span>' + k + '</span><i><b style="width:' + (100 * v) + '%;background:' + cols[i % cols.length] + '"></b></i><span>' + pct(v) + '</span></div>').join('') + '</div>'; }
 function renderCard() {
   if (active == 'safety') $('cards').innerHTML =
-    '<div class=card><h3>Accuracy on 200 held-out test images</h3><div class=big>89.8%<small>mAP@50, installed model</small></div>' + bars({person: .968, 'hard hat': .878, vest: .927, forklift: .822}, [CREAM, RED, AMBER, GREY]) +
-    '<table><tbody><tr><td>This browser model (INT8 ONNX)</td><td>89.1% mAP@50</td></tr><tr><td>Accurate model (YOLO26m, server)</td><td>92.0% mAP@50</td></tr><tr><td>No-hard-hat alert precision</td><td>88.1%</td></tr><tr><td>No-vest alert precision</td><td>85.2%</td></tr><tr><td>Cameras per 4-core CPU (server)</td><td>8 at 5 fps</td></tr></tbody></table></div>' +
+    '<div class=card><h3>Accuracy on 200 held-out test images</h3><div class=big>' + (SYSTEMS.safety.model == 'accurate' ? '91.7%' : '89.8%') + '<small>mAP@50, the model running here</small></div>' +
+    (SYSTEMS.safety.model == 'accurate' ? bars({person: .977, 'hard hat': .904, vest: .953, forklift: .845}, [CREAM, RED, AMBER, GREY]) : bars({person: .968, 'hard hat': .878, vest: .927, forklift: .822}, [CREAM, RED, AMBER, GREY])) +
+    '<table><tbody><tr><td>Accurate model (YOLO26m), this page</td><td>91.7% mAP@50</td></tr><tr><td>Fast model (YOLO26s), this page</td><td>89.8% mAP@50</td></tr><tr><td>No-hard-hat / no-vest alert precision (server, accurate)</td><td>86% / 84%</td></tr><tr><td>Cameras per 4-core CPU (server, accurate)</td><td>4 at 5 fps</td></tr></tbody></table>' +
+    '<p class=m>Per-class bars: the same model as OpenVINO INT8 on the server.</p></div>' +
     '<div class=card><h3>Live run on the server</h3><table><tbody><tr><td>Real-video alerts that were right</td><td>34 of 36</td></tr><tr><td>Entry hall, violations caught</td><td>24 of 40</td></tr><tr><td>Corridor, violations caught</td><td>10 of 12</td></tr><tr><td>Delay behind the video (p95)</td><td>265 to 295 ms</td></tr></tbody></table><p class=m>Accurate model, four cameras at once, 140 s, every alert checked by hand.</p></div>' +
-    '<div class=card><h3>How it was built</h3><p class=t>Trained on the human labels of Ultralytics Construction-PPE, exported to OpenVINO INT8 for the server and to INT8 ONNX for this page. Thresholds and rule overlaps were tuned on held-in training images only; the 200 test images were never used to choose anything.</p></div>';
+    '<div class=card><h3>How it was built</h3><p class=t>Trained on the human labels of Ultralytics Construction-PPE. Thresholds and rule overlaps were tuned on held-in training images only; the 200 test images were never used to choose anything. This page runs the full-precision ONNX export of the same weights.</p></div>';
   else $('cards').innerHTML =
-    '<div class=card><h3>Accuracy on 216 held-out test photos</h3><div class=big>97.0%<small>mAP@50, installed model</small></div>' + bars({buffalo: .959, elephant: .983, rhino: .995, zebra: .943}, [SLATE, AMBER, PLUM, SAND]) +
-    '<table><tbody><tr><td>This browser model (INT8 ONNX)</td><td>96.4% mAP@50</td></tr><tr><td>mAP@50-95 (installed)</td><td>81.8%</td></tr><tr><td>Precision / recall (installed)</td><td>96.4% / 90.9%</td></tr><tr><td>Speed on a 4-core CPU (server)</td><td>12.6 ms per photo</td></tr><tr><td>Model size</td><td>3.2 MB</td></tr></tbody></table></div>' +
+    '<div class=card><h3>Accuracy on 216 held-out test photos</h3><div class=big>96.8%<small>mAP@50, the model running here</small></div>' + bars({buffalo: .952, elephant: .981, rhino: .996, zebra: .942}, [SLATE, AMBER, PLUM, SAND]) +
+    '<table><tbody><tr><td>mAP@50-95</td><td>83.1%</td></tr><tr><td>Precision / recall</td><td>94.8% / 92.3%</td></tr><tr><td>Installed INT8 model (server)</td><td>97.0% mAP@50, 12.6 ms per photo</td></tr></tbody></table></div>' +
     '<div class=card><h3>Data</h3><table><tbody><tr><td>Photos</td><td>1,463</td></tr><tr><td>Train / validation / test</td><td>1,027 / 220 / 216</td></tr><tr><td>Near copies found</td><td>24, none crossing into test</td></tr></tbody></table><p class=m>Ultralytics African Wildlife, CC BY 4.0.</p></div>' +
-    '<div class=card><h3>How it was built</h3><p class=t>One command, <code>p2e build</code>: checked the labels, kept the dataset\'s own split, trained from a small pretrained detector for 25 epochs at 512 px on a 4-core CPU with no GPU (62 minutes), exported to INT8, scored again on the test photos and registered it. Whole build 63 minutes.</p><p class=m>An easier dataset than site safety: the animals are large and the starting weights already knew elephants and zebras.</p></div>';
+    '<div class=card><h3>How it was built</h3><p class=t>One command, <code>p2e build</code>: checked the labels, kept the dataset\'s own split, trained from a small pretrained detector for 25 epochs at 512 px on a 4-core CPU with no GPU (62 minutes), exported, scored again on the test photos and registered it. Whole build 63 minutes.</p><p class=m>An easier dataset than site safety: the animals are large and the starting weights already knew elephants and zebras.</p></div>';
 }
 const DEBUG = new URLSearchParams(location.search).has('debug');
-function debugDump() { // ?debug: per camera, the video time of the last checked frame and its raw detections
-  const S = SYSTEMS[active];
+function debugDump() {
+  const S = SYSTEMS[active], sess = sessions[M(S).file];
   $('dbg').style.display = 'block';
-  $('dbg').textContent = 'threads ' + ort.env.wasm.numThreads + ' · isolated ' + self.crossOriginIsolated + '\n' + S.cams.map(c => c.id + ' t=' + (c.vt ?? 0).toFixed(2) + ' ' +
+  $('dbg').textContent = 'runtime ' + (sess && sess.ep) + ' · isolated ' + self.crossOriginIsolated + '\n' + S.cams.map(c => c.id + ' t=' + (c.vt ?? 0).toFixed(2) + ' ' +
     (c.dets || []).map(d => S.classes[d.cls] + ':' + d.score.toFixed(2) + '@' + d.box.map(Math.round).join(',')).join(' ')).join('\n');
 }
-function tick() { $('clock').textContent = fmt(new Date()) + ' ' + zoneShort; if (view == 'wall') timeline(); if (DEBUG) debugDump(); }
+function tick() { $('clock').textContent = fmt(new Date()) + ' ' + zoneShort; if (view == 'wall') timeline(); if (DEBUG) debugDump(); if (started) renderSide(); }
 setInterval(tick, 1000); tick();
 setSystem('safety');
-ort.env.wasm.wasmPaths = {mjs: new URL('ort/ort-wasm-simd-threaded.js', location.href).href, wasm: new URL('ort/ort-wasm-simd-threaded.wasm', location.href).href}; ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)) : 1;
+ort.env.wasm.wasmPaths = new URL('ort/', location.href).href;
+ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)) : 1;
 $('go').onclick = async () => {
   $('go').disabled = true;
   try {
-    await loadModel(SYSTEMS.safety);
+    $('status').textContent = 'Downloading the accurate site safety model (82 MB) and starting it…';
+    await session(M(SYSTEMS.safety).file);
     started = true;
-    SYSTEMS.safety.cams.forEach(c => c.video.play().catch(() => {}));
     $('start').style.display = 'none';
     loop();
-    loadModel(SYSTEMS.wildlife).catch(() => {});
+    session(M(SYSTEMS.wildlife).file).catch(() => {});
   } catch (e) { $('status').textContent = 'This browser could not start the model: ' + e.message; $('go').disabled = false; }
 };
 </script></body></html>

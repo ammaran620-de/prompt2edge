@@ -1,4 +1,4 @@
-onnxruntime-web 1.31.1 (ort.wasm.min.js, ort-wasm-simd-threaded.js renamed from .mjs, ort-wasm-simd-threaded.wasm)
+onnxruntime-web 1.31.1 (ort.webgpu.min.js and its WebAssembly files, unchanged)
 https://github.com/microsoft/onnxruntime
 
 MIT License

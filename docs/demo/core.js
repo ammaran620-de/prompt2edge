@@ -134,11 +134,26 @@
       }
       return out;
     }
+    reject(cand, now) { // the second look said no: drop the evidence; this subject can be judged again after the cooldown
+      const key = cand.rule.name + '#' + cand.track.id;
+      this.hist.set(key, []); this.last.set(key, now);
+    }
     pending(track) { // rules still checking for this subject (shown amber, like the live view)
       return this.spec.rules.some(r => { const h = this.hist.get(r.name + '#' + track.id); return h && h.length && h[h.length - 1]; });
     }
   }
 
-  const api = { letterbox, toInput, decode, toFrame, Tracker, Rules, violates, iou };
+  // Region for the zoomed second look: the subject (plus any other box the rule needs), widened by `expand`
+  function cropRegion(box, others, w, h, expand = 0.25) {
+    const all = [box].concat(others || []);
+    const x1 = Math.min(...all.map(b => b[0])), y1 = Math.min(...all.map(b => b[1]));
+    const x2 = Math.max(...all.map(b => b[2])), y2 = Math.max(...all.map(b => b[3]));
+    const pw = (x2 - x1) * expand, ph = (y2 - y1) * expand;
+    const cx1 = Math.floor(Math.max(0, x1 - pw)), cy1 = Math.floor(Math.max(0, y1 - ph));
+    const cx2 = Math.floor(Math.min(w, x2 + pw)), cy2 = Math.floor(Math.min(h, y2 + ph));
+    return { x: cx1, y: cy1, w: Math.max(1, cx2 - cx1), h: Math.max(1, cy2 - cy1) };
+  }
+
+  const api = { letterbox, toInput, decode, toFrame, Tracker, Rules, violates, iou, cropRegion };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.P2E = api;
 })(typeof window !== 'undefined' ? window : globalThis);
