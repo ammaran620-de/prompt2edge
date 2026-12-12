@@ -11,3 +11,6 @@ data/
 models/
 runs/
 work/
+
+# the browser demo ships its own small INT8 models
+!docs/demo/weights/*.onnx

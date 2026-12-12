@@ -55,7 +55,7 @@ def main() -> None:
     ap.add_argument("--safety-calib", default=str(ROOT / "work/human_ppe/images/train/*.jpg"))
     ap.add_argument("--wildlife", default=str(ROOT / "work/builds/wildlife/train/run/weights/best.pt"))
     ap.add_argument("--wildlife-calib", default=str(ROOT / "work/builds/wildlife/dataset/images/train/*.jpg"))
-    ap.add_argument("--out", default=str(ROOT / "docs/demo/models"))
+    ap.add_argument("--out", default=str(ROOT / "docs/demo/weights"))
     a = ap.parse_args()
     from ultralytics import YOLO
     out = Path(a.out)
