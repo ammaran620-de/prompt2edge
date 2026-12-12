@@ -48,8 +48,8 @@ Read the report before training. Rare classes and many tiny boxes are the usual 
 7. Saves `models/site_a/vN/` with the model, `spec.yaml`, `card.json` (all numbers and settings),
    `report.md` and the dataset report.
 
-Training time depends on the CPU and dataset. On a 4-core Xeon, 1,000 images at 512 px for 25 epochs took about
-an hour and a half with `yolo26n.pt`. A GPU is used when there is one.
+Training time depends on the CPU and dataset. On a 4-core Xeon with no GPU, 1,027 training images at 512 px for
+25 epochs with `yolo26n.pt` took 62 minutes, and the whole build 63 minutes. A GPU is used when there is one.
 
 ## Rules for the new classes
 
@@ -98,5 +98,27 @@ p2e train --data work/my_ds/data.yaml --name my_det
 p2e export --weights work/train/my_det/weights/best.pt --data work/my_ds/data.yaml
 ```
 
-<!-- WILDLIFE:START -->
-<!-- WILDLIFE:END -->
+## Proof run on a second dataset
+
+To check the whole loop on data it was not built for, the pipeline was given Ultralytics African Wildlife
+(CC BY 4.0, 1,463 photos, 4 classes) in COCO format (`scripts/to_coco.py` made the COCO copy from the YOLO
+download, to exercise the COCO importer):
+
+```bash
+p2e build --dataset work/african-wildlife-coco --name wildlife --base yolo26n.pt --epochs 25 --imgsz 512
+```
+
+| | Measured |
+|---|---|
+| Images | 1,463: 1,027 train, 220 validation, 216 test (the dataset's own split) |
+| Label check | 0 broken images, 0 bad boxes, 24 near-duplicate photos found, none crossing into test |
+| Test split, deployed OpenVINO INT8 model | mAP@50 97.0%, mAP@50-95 81.8%, precision 96.4%, recall 90.9% |
+| Per class (AP@50, INT8) | buffalo 95.9%, elephant 98.3%, rhino 99.5%, zebra 94.3% |
+| Same split, PyTorch before export | mAP@50 96.7%, mAP@50-95 83.2% |
+| Speed, INT8 on the 4-core CPU | 12.6 ms per image at 512 px |
+| Model file | 3.2 MB |
+| Time | 62 min training, 63 min for the whole build |
+
+This is an easier dataset than site safety: the animals are large and the starting weights were pretrained on
+COCO, which already includes elephants and zebras. It proves the pipeline runs end to end; it says nothing about
+accuracy on a client's cameras. The card and report are in `results/wildlife_build/`.

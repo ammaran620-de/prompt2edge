@@ -58,5 +58,5 @@ def list_models(base: Path | None = None) -> list[dict]:
             card = json.loads((v / "card.json").read_text())
             out.append({"ref": f"{d.name}@{v.name}", "name": d.name, "version": v.name, "path": str(v),
                         "classes": card.get("classes"), "created_utc": card.get("created_utc"),
-                        "test": card.get("test", {}), "speed_ms_per_image": card.get("speed_ms_per_image")})
+                        "test": card.get("test_int8") or card.get("test", {}), "speed_ms_per_image": card.get("speed_ms_per_image")})
     return out

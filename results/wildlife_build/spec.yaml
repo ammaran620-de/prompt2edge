@@ -1,0 +1,22 @@
+# Written by p2e build. Edit thresholds and rules here; class order must stay as trained.
+name: wildlife
+student: trained by p2e build
+imgsz: 512
+classes:
+- name: buffalo
+  prompts:
+  - buffalo
+  conf: 0.35
+- name: elephant
+  prompts:
+  - elephant
+  conf: 0.35
+- name: rhino
+  prompts:
+  - rhino
+  conf: 0.35
+- name: zebra
+  prompts:
+  - zebra
+  conf: 0.35
+rules: []
