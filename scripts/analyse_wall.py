@@ -2,9 +2,12 @@
 
 Cameras that replay test photos: each alert is matched to the photo on screen at that moment and to the
 labelled person under its box. It is right when that person carries the matching "no hard hat" / "no vest"
-label. Labelled violators that were on screen and never alerted are counted as missed. The sample video
-camera has no labels; every worker in that clip wears a hard hat and a vest, so its alerts are counted as
-false alarms (check the snapshots).
+label. Labelled violators that were on screen and never alerted are counted as missed.
+
+Real videos carry hand-counted truth (scripts/record_wall.py, TRUTH): in the worker-zone clip everyone wears a
+hard hat and a vest, so any alert there is a false alarm; in the hall and corridor clips nobody does, so an alert
+is right when it falls while people are in view, and each person in view should get both a "no hard hat" and a
+"no vest" alert (counted as caught per person, by distinct track).
 
     python scripts/analyse_wall.py --alerts work/wall_alerts --test-dir data/construction-ppe/images/val
 """
@@ -50,6 +53,38 @@ def violators(gt: dict[int, np.ndarray]) -> list[tuple[int, str]]:
     return out
 
 
+def no_ppe_camera(src: dict, truth: dict, cam_alerts: list, t0: float, seconds: float, out_alerts: list,
+                  slack: float = 1.5) -> dict:
+    loop = truth["loop_s"]
+    occ = []  # (start, end, people) of every visit fully inside the recording, in recording time
+    k = 0
+    while k * loop < seconds:
+        for s, e, n in truth["visits"]:
+            if k * loop + e <= seconds:
+                occ.append((k * loop + s, k * loop + e, n))
+        k += 1
+    tracks: dict[tuple[int, str], set] = defaultdict(set)
+    right = wrong = 0
+    for x in cam_alerts:
+        t = datetime.fromisoformat(x["at_utc"]).timestamp() - t0
+        hit = next((i for i, (s, e, _) in enumerate(occ) if s - slack <= t <= e + slack), None)
+        if x["rule"] == "person_near_forklift":
+            verdict = "false alarm: no forklift in this clip"
+        elif hit is None:
+            verdict = "false alarm: nobody in view"
+        else:
+            verdict = "right"
+            tracks[(hit, x["rule"])].add(x["track_id"])
+        right += verdict == "right"
+        wrong += verdict != "right"
+        out_alerts.append({**x, "verdict": verdict, "clip_s": round(t % loop, 1)})
+    need = sum(n for _, _, n in occ) * 2  # each person: no hard hat and no vest
+    caught = sum(min(n, len(tracks.get((i, r), ()))) for i, (_, _, n) in enumerate(occ) for r in RULE_GT)
+    return {"name": src["name"], "kind": "real video, nobody wears PPE", "people_in_view": sum(n for *_, n in occ),
+            "ppe_alerts": right + wrong, "right": right, "wrong": wrong,
+            "labelled_violations_on_screen": need, "caught": caught, "missed": need - caught}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--recording", default=str(ROOT / "results" / "wall_recording.json"))
@@ -67,10 +102,14 @@ def main() -> None:
         cam_alerts = [x for x in alerts if x["camera_id"] == cam_id]
         stem = Path(src["source"]).stem
         lst = scene / f"{stem}.txt"
-        if not lst.exists():  # the sample video: no labels, all workers compliant
+        truth = src.get("truth") or {}
+        if truth.get("kind") == "no_ppe":
+            report["cameras"][cam_id] = no_ppe_camera(src, truth, cam_alerts, t0, rec["seconds"], report["alerts"])
+            continue
+        if not lst.exists():  # the compliant sample video: no labels, all workers wear hard hat and vest
             for x in cam_alerts:
                 report["alerts"].append({**x, "verdict": "false alarm", "why": "sample video, every worker wears hard hat and vest"})
-            report["cameras"][cam_id] = {"name": src["name"], "kind": "sample video", "alerts": len(cam_alerts),
+            report["cameras"][cam_id] = {"name": src["name"], "kind": "real video, everyone compliant", "alerts": len(cam_alerts),
                                          "right": 0, "wrong": len(cam_alerts)}
             continue
         photos = [Path(a.test_dir) / n for n in lst.read_text().split()]

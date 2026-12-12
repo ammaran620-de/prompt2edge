@@ -1,0 +1,88 @@
+{
+  "model": "accurate",
+  "split": "held-in validation (80 images of the training split)",
+  "images": 80,
+  "chosen": {
+    "min_subject_height": 0.0,
+    "precision": 0.8313,
+    "recall": 0.7419,
+    "f1": 0.7841,
+    "tp": 69,
+    "false_alarms": 14,
+    "fn": 24
+  },
+  "rows": [
+    {
+      "min_subject_height": 0.0,
+      "precision": 0.8313,
+      "recall": 0.7419,
+      "f1": 0.7841,
+      "tp": 69,
+      "false_alarms": 14,
+      "fn": 24
+    },
+    {
+      "min_subject_height": 0.04,
+      "precision": 0.8493,
+      "recall": 0.6667,
+      "f1": 0.747,
+      "tp": 62,
+      "false_alarms": 11,
+      "fn": 31
+    },
+    {
+      "min_subject_height": 0.06,
+      "precision": 0.8788,
+      "recall": 0.6237,
+      "f1": 0.7296,
+      "tp": 58,
+      "false_alarms": 8,
+      "fn": 35
+    },
+    {
+      "min_subject_height": 0.08,
+      "precision": 0.963,
+      "recall": 0.5591,
+      "f1": 0.7075,
+      "tp": 52,
+      "false_alarms": 2,
+      "fn": 41
+    },
+    {
+      "min_subject_height": 0.1,
+      "precision": 0.9804,
+      "recall": 0.5376,
+      "f1": 0.6944,
+      "tp": 50,
+      "false_alarms": 1,
+      "fn": 43
+    },
+    {
+      "min_subject_height": 0.12,
+      "precision": 0.9796,
+      "recall": 0.5161,
+      "f1": 0.6761,
+      "tp": 48,
+      "false_alarms": 1,
+      "fn": 45
+    },
+    {
+      "min_subject_height": 0.15,
+      "precision": 0.9787,
+      "recall": 0.4946,
+      "f1": 0.6571,
+      "tp": 46,
+      "false_alarms": 1,
+      "fn": 47
+    },
+    {
+      "min_subject_height": 0.2,
+      "precision": 0.9773,
+      "recall": 0.4624,
+      "f1": 0.6277,
+      "tp": 43,
+      "false_alarms": 1,
+      "fn": 50
+    }
+  ]
+}

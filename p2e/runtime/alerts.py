@@ -1,4 +1,4 @@
-"""Alert output: JSON Lines log, annotated snapshot, optional webhook.
+"""Alert output: SQLite history, JSON Lines log, annotated snapshot, optional webhook.
 
 Webhook delivery runs on its own thread with a bounded queue and retries, so a
 slow or dead receiver can never stall video analysis.
@@ -17,6 +17,8 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+
+from p2e.runtime.store import AlertStore
 
 log = logging.getLogger("p2e.alerts")
 
@@ -43,9 +45,10 @@ class AlertSink:
         self.out_dir = Path(out_dir)
         (self.out_dir / "snapshots").mkdir(parents=True, exist_ok=True)
         self.log_path = self.out_dir / "alerts.jsonl"
+        self.store = AlertStore(self.out_dir / "alerts.db")
         self.webhook_url = webhook_url
         self.timeout_s, self.retries = timeout_s, retries
-        self.recent: list[dict] = []
+        self.recent: list[dict] = []  # this run; the full history is in self.store
         self.sent = self.failed = self.dropped = 0
         self._q: queue.Queue = queue.Queue(maxsize=max_queue)
         self._lock = threading.Lock()
@@ -69,6 +72,7 @@ class AlertSink:
             with self.log_path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(rec) + "\n")
             self.recent = (self.recent + [rec])[-200:]
+        self.store.add(rec)
         if self.webhook_url and not self.shadow:
             try:
                 self._q.put_nowait(rec)

@@ -55,6 +55,7 @@ def collect(results: Path) -> dict:
         "cap": cap,
         "soak": _load(results, "soak") or {},
         "wall": _load(results, "wall_recording") or {},
+        "wall_check": _load(results, "wall_analysis") or {},
         "demo": _load(results, "demo_clip") or {},
         "tune": _load(results, "rule_tuning") or {},
         "tsel": _load(results, "teacher_selection") or {},
@@ -74,7 +75,13 @@ def build_report(results: Path, out: Path) -> Path:
     vid = demo.get("video", {})
     wall = d["wall"]
     wall_alerts = wall.get("alerts", [])
-    gate_false = sum(1 for a in wall_alerts if a.get("camera_id") == "gate-01")
+    wc = d["wall_check"].get("cameras", {})
+    real = [c for c in wc.values() if str(c.get("kind", "")).startswith("real video")]
+    real_right = sum(c.get("right", 0) for c in real)
+    real_alerts = sum(c.get("ppe_alerts", c.get("alerts", 0)) for c in real)
+    real_need = sum(c.get("labelled_violations_on_screen", 0) for c in real)
+    real_caught = sum(c.get("caught", 0) for c in real)
+    gate_false = sum(c.get("wrong", 0) for c in real if "compliant" in str(c.get("kind", "")))
 
     acc, acc_cap, acc_rules = d["acc"], d["acc_cap"], d["acc_rules"]
     a_nh = (acc_rules.get("no_helmet") or {}).get("with_verifier", {})
@@ -189,9 +196,9 @@ a{{color:var(--accent)}}@media(max-width:860px){{.hero{{grid-template-columns:1f
 <h1>Prompt2Edge</h1>
 <p class=lead>Hard hat, vest and forklift-proximity alerts from the CCTV cameras a site already has, running on a plain CPU. Install it with pip, point it at your cameras, and it alerts only after a second look.</p>
 <div class=hero>
-<div><video src="assets/wall/wall.mp4" poster="assets/wall/wall_040s.jpg" autoplay muted loop playsinline controls></video>
-<p class=muted style="color:#9aa3b2">The dashboard's video wall, recorded while the real engine ran the accurate model on 4 cameras on this CPU. Camera 1 is a sample site video; cameras 2 to 4 replay held-out test photos, 4 s each, picked from the human labels only.
-In {_num(wall.get('seconds'), 0)} s it raised <b style="color:#fff">{len(wall_alerts)}</b> alerts in shadow mode and the second look stopped {wall.get('verifier_rejected', 'n/a')} more. {gate_false} of the alerts on the sample video were false alarms: a worker in a vest flagged as no vest.</p></div>
+<div><video src="assets/wall/wall.mp4" poster="assets/wall/wall_032s.jpg" autoplay muted loop playsinline controls></video>
+<p class=muted style="color:#9aa3b2">The operator video wall, recorded while the real engine ran the accurate model on 4 cameras at once on this CPU. Cameras 1 to 3 are real CCTV-style videos (Intel sample videos, CC BY 4.0); camera 4 replays held-out test photos with human labels.
+Every alert was checked: on the real videos <b style="color:#fff">{real_right} of {real_alerts}</b> alerts were right and {real_caught} of {real_need} violations were caught. {gate_false} false alarms came from workers in vests flagged as "no vest" while turning.</p></div>
 <div class=stats>{hero_html}</div>
 </div>
 <div class=btns><a class="btn p" href="#install">Install</a><a class="btn s" href="{REPO}">Code on GitHub</a></div>
@@ -225,7 +232,8 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 <div class=card><b>Safety rules</b>No hard hat, no vest, person near a forklift, person inside a drawn zone. Per-camera rule lists and zones in one YAML file.</div>
 <div class=card><b>Alerts people trust</b>A rule must hold in 5 of the last 8 analysed frames, then a zoomed second look re-checks the person before anything is sent. One alert per person per 30 s.</div>
 <div class=card><b>Many cameras, one CPU</b>A thread per camera, newest frame wins, a motion gate skips empty scenes, and cameras reconnect on their own after a network drop.</div>
-<div class=card><b>Operator dashboard</b>A video wall with every camera, live boxes, the newest alerts with snapshots and an alert timeline (also served as an MJPEG stream for a control-room TV); per-camera views; alert history with filters and CSV export; and a settings tab that switches models without a restart.</div>
+<div class=card><b>Operator dashboard</b>A video wall with every camera, live boxes, the newest alerts with snapshots and an alert timeline (also served as an MJPEG stream for a control-room TV); per-camera views; alert history in SQLite with filters, CSV export and Confirm / False alarm review, so each site measures its own precision; and a settings tab that switches models without a restart.</div>
+<div class=card><b>Built to deploy</b>pip or Docker, one process for every camera, RTSP reconnect, Prometheus metrics and a health check, webhook delivery with retries, shadow mode for new sites, an optional access token, and false alarms exported as training data for the next model.</div>
 <div class=card><b>Fits existing systems</b>Webhook per alert (JSON), JSON Lines log, snapshots, Prometheus <code>/metrics</code> and <code>/health</code> for Docker or a load balancer.</div>
 <div class=card><b>Shadow mode</b>For the first weeks on a new site, alerts are logged for review and nothing is sent, so precision can be checked on that site before going live.</div>
 </div>

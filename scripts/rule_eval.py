@@ -49,9 +49,11 @@ def _status(person: np.ndarray, gt: dict, region: str, ok_cls: int, bad_cls: int
 
 
 def score_rules(images: list[Path], spec, detect, thresholds: list[float], overlaps: dict[str, float],
-                verifier: CropVerifier | None = None, cache: dict | None = None) -> dict:
+                verifier: CropVerifier | None = None, cache: dict | None = None, min_height: float = 0.0) -> dict:
     """Person-level counts for each rule. `detect(frame)` returns low-threshold detections;
-    `thresholds` are the per-class runtime thresholds applied on top (as the engine does)."""
+    `thresholds` are the per-class runtime thresholds applied on top (as the engine does).
+    `min_height` (share of frame height) skips people too small to judge, as the engine does; labelled
+    violators that small still count as missed."""
     rules = {r.name: r for r in spec.rules}
     counts = {(name, v): {"tp": 0, "fp": 0, "fn": 0, "tn": 0, "false_alarm_unmatched": 0}
               for name in RULES for v in ((False, True) if verifier else (False,))}
@@ -64,7 +66,7 @@ def score_rules(images: list[Path], spec, detect, thresholds: list[float], overl
             cache[p] = raw
         d = filter_by_class(raw, thresholds)
         tracks = [Track(i, int(c), b, float(s)) for i, (b, s, c) in enumerate(zip(d.boxes, d.scores, d.classes))]
-        persons = [t for t in tracks if t.cls == spec.index("person")]
+        persons = [t for t in tracks if t.cls == spec.index("person") and (t.box[3] - t.box[1]) >= min_height * h]
         gt_persons = gt.get(GT_PERSON, np.zeros((0, 4), np.float32))
         ious = box_iou(np.stack([t.box for t in persons]) if persons else np.zeros((0, 4), np.float32), gt_persons)
         match = {}

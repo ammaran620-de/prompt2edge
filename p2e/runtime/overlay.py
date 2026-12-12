@@ -21,8 +21,10 @@ def label(img: np.ndarray, text: str, x: int, y: int, color, k: float = 1.0, fg=
     cv2.putText(img, text, (x + pad, y - pad), FONT, fs, fg, th_, cv2.LINE_AA)
 
 
-def draw(img: np.ndarray, class_names: list[str], tracks, alerting: dict[int, str]) -> np.ndarray:
-    """`alerting` maps a person's track id to the rule(s) currently alerting for it."""
+def draw(img: np.ndarray, class_names: list[str], tracks, alerting: dict[int, str],
+         min_height: float = 0.0) -> np.ndarray:
+    """`alerting` maps a person's track id to the rule(s) currently alerting for it. People shorter than
+    `min_height` of the frame are drawn in grey as too far to judge."""
     k = max(1.0, img.shape[1] / 640)
     lw = max(2, int(round(2 * k)))
     from p2e.runtime.rules import has_item
@@ -33,6 +35,10 @@ def draw(img: np.ndarray, class_names: list[str], tracks, alerting: dict[int, st
         x1, y1, x2, y2 = (int(v) for v in t.box)
         if name == "person":
             bad = alerting.get(t.track_id)
+            if not bad and min_height > 0 and (y2 - y1) < min_height * img.shape[0]:
+                cv2.rectangle(img, (x1, y1), (x2, y2), GREY, max(1, lw // 2))
+                label(img, "TOO FAR", x1, y1 - 2, GREY, k)
+                continue
             missing = not (has_item(t.box, helmets, "top", 0.2) and has_item(t.box, vests, "torso", 0.2))
             color = RED if bad else AMBER if missing else CREAM
             cv2.rectangle(img, (x1, y1), (x2, y2), color, lw)

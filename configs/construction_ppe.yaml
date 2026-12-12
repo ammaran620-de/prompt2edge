@@ -31,4 +31,4 @@ rules:
     params: {subject: person, item: vest, region: torso, min_overlap: 0.2}
   - name: person_near_forklift
     kind: proximity
-    params: {subject: person, other: forklift, max_gap_heights: 0.5}
+    params: {subject: person, other: forklift, max_gap_heights: 0.5, skip_inside: 0.6}

@@ -91,6 +91,30 @@ def cmd_init(a) -> None:
     print(f"wrote {out}: edit the cameras, then run  p2e serve --site {out}")
 
 
+def cmd_export_reviews(a) -> None:
+    """Copy reviewed alerts (snapshots + a JSON list) out of an alerts folder, ready to label for the next
+    training round. False alarms are the hard negatives the model got wrong on this site."""
+    import json
+    import shutil
+    from pathlib import Path
+
+    from p2e.runtime.store import AlertStore
+
+    src, out = Path(a.alerts), Path(a.out)
+    store = AlertStore(src / "alerts.db")
+    rows = store.query(limit=1_000_000, review=None if a.review == "all" else a.review)
+    rows = [r for r in rows if r["review"] != "open"] if a.review == "all" else rows
+    for r in rows:
+        d = out / r["review"]
+        d.mkdir(parents=True, exist_ok=True)
+        snap = src / "snapshots" / r["snapshot"]
+        if snap.is_file():
+            shutil.copy2(snap, d / r["snapshot"])
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "reviews.json").write_text(json.dumps(rows, indent=2))
+    print(json.dumps({"exported": len(rows), "out": str(out), "stats": store.review_stats()["overall"]}, indent=1))
+
+
 def cmd_demo(a) -> None:
     from p2e.assets import DEMO_VIDEO
     work = Path(a.workdir)
@@ -151,6 +175,12 @@ def main() -> None:
     s.add_argument("--force", action="store_true")
     s.add_argument("--accurate", action="store_true", help="use the bundled YOLO26m (more accurate, about half the cameras)")
     s.set_defaults(fn=cmd_init)
+
+    s = sub.add_parser("export-reviews", help="copy reviewed alerts out for the next training round")
+    s.add_argument("--alerts", default="runs/alerts", help="alerts folder of a site (alerts_dir)")
+    s.add_argument("--out", default="runs/reviews")
+    s.add_argument("--review", default="false_alarm", choices=["false_alarm", "confirmed", "all"])
+    s.set_defaults(fn=cmd_export_reviews)
 
     s = sub.add_parser("serve", help="run the engine and dashboard for a site config")
     s.add_argument("--site", required=True)

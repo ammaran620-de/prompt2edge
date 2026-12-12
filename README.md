@@ -2,10 +2,11 @@
 
 **Hard hat, vest and forklift-proximity alerts from the CCTV cameras a site already has, on a plain CPU.**
 
-![Prompt2Edge video wall: four cameras with live detections, latest alerts with snapshots, alert timeline](docs/assets/wall/wall_040s.jpg)
+![Prompt2Edge video wall: four cameras with live detections, latest alerts with snapshots, alert timeline](docs/assets/wall/wall_032s.jpg)
 
-The dashboard's video wall with the accurate model on four cameras ([90 s recording](docs/assets/wall/wall.mp4)). Camera 1 is a
-sample site video; cameras 2 to 4 replay held-out test photos picked from the human labels only.
+The operator video wall with the accurate model on four cameras ([140 s recording](docs/assets/wall/wall.mp4)). Cameras 1 to 3
+are real CCTV-style videos; camera 4 replays held-out test photos with human labels. Every alert in the recording
+was checked: 34 of 36 alerts on the real videos were right.
 
 Install it with pip, point it at your camera sub-streams, and open the dashboard. A rule has to hold for
 several frames and pass a zoomed second look before an alert goes out. No GPU, no PyTorch at runtime.
@@ -67,25 +68,31 @@ Measured on a 4-core CPU with no GPU. Accuracy is on 200 held-out human-labelled
   counters and a 3-minute alert timeline. The same screen is served as `/wall.jpg` and as an MJPEG stream at
   `/wall.mjpg` for a control-room TV.
 - **Cameras:** one live view per camera with its speed, delay, people in view, reconnects and alerts.
-- **Alerts:** history with filters by rule and camera, zoomable snapshots and CSV export.
+- **Alerts:** full history from SQLite (kept across restarts) with filters by rule and camera, zoomable snapshots,
+  CSV export, and Confirm / False alarm buttons. The reviews give a precision measured on the site's own footage,
+  and `p2e export-reviews` copies the false alarms out as hard examples for the next training round.
 - **Settings:** switch between the default and the accurate model without a restart (`POST /settings/model`,
   disable with `P2E_READONLY=1`), plus the thresholds, rules and cameras in use.
 
-**Checked recording (accurate model, 90 s, 4 cameras, shadow mode).** `scripts/analyse_wall.py` matched every
-alert in the recording to the human labels of the photo on screen. Camera 1 is a real video where every worker is
-compliant; cameras 2 to 4 replay held-out test photos for 4 s each.
+**Checked recording (accurate model, 140 s, 4 cameras at once, shadow mode).** `scripts/analyse_wall.py` checks
+every alert. The real videos come from Intel's sample-videos library (CC BY 4.0); the people in them were counted by
+hand, second by second (`TRUTH` in `scripts/record_wall.py`).
 
-| | Result |
-|---|---|
-| PPE alerts that were right | 47 of 54 (87%) |
-| Labelled violators on screen that got an alert | 37 of 60 (62%) |
-| False alerts on the compliant real video | 0 |
-| Forklift alerts with a forklift in the labels | 19 of 19 (distance not checked) |
-| Speed per camera / delay p95 | 4.9 fps / 220-250 ms |
+| Camera | What is in it | Alerts right | Violations caught |
+|---|---|---|---|
+| Gate, worker zone (real video) | 4 workers, all in hard hat and vest | 0 of 2 (2 false alarms) | nothing to catch |
+| Entry hall (real video) | 20 people passing over 2.8 loops, nobody in PPE | 24 of 24 | 24 of 40 (60%) |
+| Corridor (real video) | 6 people, one at a time, no PPE | 10 of 10 | 10 of 12 (83%) |
+| Test photos (labelled) | 18 held-out photos, 4 s each | 33 of 39 | 17 of 21 (81%) |
 
-All 7 wrong alerts were tiny, distant people in two wide shots, repeated as the clips looped. Most misses were
-small or partly hidden people, or people on screen for less than the 5-of-8-frame confirmation. Photo replay is
-not real video, so treat these numbers as a check of the whole pipeline, not as a site measurement.
+Speed per camera 4.9 to 5.0 fps with all four running, delay p95 265 to 295 ms, model time 160 ms per batch.
+
+What the numbers say. On real video the alerts are trustworthy: 34 of 36 were right. The two false alarms were
+workers in vests flagged as "no vest" while turning. Misses in the entry hall come from the person detector: it
+was trained on construction photos and loses people in dark office clothes seen from above for most frames, so
+they never reach the 5-of-8-frame confirmation. The 6 wrong alerts on test photos are tiny, distant people in two
+wide aerial shots, repeated as the clip looped. Before a pitch on a real site, run a week in shadow mode and
+review the alerts in the dashboard: that gives the number that counts.
 
 ## What it does
 
@@ -98,6 +105,39 @@ not real video, so treat these numbers as a check of the whole pipeline, not as 
 - **Integration:** webhook per alert (JSON, retries, bounded queue), JSON Lines log, snapshots,
   Prometheus `/metrics`, `/health` for Docker and load balancers, `/status`, `/alerts`.
 - **Shadow mode:** `shadow: true` logs alerts for review and sends nothing, for the first weeks on a new site.
+- **Operator review loop:** Confirm / False alarm on every alert, precision per camera and rule at `/reviews`,
+  `p2e export-reviews` for retraining.
+- **Access control:** set `P2E_TOKEN` and every route except `/health` needs it (Bearer header, or `?token=` once
+  in the browser). Without it the service is meant for a trusted network only.
+- **Small and distant people:** `min_subject_height` skips people shorter than a share of the frame (shown grey,
+  "too far"). Measured on the 80 validation images, a 0.08 cut raises alert precision from 83% to 96% and lowers
+  recall from 74% to 56% (`results/min_height_accurate.json`), so it is off by default and a per-site choice.
+- **Forklift drivers:** a person mostly inside a forklift's box is treated as its driver, not as a person at risk.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Cameras
+    C1[RTSP / HTTP / file<br>one reader thread each<br>newest frame wins, reconnect]
+  end
+  C1 --> M[Motion gate<br>skips empty scenes]
+  M --> S[Scheduler<br>5 fps per camera, batches all cameras]
+  S --> D[Detector<br>OpenVINO INT8, CPU]
+  D --> T[Tracker<br>IoU, per class]
+  T --> R[Rules<br>no hard hat, no vest, near forklift, zones<br>5 of 8 frames, 30 s cooldown]
+  R --> V[Second look<br>zoomed crop re-check]
+  V --> A[Alert sink]
+  A --> DB[(SQLite history<br>operator reviews)]
+  A --> J[JSON Lines + snapshots]
+  A --> W[Webhook<br>retries, bounded queue]
+  DB --> UI[Dashboard<br>video wall, cameras, alerts, settings]
+  S --> P[/metrics, /health/]
+```
+
+One process runs every camera. Video analysis never waits on the network: webhooks have their own thread and
+queue, and each camera reader drops stale frames. Deploy with `pip`, Docker or `compose.yaml`; CI builds the
+Docker image and runs a clean install and the tests on Python 3.10 to 3.13.
 
 ## Site config
 
@@ -152,7 +192,9 @@ python scripts/ov_bench.py                       # network-only FP32 / bfloat16 
 python scripts/soak.py --minutes 20              # soak test with a network camera restart
 python scripts/demo.py --test-images data/construction-ppe/images/val
 python scripts/make_scene.py --test-dir data/construction-ppe/images/val --out work/scene
-python scripts/record_wall.py --scene work/scene --seconds 90 --keep-alerts work/wall_alerts   # video wall recording
+git clone --depth 1 https://github.com/intel-iot-devkit/sample-videos work/sample-videos   # real clips, CC BY 4.0
+python scripts/tune_min_height.py --val-dir work/human_ppe/images/val --labels-root data/construction-ppe/images/train
+python scripts/record_wall.py --videos work/sample-videos --scene work/scene --seconds 140 --keep-alerts work/wall_alerts
 python scripts/analyse_wall.py --alerts work/wall_alerts --test-dir data/construction-ppe/images/val  # check every alert
 python scripts/experiments.py report             # rebuilds docs/index.html and the table above
 ```
@@ -168,14 +210,20 @@ python scripts/experiments.py report             # rebuilds docs/index.html and 
 |---|---|
 | Runtime: streams, motion gate, OpenVINO detector, tracker, rules, verifier, alerts, overlay, engine | `p2e/runtime/` |
 | HTTP service and dashboard | `p2e/service.py` |
-| CLI (`p2e demo / init / serve / autolabel / train / export`) | `p2e/cli.py` |
+| CLI (`p2e demo / init / serve / export-reviews / autolabel / train / export`) | `p2e/cli.py` |
+| Alert history and operator reviews (SQLite) | `p2e/runtime/store.py` |
 | Bundled model, spec and sample clip | `p2e/assets/` |
 | Teachers, auto-labelling, training, evaluation | `p2e/teachers.py`, `p2e/autolabel.py`, `p2e/train.py`, `p2e/evaluate.py` |
 | Experiments and measurements | `scripts/`, results in `results/*.json` |
 
 ## Limits
 
-- The public test set mixes real and generated images. Run a new site in shadow mode first and review its alerts.
+- The public test set mixes real and generated images, and the real demo clips are short public samples, not a
+  live site. Run a new site in shadow mode first and review its alerts in the dashboard.
+- The person detector was trained on construction photos only. In the office-hall clip it loses people in dark
+  clothes seen from above, which caps catches there at 60%. More varied person training data is the next step.
+- The real-video check was also where the confirm-and-retry setting was chosen (2 s retry tripled false alarms on
+  compliant workers, so it was dropped), so those clips are not a fully untouched test.
 - Capacity was measured on one 4-core Xeon with public clips; real cameras, codecs and busy scenes will change it.
 - On still images about one violator in five is missed, mostly small or partly hidden people.
 - The accurate model finds hard hats and vests better, but on the test images its alerts were not more precise.
@@ -183,5 +231,6 @@ python scripts/experiments.py report             # rebuilds docs/index.html and 
 ## Licence and attribution
 
 AGPL-3.0 (see `LICENSE`), because Ultralytics is AGPL-3.0; closed-source commercial use needs an Ultralytics licence.
-Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0), one clip bundled
-as `p2e/assets/demo.mp4`. Models: YOLO26s (default), YOLO26m (accurate) and YOLOE-26X (teacher), Ultralytics.
+Data: Ultralytics Construction-PPE (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0,
+github.com/intel-iot-devkit/sample-videos): worker-zone-detection (bundled as `p2e/assets/demo.mp4`),
+people-detection and one-by-one-person-detection in the recorded demo. Models: YOLO26s (default), YOLO26m (accurate) and YOLOE-26X (teacher), Ultralytics.

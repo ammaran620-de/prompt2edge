@@ -1,3 +1,4 @@
+import os
 """End-to-end engine and HTTP service test with a synthetic camera and a fake detector.
 
 No model weights are needed, so this runs in CI on any CPU.
@@ -70,6 +71,23 @@ def test_engine_alerts_and_service(tmp_path):
         st = client.get("/settings").json()
         assert st["model"] == "custom" and "no_vest" in [r["name"] for r in st["rules"]]
         assert client.post("/settings/model", json={"choice": "nonsense"}).status_code == 400
+        hist = client.get("/alerts?rule=no_vest").json()
+        assert hist and hist[0]["review"] == "open"
+        aid = hist[0]["alert_id"]
+        assert client.post(f"/alerts/{aid}/review", json={"review": "false_alarm"}).status_code == 200
+        assert client.post(f"/alerts/{aid}/review", json={"review": "maybe"}).status_code == 400
+        assert client.post("/alerts/nope/review", json={"review": "confirmed"}).status_code == 404
+        assert client.get("/alerts?review=false_alarm").json()[0]["alert_id"] == aid
+        assert client.get("/reviews").json()["overall"]["false_alarm"] == 1
+        os.environ["P2E_TOKEN"] = "s3cret"
+        try:
+            assert client.get("/health").status_code == 200  # load balancers stay open
+            assert client.get("/status").status_code == 401
+            assert client.get("/status", headers={"Authorization": "Bearer s3cret"}).status_code == 200
+            assert client.get("/?token=s3cret").status_code == 200
+            assert client.get("/status").status_code == 200  # the cookie from ?token= now works
+        finally:
+            del os.environ["P2E_TOKEN"]
     finally:
         eng.stop()
 

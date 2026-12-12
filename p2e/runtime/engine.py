@@ -59,6 +59,10 @@ class SiteConfig:
     webhook_url: str | None = None
     shadow: bool = False  # log alerts for review without sending them (new-site acceptance period)
     live_view: bool = True  # keep the latest annotated frame per camera for the dashboard
+    min_subject_height: float = 0.0  # people shorter than this share of the frame are shown but not judged
+    # After the second look rejects a candidate, re-check that person this soon. Measured on the three real demo
+    # clips: 2 s caught one more person but tripled false alarms on compliant workers, so the default waits 30 s.
+    retry_after_reject_s: float = 30.0
 
     @staticmethod
     def load(path: str | Path) -> "SiteConfig":
@@ -93,7 +97,7 @@ class CameraState:
         for r in rules:
             if r.name in cam.zones:
                 r.params = {**r.params, "polygon": cam.zones[r.name]}
-        self.rules = RuleEngine(spec, rules)
+        self.rules = RuleEngine(spec, rules, min_subject_height=cfg.min_subject_height)
         self.last_slot = 0.0
         self.analysed = 0
         self.skipped_motion = 0
@@ -219,16 +223,23 @@ class Engine:
             for cand in cam.rules.update(tracks, (w, h)):
                 cam.candidates += 1
                 ok = self.verifier.confirm(pkt.frame, cand.rule, cand.track, tracks) if self.verifier else True
+                if not ok:
+                    cam.rules.reject(cand, self.cfg.retry_after_reject_s)
                 if ok:
                     cam.alerts += 1
-                    cam.alert_until[cand.track.track_id] = (cand.rule.name, time.monotonic() + 3.0)
+                    now_a = time.monotonic()
+                    prev = cam.alert_until.get(cand.track.track_id)
+                    names = cand.rule.name
+                    if prev and prev[1] >= now_a and cand.rule.name not in prev[0].split("+"):
+                        names = prev[0] + "+" + cand.rule.name
+                    cam.alert_until[cand.track.track_id] = (names, now_a + 3.0)
                     self.sink.emit(cam.cfg.id, cand.rule.name, cand.track.track_id, cand.track.box,
                                    cand.track.score, pkt.frame, verified=self.verifier is not None)
             if self.cfg.live_view:
                 now = time.monotonic()
                 cam.alert_until = {k: v for k, v in cam.alert_until.items() if v[1] >= now}
                 view = draw(pkt.frame.copy(), self.spec.class_names, tracks,
-                            {k: v[0] for k, v in cam.alert_until.items()})
+                            {k: v[0] for k, v in cam.alert_until.items()}, self.cfg.min_subject_height)
                 cam.live_frame = view
                 cam.people_now = sum(1 for t in tracks if self.spec.class_names[t.cls] == "person")
                 ok_enc, buf = cv2.imencode(".jpg", view, [cv2.IMWRITE_JPEG_QUALITY, 75])

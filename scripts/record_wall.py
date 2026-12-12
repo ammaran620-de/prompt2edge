@@ -3,7 +3,11 @@
 The engine, rules, second look and alerts run exactly as in `p2e serve`; this script only adds a loop that
 draws the wall (p2e/runtime/wall.py) a few times a second and writes it to a video, plus a few stills.
 
-    python scripts/record_wall.py --model accurate --seconds 90 --out docs/assets/wall
+    python scripts/record_wall.py --videos work/sample-videos --scene work/scene --seconds 140
+
+Cameras: three real CCTV-style videos from Intel's sample-videos library (CC BY 4.0,
+https://github.com/intel-iot-devkit/sample-videos) and one camera that replays labelled test photos.
+The people in each real video were counted by hand (TRUTH below) so scripts/analyse_wall.py can check every alert.
 """
 from __future__ import annotations
 
@@ -25,9 +29,22 @@ from p2e.runtime.engine import Engine, SiteConfig  # noqa: E402
 from p2e.runtime.wall import H, W, render  # noqa: E402
 
 
+# Hand-counted from 1-second contact sheets of each clip. Windows are seconds into the clip, with people in view.
+TRUTH = {
+    "worker-zone": {"kind": "compliant", "note": "every worker wears a hard hat and a vest"},
+    "people-detection": {"kind": "no_ppe", "loop_s": 49.7, "note": "office hall, nobody wears a hard hat or vest",
+                         "visits": [[1.5, 7.5, 1], [14.5, 20.5, 2], [28.5, 35.5, 3], [43.5, 47.0, 1]]},
+    "one-by-one-person-detection": {"kind": "no_ppe", "loop_s": 139.4, "note": "corridor, one person at a time, no PPE",
+                                    "visits": [[6, 19, 1], [21, 44, 1], [51, 69, 1], [71, 89, 1], [91, 119, 1],
+                                               [121, 139.4, 1]]},
+}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--model", default="accurate", help="builtin, accurate, or a model folder")
+    ap.add_argument("--videos", default=str(ROOT / "work" / "sample-videos"),
+                    help="clone of github.com/intel-iot-devkit/sample-videos")
     ap.add_argument("--scene", default=str(ROOT / "work" / "scene"), help="folder with site_replay_*.mp4 (scripts/make_scene.py)")
     ap.add_argument("--seconds", type=float, default=90.0)
     ap.add_argument("--fps", type=float, default=5.0, help="wall frames per second in the video")
@@ -40,11 +57,19 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix="p2e_wall_"))
     replays = sorted(Path(a.scene).glob("site_replay_*.mp4"))
-    cams = [{"id": "gate-01", "name": "Gate · worker zone (video)", "source": str(DEMO_VIDEO)}]
-    cams += [{"id": f"site-0{k + 2}", "name": f"Site {k + 2} · photo replay", "source": str(p)} for k, p in enumerate(replays[:3])]
+    vids = Path(a.videos)
+    cams = [{"id": "gate-01", "name": "Gate · worker zone", "source": str(DEMO_VIDEO), "truth": TRUTH["worker-zone"]},
+            {"id": "hall-02", "name": "Entry hall", "source": str(vids / "people-detection.mp4"),
+             "truth": TRUTH["people-detection"]},
+            {"id": "corridor-03", "name": "Corridor", "source": str(vids / "one-by-one-person-detection.mp4"),
+             "truth": TRUTH["one-by-one-person-detection"]},
+            {"id": "test-04", "name": "Test photos · labelled", "source": str(replays[0]), "truth": {"kind": "photo_replay"}}]
+    for c in cams:
+        if not Path(c["source"]).is_file():
+            sys.exit(f"missing {c['source']}: clone https://github.com/intel-iot-devkit/sample-videos to --videos")
     site = work / "site.yaml"
     site.write_text(json.dumps({"spec": "builtin", "model": a.model, "shadow": True, "alerts_dir": str(work / "alerts"),
-                                "cameras": cams}))
+                                "cameras": [{k: v for k, v in c.items() if k != "truth"} for c in cams]}))
     cfg = SiteConfig.load(site)
     eng = Engine(cfg).start()
     started_utc = time.time()
@@ -77,8 +102,9 @@ def main() -> None:
                "cameras": [{k: c[k] for k in ("id", "name", "served_fps_10s", "latency_ms_p95", "alerts", "candidates")}
                            for c in status["cameras"]],
                "alerts": eng.sink.recent,
-               "note": "Camera 1 is a real sample video; cameras 2-4 replay held-out Construction-PPE test photos "
-                       "(4 s each), picked from the human labels only. Shadow mode, so nothing was sent."}
+               "note": "Cameras 1-3 are real sample videos (Intel sample-videos, CC BY 4.0); camera 4 replays held-out "
+                       "Construction-PPE test photos (4 s each), picked from the human labels only. Shadow mode, so "
+                       "nothing was sent."}
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results" / "wall_recording.json").write_text(json.dumps(summary, indent=2))
     if a.keep_alerts:

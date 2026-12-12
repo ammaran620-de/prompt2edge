@@ -10,7 +10,9 @@ from pathlib import Path
 
 import time
 
-from fastapi import Body, FastAPI, HTTPException, Query
+import hmac
+
+from fastapi import Body, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response, StreamingResponse
 
 from p2e.runtime.engine import Engine, SiteConfig
@@ -39,6 +41,28 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Prompt2Edge", version="1.0.0", lifespan=lifespan)
 
 
+OPEN_PATHS = {"/health"}
+
+
+@app.middleware("http")
+async def require_token(request: Request, call_next):
+    """Optional access token. With P2E_TOKEN set, every route but /health needs it, sent as
+    `Authorization: Bearer <token>`, a `?token=` query (which also sets a cookie for the dashboard),
+    or that cookie. Without P2E_TOKEN the service is open, for a trusted network only."""
+    token = os.environ.get("P2E_TOKEN")
+    if not token or request.url.path in OPEN_PATHS:
+        return await call_next(request)
+    auth = request.headers.get("authorization", "")
+    given = (auth[7:] if auth.lower().startswith("bearer ") else None) \
+        or request.query_params.get("token") or request.cookies.get("p2e_token") or ""
+    if not hmac.compare_digest(given.encode(), token.encode()):
+        return PlainTextResponse("unauthorised: send the access token", status_code=401)
+    response = await call_next(request)
+    if request.query_params.get("token"):
+        response.set_cookie("p2e_token", token, httponly=True, samesite="strict")
+    return response
+
+
 def attach(engine: Engine) -> None:
     """Use an already-running engine (tests, benchmarks)."""
     global _engine
@@ -64,8 +88,30 @@ def status():
 
 
 @app.get("/alerts")
-def alerts(limit: int = Query(50, ge=1, le=200)):
-    return list(reversed(get_engine().sink.recent[-limit:]))
+def alerts(limit: int = Query(50, ge=1, le=1000), rule: str | None = None, camera: str | None = None,
+           review: str | None = None, since: str | None = None):
+    """Alert history from the SQLite store (kept across restarts), newest first, with optional filters."""
+    return get_engine().sink.store.query(limit=limit, rule=rule, camera=camera, review=review, since=since)
+
+
+@app.post("/alerts/{alert_id}/review")
+def review_alert(alert_id: str, body: dict = Body(...)):
+    """Operator verdict on one alert: {"review": "confirmed" | "false_alarm" | "open"}."""
+    if os.environ.get("P2E_READONLY") == "1":
+        raise HTTPException(403, "read-only demo")
+    try:
+        ok = get_engine().sink.store.review(alert_id, str(body.get("review")))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from None
+    if not ok:
+        raise HTTPException(404, "no such alert")
+    return {"alert_id": alert_id, "review": body.get("review")}
+
+
+@app.get("/reviews")
+def reviews():
+    """Precision measured by operator reviews, overall and per camera and rule."""
+    return get_engine().sink.store.review_stats()
 
 
 @app.get("/snapshots/{name}")
@@ -184,6 +230,8 @@ td img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;cursor:z
 .mopt{display:block;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;cursor:pointer}.mopt.on{border-color:var(--text);background:var(--panel2)}
 .mopt b{display:block;font-size:18px}.mopt span{color:var(--mute);font-size:15px}.note{color:var(--mute);font-size:14px;margin-top:12px}
 .empty{color:var(--mute);padding:28px;background:var(--panel);border-radius:14px}
+.rv{font:inherit;font-size:14px;background:none;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;margin:2px}
+.rv:hover{border-color:var(--text)}.rv-done{font-weight:700}.rv-confirmed{color:var(--text)}.rv-false_alarm{color:var(--warn)}
 #lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:9;cursor:zoom-out}#lb img{max-width:94vw;max-height:86vh;border-radius:10px}#lb p{text-align:center;color:var(--text);font-size:16px}
 @media(max-width:900px){.cams{grid-template-columns:1fr}nav{margin-left:0;width:100%}header{padding:14px 18px}main{padding:20px 18px}}
 </style></head><body>
@@ -197,6 +245,7 @@ td img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;cursor:z
 <h2 class=sec>Cameras</h2><div class=cams id=cams></div></section>
 <section class=view id=v-alerts>
 <h2 class=sec>Alert history</h2><div class=bar><span id=chips></span><select id=camsel><option value="">all cameras</option></select><span style="flex:1"></span><button class=btn id=csv>Download CSV</button></div>
+<div class=note id=revstat style="margin:0 0 14px"></div>
 <div id=atable><div class=empty>No alerts yet. People without a hard hat or vest show up here with a snapshot.</div></div></section>
 <section class=view id=v-settings><h2 class=sec>Settings</h2><div class=grid2>
 <div class=card><h3>Detection model</h3><div id=mopts></div><button class="btn p" id=apply>Switch model</button><div class=note id=mnote>Switching takes a few seconds and needs no restart. Thresholds change with the model; rules and cameras stay.</div></div>
@@ -246,15 +295,23 @@ function renderAlerts(){
   Object.keys(camNames).forEach(id => { if(!have.has(id)){ const o=document.createElement('option'); o.value=id; o.textContent=camNames[id]; sel.appendChild(o);} });
   const rows = filtered();
   if (!rows.length) return;
-  $('atable').innerHTML = '<table><thead><tr><th>Snapshot</th><th>Violation</th><th>Camera</th><th>Person</th><th>Time (UTC)</th><th>Sent</th></tr></thead><tbody>' +
+  $('atable').innerHTML = '<table><thead><tr><th>Snapshot</th><th>Violation</th><th>Camera</th><th>Person</th><th>Time (UTC)</th><th>Sent</th><th>Review</th></tr></thead><tbody>' +
     rows.map(a => '<tr><td><img loading=lazy src="/snapshots/'+encodeURIComponent(a.snapshot)+'" data-cap="'+esc(nice(a.rule)+' · '+(camNames[a.camera_id]||a.camera_id)+' · '+a.at_utc.slice(11,19)+' UTC')+'"></td>'+
       '<td class="rule r-'+esc(a.rule)+'">'+esc(nice(a.rule))+'</td><td>'+esc(camNames[a.camera_id]||a.camera_id)+'</td><td>#'+esc(a.track_id)+'</td><td>'+esc(a.at_utc.replace('T',' ').slice(0,19))+
-      '</td><td>'+(a.shadow?'no (shadow mode)':'yes')+'</td></tr>').join('') + '</tbody></table>';
+      '</td><td>'+(a.shadow?'no (shadow mode)':'yes')+'</td><td>'+reviewCell(a)+'</td></tr>').join('') + '</tbody></table>';
 }
-async function alerts(){ try{ alertsCache = await (await fetch('/alerts?limit=200')).json(); if (view=='alerts') renderAlerts(); }catch(e){} }
+function reviewCell(a){
+  if (a.review && a.review != 'open') return '<span class="rv-done rv-'+esc(a.review)+'">'+(a.review=='confirmed'?'Confirmed':'False alarm')+'</span> <button class=rv data-id="'+esc(a.alert_id)+'" data-s=open>Undo</button>';
+  return '<button class=rv data-id="'+esc(a.alert_id)+'" data-s=confirmed>Confirm</button><button class=rv data-id="'+esc(a.alert_id)+'" data-s=false_alarm>False alarm</button>'; }
+async function reviewStats(){ try{ const r = (await (await fetch('/reviews')).json()).overall;
+  $('revstat').textContent = r.reviewed ? r.reviewed+' alerts reviewed: '+r.confirmed+' confirmed, '+r.false_alarm+' false alarms ('+Math.round(100*r.precision)+'% right)' : 'Mark alerts as confirmed or false alarm to measure accuracy on this site.'; }catch(e){} }
+$('atable').addEventListener('click', async e => { const b = e.target.closest('.rv'); if (!b) return; e.stopPropagation();
+  const r = await fetch('/alerts/'+encodeURIComponent(b.dataset.id)+'/review', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({review: b.dataset.s})});
+  if (r.ok){ const a = alertsCache.find(x => x.alert_id == b.dataset.id); if (a) a.review = b.dataset.s; renderAlerts(); reviewStats(); } });
+async function alerts(){ try{ alertsCache = await (await fetch('/alerts?limit=500')).json(); if (view=='alerts'){ renderAlerts(); reviewStats(); } }catch(e){} }
 $('chips').onclick = e => { if (e.target.dataset.r){ rule = e.target.dataset.r; renderAlerts(); } };
 $('camsel').onchange = renderAlerts;
-$('csv').onclick = () => { const rows = [['time_utc','camera','violation','person','snapshot','sent']].concat(filtered().map(a => [a.at_utc, camNames[a.camera_id]||a.camera_id, a.rule, a.track_id, a.snapshot, a.shadow?'no':'yes']));
+$('csv').onclick = () => { const rows = [['time_utc','camera','violation','person','snapshot','sent','review']].concat(filtered().map(a => [a.at_utc, camNames[a.camera_id]||a.camera_id, a.rule, a.track_id, a.snapshot, a.shadow?'no':'yes', a.review||'open']));
   const blob = new Blob([rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\\n')], {type:'text/csv'});
   const u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = 'p2e_alerts.csv'; l.click(); URL.revokeObjectURL(u); };
 async function loadSettings(){

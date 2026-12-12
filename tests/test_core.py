@@ -91,3 +91,44 @@ def test_shadow_mode_logs_but_never_queues(tmp_path):
     rec = json.loads((tmp_path / "alerts.jsonl").read_text().splitlines()[0])
     assert rec["shadow"] is True
     assert sink._q.qsize() == 0 and sink.sent == 0
+
+
+def test_reject_allows_quick_retry_and_small_people_skipped():
+    spec = load_spec(SPEC)
+    rule = RuleSpec("no_vest", "missing_item", {"subject": "person", "item": "vest", "region": "torso",
+                                                 "min_overlap": 0.3}, min_frames=2, window=3, cooldown_s=30)
+    eng = RuleEngine(spec, [rule], min_subject_height=0.1)
+    person = Track(1, spec.index("person"), np.array([0, 0, 100, 300], np.float32), 0.9)
+    tiny = Track(2, spec.index("person"), np.array([0, 0, 10, 30], np.float32), 0.9)
+    assert eng.update([person, tiny], (640, 480), now=0.0) == []
+    cands = eng.update([person, tiny], (640, 480), now=1.0)
+    assert [c.track.track_id for c in cands] == [1]  # the 30 px person (6% of 480) is never judged
+    eng.reject(cands[0], retry_after_s=2.0, now=1.0)  # site setting retry_after_reject_s
+    assert eng.update([person], (640, 480), now=2.0) == []  # evidence cleared
+    assert len(eng.update([person], (640, 480), now=3.5)) == 1  # re-checked after 2 s, not 30 s
+
+
+def test_forklift_driver_is_not_near_forklift():
+    spec = load_spec(SPEC)
+    rule = RuleSpec("near", "proximity", {"subject": "person", "other": "forklift", "max_gap_heights": 0.5})
+    from p2e.runtime.rules import violates
+    fork = Track(9, spec.index("forklift"), np.array([100, 100, 400, 400], np.float32), 0.9)
+    driver = Track(1, spec.index("person"), np.array([200, 150, 280, 330], np.float32), 0.9)
+    walker = Track(2, spec.index("person"), np.array([420, 200, 480, 400], np.float32), 0.9)
+    assert not violates(rule, spec, driver, [fork, driver, walker], (640, 480))
+    assert violates(rule, spec, walker, [fork, driver, walker], (640, 480))
+
+
+
+def test_alert_store_survives_reopen(tmp_path):
+    from p2e.runtime.store import AlertStore
+    s = AlertStore(tmp_path / "a.db")
+    rec = {"alert_id": "x1", "camera_id": "c", "rule": "no_vest", "track_id": 3, "box": [1.0, 2.0, 3.0, 4.0],
+           "score": 0.9, "at_utc": "2026-12-12T08:00:00+00:00", "snapshot": "c_x1.jpg", "verified": True}
+    s.add(rec)
+    assert s.review("x1", "confirmed")
+    s.close()
+    s2 = AlertStore(tmp_path / "a.db")
+    rows = s2.query()
+    assert rows[0]["box"] == [1.0, 2.0, 3.0, 4.0] and rows[0]["review"] == "confirmed"
+    assert s2.review_stats()["overall"]["precision"] == 1.0

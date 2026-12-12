@@ -65,6 +65,9 @@ def violates(rule: RuleSpec, spec: DetectorSpec, subject: Track, tracks: list[Tr
     if rule.kind == "proximity":
         h = subject.box[3] - subject.box[1]
         others = [t.box for t in tracks if t.cls == spec.index(p["other"])]
+        # A person mostly inside the other box (a forklift driver in the cab) is operating it, not at risk.
+        inside = float(p.get("skip_inside", 0.6))
+        others = [o for o in others if overlap_fraction(subject.box, o) < inside]
         return any(box_gap(subject.box, o) <= float(p.get("max_gap_heights", 0.5)) * h for o in others)
     if rule.kind == "zone_presence":
         w, hgt = frame_wh
@@ -81,8 +84,10 @@ class Candidate:
 
 
 class RuleEngine:
-    def __init__(self, spec: DetectorSpec, rules: list[RuleSpec] | None = None) -> None:
+    def __init__(self, spec: DetectorSpec, rules: list[RuleSpec] | None = None,
+                 min_subject_height: float = 0.0) -> None:
         self.spec = spec
+        self.min_subject_height = min_subject_height
         self.rules = rules if rules is not None else spec.rules
         self._history: dict[tuple[str, int], deque] = defaultdict(deque)
         self._last_alert: dict[tuple[str, int], float] = {}
@@ -96,6 +101,8 @@ class RuleEngine:
             subj_cls = self.spec.index(rule.params.get("subject", "person"))
             for t in tracks:
                 if t.cls != subj_cls:
+                    continue
+                if self.too_small(t, frame_wh):
                     continue
                 key = (rule.name, t.track_id)
                 hist = self._history[key]
@@ -111,3 +118,15 @@ class RuleEngine:
             self._history.pop(key, None)
             self._last_alert.pop(key, None)
         return out
+
+    def too_small(self, track: Track, frame_wh: tuple[int, int]) -> bool:
+        """True when a subject is too small in the frame to judge (shown, never alerted)."""
+        return self.min_subject_height > 0 and (track.box[3] - track.box[1]) < self.min_subject_height * frame_wh[1]
+
+    def reject(self, cand: Candidate, retry_after_s: float, now: float | None = None) -> None:
+        """The second look said no: drop the evidence and allow a fresh decision after `retry_after_s`,
+        instead of muting this person for the whole cooldown."""
+        now = time.monotonic() if now is None else now
+        key = (cand.rule.name, cand.track.track_id)
+        self._history[key].clear()
+        self._last_alert[key] = now - cand.rule.cooldown_s + retry_after_s
