@@ -63,6 +63,12 @@ img{max-width:100%;border:1px solid var(--line);border-radius:8px}
 <p class=muted>Both models scored in full precision with the same code (mAP@50-95: 73.6% current, 73.8% fine-tuned). The test set was scored once for the fine-tuned model, after it was chosen on validation.</p>
 </section>
 
+<section id=errors><h2>Where it goes wrong</h2>
+<p>Real mistakes from the 200 held-out test photos, found by comparing the labels with what the models detect. Red boxes are things the model reported that are not there; blue boxes are labelled objects it missed.</p>
+<img src="../assets/errors.jpg" alt="Eight test-photo mistakes: caps and a shirt taken for safety gear, far hard hats and a distant forklift missed, and a forklift the labels leave out">
+<p>Most misses are hard hats on workers far from the camera, a few pixels wide. A zoomed second look at each frame raised the test score from 91.7% to 92.7% (hard hats 90.3% to 92.2%), at about five times the work per frame, so it suits the server rather than the browser demo. The labels themselves are clean: a check of all 4,559 training boxes found 6 missing, now added.</p>
+</section>
+
 <section><h2>How a firm can test it on its own cameras</h2>
 <ol>
 <li>Open the live demo on a laptop: the detection runs on the laptop itself, nothing is uploaded.</li>
