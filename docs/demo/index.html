@@ -162,7 +162,7 @@ function modelPill() { const S = SYSTEMS[active], m = M(S), sess = sessions[m.fi
   if (S.times.length) { const med = S.times.slice().sort((a, b) => a - b)[S.times.length >> 1]; t += ' · ' + Math.round(med) + ' ms per frame here (' + (sess && sess.ep || 'wasm') + ')'; }
   $('p-model').textContent = t; }
 $('seg').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.s != active) setSystem(b.dataset.s); };
-$('msel').onchange = e => { const S = SYSTEMS.safety; S.model = e.target.value; resetSystem(S); S.cams.forEach(c => c.frame && c.frame.classList.add('idle')); gen++; modelPill(); renderSide(); renderEvents(); renderCard(); };
+$('msel').onchange = e => { const S = SYSTEMS.safety; S.model = e.target.value; S.picked = true; resetSystem(S); S.cams.forEach(c => c.frame && c.frame.classList.add('idle')); gen++; modelPill(); renderSide(); renderEvents(); renderCard(); };
 $('nav').onclick = e => { const v = e.target.dataset.v; if (!v) return; view = v;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v == v));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id == 'v-' + v));
@@ -391,8 +391,16 @@ ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, (na
 $('go').onclick = async () => {
   $('go').disabled = true;
   try {
-    $('status').textContent = 'Downloading the accurate site safety model (82 MB) and starting it…';
-    await session(M(SYSTEMS.safety).file);
+    // Without graphics acceleration the accurate model takes about 3 s a frame on one CPU thread, the fast one under 1 s,
+    // so the fast model is the default there. ?model=accurate or the model menu overrides it.
+    const S = SYSTEMS.safety, asked = new URLSearchParams(location.search).get('model');
+    if (asked && S.models[asked]) S.model = asked;
+    else if (!S.picked && await pickBackend() != 'webgpu') S.model = 'fast';
+    $('msel').value = S.model; modelPill(); renderCard();
+    $('status').textContent = S.model == 'accurate' ? 'Downloading the accurate site safety model (82 MB) and starting it…'
+      : 'This device has no graphics acceleration, so the fast model (38 MB) is used. Downloading and starting it…';
+    let s = await session(M(S).file);
+    if (!asked && !S.picked && S.model == 'accurate' && !String(s.ep).startsWith('WebGPU')) { S.model = 'fast'; $('msel').value = S.model; modelPill(); renderCard(); s = await session(M(S).file); }
     started = true;
     $('start').style.display = 'none';
     loop();
