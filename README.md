@@ -145,6 +145,8 @@ own trial in shadow mode, as for site safety.
 ```bash
 pip install git+https://github.com/ammaran620-de/prompt2edge
 p2e demo                      # sample camera, dashboard at http://localhost:8080
+                              # the sample clip shows workers who all wear hard hats and vests,
+                              # so the right result is boxes on every worker and no alerts
                               # (the toggle at the top switches to the bundled wildlife system)
 p2e demo --accurate           # same, with the accurate model
 
