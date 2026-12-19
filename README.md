@@ -6,7 +6,8 @@
 
 The operator video wall running four cameras at once on a 4-core CPU ([140 s recording](docs/assets/wall/wall.mp4)).
 Cameras 1 to 3 are real CCTV-style videos; camera 4 replays held-out test photos with human labels. Every alert in the
-recording was checked by hand: 34 of 36 alerts on the real videos were right.
+recording was checked by hand: 34 of 36 alerts on the real videos were right. The browser demo uses the newer alert
+rules (5 of 8 checks); its own counts, measured the same way, are on the summary page.
 
 One-page summary for firms (results and how to test it on your own cameras): **https://ammaran620-de.github.io/prompt2edge/brief/**
 
@@ -58,7 +59,7 @@ training or for choosing any setting.
 
 | | Default: YOLO26s | Accurate: YOLO26m |
 |---|---|---|
-| Detection accuracy (mAP@50, 200 held-out images) | 89.8% | 92.0% |
+| Detection accuracy (mAP@50, 200 held-out images) | 89.8% | 92.0% (server, INT8); 91.7% in the browser demo (full precision) |
 | No-hard-hat / no-vest alert precision | 88% / 85% | 86% / 84% |
 | Cameras per 4-core CPU at 5 fps | 8 | 4 |
 | Model file | 10 MB | 21 MB |
@@ -88,7 +89,7 @@ Measured on a 4-core CPU with no GPU. Accuracy is on 200 held-out human-labelled
 
 | | Result |
 |---|---|
-| Detection accuracy, accurate model (YOLO26m INT8, `model: accurate`) | 92.0% mAP@50, 4 cameras per 4-core CPU, 21.5 MB |
+| Detection accuracy, accurate model (YOLO26m INT8, `model: accurate`) | 92.0% mAP@50, 4 cameras per 4-core CPU, 21.5 MB (the full-precision copy in the browser demo: 91.7%) |
 | Detection accuracy, default model (YOLO26s INT8) | 89.8% mAP@50 (hard hat 87.8%, vest 92.7%, forklift 82.2%), 10.4 MB |
 | No-hard-hat alerts, default model | precision 88.1%, recall 76.0% |
 | No-vest alerts, default model | precision 85.2%, recall 71.1% |
