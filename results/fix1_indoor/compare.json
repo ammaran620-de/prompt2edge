@@ -1,0 +1,96 @@
+{
+  "test_set": "Construction-PPE val split, 200 images, human labels (never trained or tuned on)",
+  "unclear_below": 0.01,
+  "ap50": {
+    "person": {
+      "before": 0.968,
+      "after": 0.9699,
+      "change": 0.0019,
+      "verdict": "unclear"
+    },
+    "helmet": {
+      "before": 0.878,
+      "after": 0.885,
+      "change": 0.007,
+      "verdict": "unclear"
+    },
+    "vest": {
+      "before": 0.9265,
+      "after": 0.8893,
+      "change": -0.0372,
+      "verdict": "worse"
+    },
+    "forklift": {
+      "before": 0.8216,
+      "after": 0.7984,
+      "change": -0.0232,
+      "verdict": "worse"
+    },
+    "all classes (mAP@50)": {
+      "before": 0.8985,
+      "after": 0.8856,
+      "change": -0.0129,
+      "verdict": "worse"
+    }
+  },
+  "before": {
+    "map50": 0.8985,
+    "map50_95": 0.7081,
+    "per_class": {
+      "person": {
+        "gt": 481,
+        "ap50": 0.968,
+        "ap50_95": 0.8189
+      },
+      "helmet": {
+        "gt": 294,
+        "ap50": 0.878,
+        "ap50_95": 0.698
+      },
+      "vest": {
+        "gt": 340,
+        "ap50": 0.9265,
+        "ap50_95": 0.7402
+      },
+      "forklift": {
+        "gt": 73,
+        "ap50": 0.8216,
+        "ap50_95": 0.5754
+      }
+    },
+    "model": "installed default (YOLO26s INT8)",
+    "images": 200,
+    "ms_per_image": 31.2
+  },
+  "after": {
+    "map50": 0.8856,
+    "map50_95": 0.7077,
+    "per_class": {
+      "person": {
+        "gt": 481,
+        "ap50": 0.9699,
+        "ap50_95": 0.8098
+      },
+      "helmet": {
+        "gt": 294,
+        "ap50": 0.885,
+        "ap50_95": 0.708
+      },
+      "vest": {
+        "gt": 340,
+        "ap50": 0.8893,
+        "ap50_95": 0.7322
+      },
+      "forklift": {
+        "gt": 73,
+        "ap50": 0.7984,
+        "ap50_95": 0.5807
+      }
+    },
+    "model": "fix 1: + 98 indoor frames (YOLO26s INT8)",
+    "images": 200,
+    "ms_per_image": 33.1
+  },
+  "new_model": "edge_indoor/weights/best_int8_openvino_model/",
+  "export_seconds": 23.3
+}

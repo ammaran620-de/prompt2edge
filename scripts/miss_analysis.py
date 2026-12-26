@@ -90,7 +90,7 @@ def tag_miss(img, gray, box, cls, gt_b, gt_c, person, low_b, low_c, low_s, scale
 
 
 def images(args) -> dict:
-    spec = load_spec(resolve(args.model, "spec"))
+    spec = load_spec(args.spec or resolve(args.model, "spec"))
     names = spec.class_names
     thr = np.array(spec.thresholds(0.25))
     det = Detector(resolve(args.model, "model"), imgsz=640, conf=0.05)
@@ -133,14 +133,14 @@ def images(args) -> dict:
 
 def sheets(args) -> dict:
     """Frames every second with the installed detector's boxes, for the hand check of the videos."""
-    spec = load_spec(resolve(args.model, "spec"))
+    spec = load_spec(args.spec or resolve(args.model, "spec"))
     thr = np.array(spec.thresholds(0.25))
     person = spec.class_names.index("person")
     det = Detector(resolve(args.model, "model"), imgsz=640, conf=0.1)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     made = {}
-    for name in ("hall", "corridor"):
+    for name in args.videos.split(","):
         cap = cv2.VideoCapture(str(ROOT / "docs" / "demo" / "media" / f"{name}.mp4"))
         fps, n = cap.get(cv2.CAP_PROP_FPS), int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
         tiles, t = [], 0
@@ -170,7 +170,7 @@ def sheets(args) -> dict:
 
 
 def videos(_args) -> dict:
-    hand = json.loads((OUT / "video_hand_check.json").read_text())
+    hand = json.loads(Path(_args.hand).read_text())
     rep = {}
     for name, v in hand["videos"].items():
         seen = found = weak = 0
@@ -198,16 +198,23 @@ def main(argv=None) -> int:
     a = sub.add_parser("images")
     a.add_argument("--data", required=True)
     a.add_argument("--model", default="builtin")
+    a.add_argument("--spec", help="spec file, for a model given as a folder")
     s = sub.add_parser("sheets")
     s.add_argument("--out", default=str(ROOT / "work" / "miss_sheets"))
     s.add_argument("--model", default="builtin")
-    sub.add_parser("videos")
+    s.add_argument("--spec", help="spec file, for a model given as a folder")
+    s.add_argument("--videos", default="hall,corridor")
+    v = sub.add_parser("videos")
+    v.add_argument("--hand", default=str(OUT / "video_hand_check.json"))
+    v.add_argument("--out", default=str(OUT / "videos.json"))
     args = ap.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
     rep = {"images": images, "sheets": sheets, "videos": videos}[args.cmd](args)
     if args.cmd != "sheets":
-        name = f"{args.cmd}_{args.model}.json" if args.cmd == "images" else "videos.json"
-        (OUT / name).write_text(json.dumps(rep, indent=2) + "\n")
+        model = getattr(args, "model", "builtin")
+        tag = model if model in ("builtin", "accurate") else Path(model).parent.parent.name or "model"
+        target = OUT / f"images_{tag}.json" if args.cmd == "images" else Path(args.out)
+        target.write_text(json.dumps(rep, indent=2) + "\n")
         print(json.dumps({k: v for k, v in rep.items() if k != "misses"}, indent=2))
     else:
         print(json.dumps(rep, indent=2))

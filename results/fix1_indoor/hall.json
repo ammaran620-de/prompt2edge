@@ -1,0 +1,26 @@
+{
+  "what": "Person misses on recorded videos, from the hand check",
+  "method": "Same people and seconds as results/misses/video_hand_check.json, checked again by eye on frames drawn with the fix 1 model (work/train/edge_indoor, INT8) at the same 0.6 person threshold. Checked 26 Dec 2026.",
+  "videos": {
+    "hall": {
+      "person_seconds_visible": 38,
+      "found": 16,
+      "missed": 22,
+      "missed_but_boxed_below_threshold": 9,
+      "missed_by_cause": {
+        "dark": 8,
+        "cut off": 8,
+        "overhead": 7,
+        "lens edge": 7,
+        "blocked": 5,
+        "motion": 2
+      },
+      "missed_with_only_this_cause": {
+        "blocked": 3,
+        "lens edge": 3,
+        "dark": 2,
+        "cut off": 1
+      }
+    }
+  }
+}

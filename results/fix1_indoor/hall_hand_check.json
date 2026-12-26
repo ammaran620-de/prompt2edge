@@ -1,0 +1,286 @@
+{
+ "method": "Same people and seconds as results/misses/video_hand_check.json, checked again by eye on frames drawn with the fix 1 model (work/train/edge_indoor, INT8) at the same 0.6 person threshold. Checked 26 Dec 2026.",
+ "videos": {
+  "hall": {
+   "people": [
+    {
+     "id": "P1",
+     "seconds": [
+      {
+       "t": 2,
+       "found": false,
+       "causes": [
+        "overhead",
+        "dark",
+        "cut off"
+       ]
+      },
+      {
+       "t": 3,
+       "found": true
+      },
+      {
+       "t": 4,
+       "found": false,
+       "causes": [
+        "overhead",
+        "dark"
+       ]
+      },
+      {
+       "t": 5,
+       "found": false,
+       "weak": true,
+       "causes": [
+        "dark"
+       ]
+      },
+      {
+       "t": 6,
+       "found": true
+      }
+     ]
+    },
+    {
+     "id": "P2",
+     "seconds": [
+      {
+       "t": 15,
+       "found": false,
+       "causes": [
+        "overhead",
+        "cut off"
+       ]
+      },
+      {
+       "t": 16,
+       "found": true
+      },
+      {
+       "t": 17,
+       "found": true
+      },
+      {
+       "t": 18,
+       "found": true
+      },
+      {
+       "t": 19,
+       "found": true
+      },
+      {
+       "t": 20,
+       "found": false,
+       "weak": true,
+       "causes": [
+        "lens edge",
+        "cut off"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P3",
+     "seconds": [
+      {
+       "t": 15,
+       "found": false,
+       "causes": [
+        "overhead",
+        "cut off"
+       ]
+      },
+      {
+       "t": 16,
+       "found": true
+      },
+      {
+       "t": 17,
+       "found": false,
+       "weak": true,
+       "causes": [
+        "blocked"
+       ]
+      },
+      {
+       "t": 18,
+       "found": false,
+       "weak": true,
+       "causes": [
+        "blocked"
+       ]
+      },
+      {
+       "t": 19,
+       "found": false,
+       "weak": true,
+       "causes": [
+        "blocked"
+       ]
+      },
+      {
+       "t": 20,
+       "found": false,
+       "weak": true,
+       "causes": [
+        "lens edge"
+       ]
+      },
+      {
+       "t": 21,
+       "found": false,
+       "causes": [
+        "lens edge",
+        "cut off"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P4",
+     "seconds": [
+      {
+       "t": 28,
+       "found": false,
+       "causes": [
+        "overhead",
+        "cut off"
+       ]
+      },
+      {
+       "t": 29,
+       "found": true
+      },
+      {
+       "t": 30,
+       "found": true
+      },
+      {
+       "t": 31,
+       "found": true
+      },
+      {
+       "t": 32,
+       "found": true
+      },
+      {
+       "t": 33,
+       "found": false,
+       "causes": [
+        "lens edge"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P5",
+     "seconds": [
+      {
+       "t": 29,
+       "found": false,
+       "weak": true,
+       "causes": [
+        "overhead",
+        "dark",
+        "cut off"
+       ]
+      },
+      {
+       "t": 30,
+       "found": false,
+       "causes": [
+        "blocked",
+        "dark"
+       ]
+      },
+      {
+       "t": 31,
+       "found": false,
+       "causes": [
+        "blocked",
+        "dark"
+       ]
+      },
+      {
+       "t": 32,
+       "found": true
+      },
+      {
+       "t": 33,
+       "found": false,
+       "weak": true,
+       "causes": [
+        "dark"
+       ]
+      },
+      {
+       "t": 34,
+       "found": false,
+       "causes": [
+        "dark",
+        "lens edge"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P6",
+     "seconds": [
+      {
+       "t": 29,
+       "found": false,
+       "causes": [
+        "cut off"
+       ]
+      },
+      {
+       "t": 30,
+       "found": true
+      },
+      {
+       "t": 31,
+       "found": true
+      },
+      {
+       "t": 32,
+       "found": true
+      },
+      {
+       "t": 33,
+       "found": false,
+       "causes": [
+        "lens edge"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P7",
+     "seconds": [
+      {
+       "t": 44,
+       "found": true
+      },
+      {
+       "t": 45,
+       "found": false,
+       "weak": true,
+       "causes": [
+        "motion",
+        "overhead"
+       ]
+      },
+      {
+       "t": 46,
+       "found": false,
+       "causes": [
+        "motion",
+        "lens edge"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

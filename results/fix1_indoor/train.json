@@ -1,0 +1,13 @@
+{
+  "name": "edge_indoor",
+  "data": "/home/user/work/human_ppe_indoor/data.yaml",
+  "init_weights": "yolo26s.pt",
+  "epochs": 25,
+  "imgsz": 640,
+  "batch": 16,
+  "seed": 0,
+  "device": "cpu",
+  "train_seconds": 9462.9,
+  "best": "/home/user/work/train/edge_indoor/weights/best.pt",
+  "extra": {}
+}
