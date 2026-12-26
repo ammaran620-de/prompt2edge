@@ -1,0 +1,30 @@
+{
+ "what": "By-eye notes on work/fa_sheets/sheet_000.jpg (26 Dec 2026): the 12 unlabelled false alarms (tiles 0 to 11, in the order of false_alarms_builtin.json) and the 11 misses tagged none or blocked, or of a forklift (tiles 12 to 22)",
+ "false_alarms": {
+  "0": ["vest", "look-alike: dark jacket"],
+  "1": ["helmet", "look-alike: grey cap or hair"],
+  "2": ["helmet", "missing label: a grey hard hat that nobody labelled"],
+  "3": ["helmet", "look-alike: white head cloth"],
+  "4": ["helmet", "look-alike: dark hair"],
+  "5": ["helmet", "look-alike: dark hair"],
+  "6": ["vest", "look-alike: ordinary padded gilet, not high-visibility"],
+  "7": ["helmet", "look-alike: dark hair (driver in a cab)"],
+  "8": ["helmet", "look-alike: white bag on the ground"],
+  "9": ["vest", "look-alike: dark work shirt"],
+  "10": ["vest", "look-alike: red shirt, far and blurred"],
+  "11": ["vest", "look-alike: black t-shirt"]
+ },
+ "misses": {
+  "12": ["helmet", "cut off by the image edge and dark"],
+  "13": ["helmet", "wrong label: box at the image edge with no hard hat visible"],
+  "14": ["person", "odd pose and blur: crouching, moving"],
+  "15": ["vest", "dark: navy jacket with reflective strips"],
+  "16": ["forklift", "blocked: reach truck mast behind racking"],
+  "17": ["forklift", "small: far away in a doorway"],
+  "18": ["forklift", "class question: a telehandler labelled forklift"],
+  "19": ["helmet", "blocked: crowded, another worker in front"],
+  "20": ["forklift", "cut off by the image edge"],
+  "21": ["vest", "motion blur at the image edge"],
+  "22": ["helmet", "motion blur at the image edge"]
+ }
+}

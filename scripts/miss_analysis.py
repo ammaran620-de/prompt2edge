@@ -19,6 +19,14 @@ Two sources, neither of them the 200 test images:
     python scripts/miss_analysis.py images --data <construction-ppe dir>
     python scripts/miss_analysis.py sheets --out work/miss_sheets
     python scripts/miss_analysis.py videos
+    python scripts/miss_analysis.py falsealarms --data <construction-ppe dir> --sheets work/fa_sheets
+
+  falsealarms  The other kind of mistake on the same 80 validation images: boxes at the installed thresholds
+          that match no label. Each gets one tag:
+            loose      overlaps a label of the same class, but under IoU 0.5 (box drawn too big or too small)
+            duplicate  a second box on a label that another box already matched
+            unlabelled no label of that class nearby: a look-alike or a missing label, told apart by eye
+          `--sheets` saves crops of the unlabelled ones and of the misses tagged "none" or "blocked" for that check.
 """
 from __future__ import annotations
 
@@ -131,6 +139,96 @@ def images(args) -> dict:
             "images": len(internal_val(Path(args.data))), "per_class": per_class, "misses": rows}
 
 
+def falsealarms(args) -> dict:
+    spec = load_spec(args.spec or resolve(args.model, "spec"))
+    names = spec.class_names
+    thr = np.array(spec.thresholds(0.25))
+    det = Detector(resolve(args.model, "model"), imgsz=640, conf=0.05)
+    counts = {n: Counter() for n in names}
+    rows, crops = [], []
+    for p in internal_val(Path(args.data)):
+        img = cv2.imread(str(p))
+        h, w = img.shape[:2]
+        gt_b, gt_c = read_yolo_labels(p, CONSTRUCTION_PPE_MAP, names, (w, h))
+        d = det([img])[0]
+        keep = d.scores >= thr[d.classes]
+        order = np.argsort(-d.scores[keep])
+        hb, hc, hs = d.boxes[keep][order], d.classes[keep][order], d.scores[keep][order]
+        taken = np.zeros(len(gt_b), bool)
+        for b, c, sc in zip(hb, hc, hs):
+            same = np.where(gt_c == c)[0]
+            ious = box_iou(np.array([b]), gt_b[same])[0] if len(same) else np.zeros(0)
+            free = [k for k, i in enumerate(same) if not taken[i]]
+            if free and ious[free].max() >= 0.5:
+                taken[same[free[int(np.argmax(ious[free]))]]] = True
+                continue
+            if len(ious) and ious.max() >= 0.5:
+                tag = "duplicate"
+            elif len(ious) and ious.max() >= 0.1:
+                tag = "loose"
+            else:
+                tag = "unlabelled"
+            counts[names[c]][tag] += 1
+            row = {"image": p.name, "class": names[c], "score": round(float(sc), 3), "box": [round(float(v)) for v in b], "tag": tag}
+            rows.append(row)
+            if tag == "unlabelled":
+                crops.append((img, b, f"FA {names[c]} {sc:.2f}"))
+    if args.sheets:
+        miss = json.loads((OUT / "images_builtin.json").read_text())["misses"]
+        byname = {p.name: p for p in internal_val(Path(args.data))}
+        for m in miss:
+            if set(m["tags"]) & {"none", "blocked"} or m["class"] == "forklift":
+                crops.append((cv2.imread(str(byname[m["image"]])), np.array(m["box"], float), f"MISS {m['class']}"))
+        out = Path(args.sheets)
+        out.mkdir(parents=True, exist_ok=True)
+        tiles = []
+        for img, b, label in crops:
+            h, w = img.shape[:2]
+            bw, bh = b[2] - b[0], b[3] - b[1]
+            x1, y1 = int(max(0, b[0] - bw)), int(max(0, b[1] - bh))
+            x2, y2 = int(min(w, b[2] + bw)), int(min(h, b[3] + bh))
+            t = img[y1:y2, x1:x2].copy()
+            cv2.rectangle(t, (int(b[0]) - x1, int(b[1]) - y1), (int(b[2]) - x1, int(b[3]) - y1), (0, 140, 255), 2)
+            t = cv2.resize(t, (240, 240))
+            cv2.rectangle(t, (0, 0), (240, 22), (0, 0, 0), -1)
+            cv2.putText(t, f"{len(tiles)} {label}", (4, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 1)
+            tiles.append(t)
+        for k in range(0, len(tiles), 24):
+            g = tiles[k:k + 24] + [np.zeros_like(tiles[0])] * (24 - len(tiles[k:k + 24]))
+            cv2.imwrite(str(out / f"sheet_{k:03d}.jpg"), np.vstack([np.hstack(g[r * 6:r * 6 + 6]) for r in range(4)]),
+                        [cv2.IMWRITE_JPEG_QUALITY, 80])
+    return {"what": "Boxes at the installed thresholds that match no label, on the 80 training-split validation images",
+            "model": args.model, "thresholds": dict(zip(names, thr.round(2).tolist())),
+            "per_class": {n: dict(counts[n]) for n in names}, "false_alarms": rows}
+
+
+def summary(_args) -> dict:
+    """One table of every validation mistake by cause, from the files the other commands and the eye check wrote."""
+    miss = json.loads((OUT / "images_builtin.json").read_text())
+    fa = json.loads((OUT / "false_alarms_builtin.json").read_text())
+    eye = json.loads((OUT / "false_alarms_by_eye.json").read_text())
+    order = ["small", "blocked", "dark", "motion", "weak", "none"]  # first tag that applies is the main cause
+    misses = {n: Counter() for n in miss["per_class"]}
+    for m in miss["misses"]:
+        misses[m["class"]][next(t for t in order if t in m["tags"])] += 1
+    wrong_label = sum(1 for v in eye["misses"].values() if v[1].startswith("wrong label"))
+    alarms = {n: Counter() for n in miss["per_class"]}
+    unl = [r for r in fa["false_alarms"] if r["tag"] == "unlabelled"]
+    for i, r in enumerate(unl):
+        note = eye["false_alarms"][str(i)][1]
+        alarms[r["class"]]["missing label" if note.startswith("missing label") else "look-alike"] += 1
+    for r in fa["false_alarms"]:
+        if r["tag"] != "unlabelled":
+            alarms[r["class"]][r["tag"]] += 1
+    return {"what": "Every mistake of the installed model on the 80 training-split validation images, by main cause",
+            "misses_by_main_cause": {n: dict(v) for n, v in misses.items()},
+            "misses_total": sum(sum(v.values()) for v in misses.values()),
+            "misses_wrong_label_by_eye": wrong_label,
+            "false_alarms_by_cause": {n: dict(v) for n, v in alarms.items()},
+            "false_alarms_total": sum(sum(v.values()) for v in alarms.values()),
+            "main_cause_order": order}
+
+
 def sheets(args) -> dict:
     """Frames every second with the installed detector's boxes, for the hand check of the videos."""
     spec = load_spec(args.spec or resolve(args.model, "spec"))
@@ -207,10 +305,22 @@ def main(argv=None) -> int:
     v = sub.add_parser("videos")
     v.add_argument("--hand", default=str(OUT / "video_hand_check.json"))
     v.add_argument("--out", default=str(OUT / "videos.json"))
+    f = sub.add_parser("falsealarms")
+    f.add_argument("--data", required=True)
+    f.add_argument("--model", default="builtin")
+    f.add_argument("--spec", help="spec file, for a model given as a folder")
+    f.add_argument("--sheets", help="folder for crops to check by eye")
+    sub.add_parser("summary")
     args = ap.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
-    rep = {"images": images, "sheets": sheets, "videos": videos}[args.cmd](args)
-    if args.cmd != "sheets":
+    rep = {"images": images, "sheets": sheets, "videos": videos, "falsealarms": falsealarms, "summary": summary}[args.cmd](args)
+    if args.cmd == "summary":
+        (OUT / "val_mistakes_by_cause.json").write_text(json.dumps(rep, indent=2) + "\n")
+        print(json.dumps(rep, indent=2))
+    elif args.cmd == "falsealarms":
+        (OUT / "false_alarms_builtin.json").write_text(json.dumps(rep, indent=2) + "\n")
+        print(json.dumps({k: v for k, v in rep.items() if k != "false_alarms"}, indent=2))
+    elif args.cmd != "sheets":
         model = getattr(args, "model", "builtin")
         tag = model if model in ("builtin", "accurate") else Path(model).parent.parent.name or "model"
         target = OUT / f"images_{tag}.json" if args.cmd == "images" else Path(args.out)

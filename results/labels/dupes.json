@@ -1,0 +1,24 @@
+{
+ "what": "Near-duplicate image pairs (difference hash)",
+ "max_distance": 6,
+ "note": "In the dataset, 'val' is the 200-image test set. The internal validation split is part of 'train'.",
+ "pairs": 3,
+ "pairs_train_test": 2,
+ "list": [
+  {
+   "a": "train/source-3978abe9cfed5d8a5faa5a98dfe4b00a.jpg",
+   "b": "train/source-efc23273c04e007083114c0f217335f0.jpg",
+   "distance": 3
+  },
+  {
+   "a": "train/source-3978abe9cfed5d8a5faa5a98dfe4b00a.jpg",
+   "b": "val/source-9e10b0409f922546c35b276eb5a5756e.jpg",
+   "distance": 5
+  },
+  {
+   "a": "train/source-efc23273c04e007083114c0f217335f0.jpg",
+   "b": "val/source-9e10b0409f922546c35b276eb5a5756e.jpg",
+   "distance": 4
+  }
+ ]
+}

@@ -1,0 +1,197 @@
+{
+ "what": "Why did vest and forklift drop when 98 indoor frames were added (fix 1)?",
+ "before": "installed default (YOLO26s INT8)",
+ "after": "fix 1: + 98 indoor frames (YOLO26s INT8)",
+ "thresholds": {
+  "person": 0.6,
+  "helmet": 0.35,
+  "vest": 0.25,
+  "forklift": 0.35
+ },
+ "test": {
+  "images": 200,
+  "ap50": {
+   "person": {
+    "before": 0.968,
+    "after": 0.9699,
+    "labelled": 481
+   },
+   "helmet": {
+    "before": 0.878,
+    "after": 0.885,
+    "labelled": 294
+   },
+   "vest": {
+    "before": 0.9265,
+    "after": 0.8893,
+    "labelled": 340
+   },
+   "forklift": {
+    "before": 0.8216,
+    "after": 0.7984,
+    "labelled": 73
+   }
+  },
+  "map50": {
+   "before": 0.8985,
+   "after": 0.8856
+  },
+  "change_interval": {
+   "person": {
+    "interval_95": [
+     -0.0092,
+     0.0144
+    ],
+    "verdict": "within noise"
+   },
+   "helmet": {
+    "interval_95": [
+     -0.009,
+     0.0219
+    ],
+    "verdict": "within noise"
+   },
+   "vest": {
+    "interval_95": [
+     -0.0606,
+     -0.0139
+    ],
+    "verdict": "worse"
+   },
+   "forklift": {
+    "interval_95": [
+     -0.081,
+     0.0158
+    ],
+    "verdict": "within noise"
+   },
+   "all": {
+    "interval_95": [
+     -0.0283,
+     -0.0011
+    ],
+    "verdict": "worse"
+   }
+  }
+ },
+ "val": {
+  "images": 80,
+  "ap50": {
+   "person": {
+    "before": 0.9665,
+    "after": 0.9692,
+    "labelled": 174
+   },
+   "helmet": {
+    "before": 0.9033,
+    "after": 0.9078,
+    "labelled": 117
+   },
+   "vest": {
+    "before": 0.9046,
+    "after": 0.8483,
+    "labelled": 131
+   },
+   "forklift": {
+    "before": 0.8087,
+    "after": 0.8088,
+    "labelled": 14
+   }
+  },
+  "map50": {
+   "before": 0.8958,
+   "after": 0.8835
+  },
+  "change_interval": {
+   "person": {
+    "interval_95": [
+     -0.0099,
+     0.0166
+    ],
+    "verdict": "within noise"
+   },
+   "helmet": {
+    "interval_95": [
+     -0.0168,
+     0.0231
+    ],
+    "verdict": "within noise"
+   },
+   "vest": {
+    "interval_95": [
+     -0.1029,
+     -0.0131
+    ],
+    "verdict": "worse"
+   },
+   "forklift": {
+    "interval_95": [
+     -0.1237,
+     0.156
+    ],
+    "verdict": "within noise"
+   },
+   "all": {
+    "interval_95": [
+     -0.0455,
+     0.0322
+    ],
+    "verdict": "within noise"
+   }
+  },
+  "score_moves": {
+   "vest": {
+    "labelled": 131,
+    "median_score_before": 0.867,
+    "median_score_after": 0.871,
+    "found_at_threshold_before": 113,
+    "found_at_threshold_after": 108,
+    "score_fell_by_0.1_or_more": 14,
+    "score_rose_by_0.1_or_more": 5,
+    "false_boxes_at_threshold": {
+     "before": 7,
+     "after": 3
+    }
+   },
+   "forklift": {
+    "labelled": 14,
+    "median_score_before": 0.777,
+    "median_score_after": 0.817,
+    "found_at_threshold_before": 10,
+    "found_at_threshold_after": 11,
+    "score_fell_by_0.1_or_more": 0,
+    "score_rose_by_0.1_or_more": 3,
+    "false_boxes_at_threshold": {
+     "before": 0,
+     "after": 3
+    }
+   },
+   "helmet": {
+    "labelled": 117,
+    "median_score_before": 0.905,
+    "median_score_after": 0.889,
+    "found_at_threshold_before": 101,
+    "found_at_threshold_after": 98,
+    "score_fell_by_0.1_or_more": 15,
+    "score_rose_by_0.1_or_more": 2,
+    "false_boxes_at_threshold": {
+     "before": 8,
+     "after": 5
+    }
+   },
+   "person": {
+    "labelled": 174,
+    "median_score_before": 0.892,
+    "median_score_after": 0.911,
+    "found_at_threshold_before": 159,
+    "found_at_threshold_after": 157,
+    "score_fell_by_0.1_or_more": 7,
+    "score_rose_by_0.1_or_more": 12,
+    "false_boxes_at_threshold": {
+     "before": 1,
+     "after": 0
+    }
+   }
+  }
+ }
+}

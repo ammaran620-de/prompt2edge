@@ -1,0 +1,49 @@
+{
+  "what": "Every mistake of the installed model on the 80 training-split validation images, by main cause",
+  "misses_by_main_cause": {
+    "person": {
+      "small": 13,
+      "weak": 1,
+      "dark": 1
+    },
+    "helmet": {
+      "small": 16
+    },
+    "vest": {
+      "small": 17,
+      "blocked": 1
+    },
+    "forklift": {
+      "small": 1,
+      "blocked": 2,
+      "none": 1
+    }
+  },
+  "misses_total": 53,
+  "misses_wrong_label_by_eye": 1,
+  "false_alarms_by_cause": {
+    "person": {
+      "loose": 1
+    },
+    "helmet": {
+      "look-alike": 6,
+      "missing label": 1,
+      "loose": 1
+    },
+    "vest": {
+      "look-alike": 5,
+      "loose": 2,
+      "duplicate": 1
+    },
+    "forklift": {}
+  },
+  "false_alarms_total": 17,
+  "main_cause_order": [
+    "small",
+    "blocked",
+    "dark",
+    "motion",
+    "weak",
+    "none"
+  ]
+}

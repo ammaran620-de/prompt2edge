@@ -1,0 +1,231 @@
+{
+  "what": "Boxes at the installed thresholds that match no label, on the 80 training-split validation images",
+  "model": "builtin",
+  "thresholds": {
+    "person": 0.6,
+    "helmet": 0.35,
+    "vest": 0.25,
+    "forklift": 0.35
+  },
+  "per_class": {
+    "person": {
+      "loose": 1
+    },
+    "helmet": {
+      "unlabelled": 7,
+      "loose": 1
+    },
+    "vest": {
+      "unlabelled": 5,
+      "loose": 2,
+      "duplicate": 1
+    },
+    "forklift": {}
+  },
+  "false_alarms": [
+    {
+      "image": "source-3a7b4de3f4cf0b72f5b920eeb6c551eb.jpg",
+      "class": "vest",
+      "score": 0.449,
+      "box": [
+        641,
+        528,
+        734,
+        662
+      ],
+      "tag": "unlabelled"
+    },
+    {
+      "image": "source-473c9faf0e4f5803ad615ecc681b2a2e.jpg",
+      "class": "helmet",
+      "score": 0.781,
+      "box": [
+        988,
+        296,
+        1016,
+        321
+      ],
+      "tag": "unlabelled"
+    },
+    {
+      "image": "source-473c9faf0e4f5803ad615ecc681b2a2e.jpg",
+      "class": "helmet",
+      "score": 0.729,
+      "box": [
+        1127,
+        273,
+        1150,
+        295
+      ],
+      "tag": "unlabelled"
+    },
+    {
+      "image": "source-473c9faf0e4f5803ad615ecc681b2a2e.jpg",
+      "class": "helmet",
+      "score": 0.552,
+      "box": [
+        1259,
+        314,
+        1281,
+        332
+      ],
+      "tag": "unlabelled"
+    },
+    {
+      "image": "source-473c9faf0e4f5803ad615ecc681b2a2e.jpg",
+      "class": "vest",
+      "score": 0.304,
+      "box": [
+        1264,
+        338,
+        1310,
+        395
+      ],
+      "tag": "loose"
+    },
+    {
+      "image": "source-47de682b0dee4fa2a0733219b8dbc82c.jpg",
+      "class": "helmet",
+      "score": 0.678,
+      "box": [
+        1050,
+        559,
+        1068,
+        577
+      ],
+      "tag": "loose"
+    },
+    {
+      "image": "source-47de682b0dee4fa2a0733219b8dbc82c.jpg",
+      "class": "helmet",
+      "score": 0.505,
+      "box": [
+        604,
+        99,
+        624,
+        117
+      ],
+      "tag": "unlabelled"
+    },
+    {
+      "image": "source-47de682b0dee4fa2a0733219b8dbc82c.jpg",
+      "class": "helmet",
+      "score": 0.382,
+      "box": [
+        1795,
+        166,
+        1812,
+        181
+      ],
+      "tag": "unlabelled"
+    },
+    {
+      "image": "source-47de682b0dee4fa2a0733219b8dbc82c.jpg",
+      "class": "vest",
+      "score": 0.317,
+      "box": [
+        835,
+        563,
+        867,
+        602
+      ],
+      "tag": "duplicate"
+    },
+    {
+      "image": "source-3bd82a5b9825c418d3fc978d4f3fb443.jpg",
+      "class": "vest",
+      "score": 0.54,
+      "box": [
+        746,
+        409,
+        791,
+        462
+      ],
+      "tag": "unlabelled"
+    },
+    {
+      "image": "source-3bd82a5b9825c418d3fc978d4f3fb443.jpg",
+      "class": "helmet",
+      "score": 0.459,
+      "box": [
+        752,
+        385,
+        784,
+        410
+      ],
+      "tag": "unlabelled"
+    },
+    {
+      "image": "source-4c8b02d254dd8190897f4ce0e54ef9f7.jpg",
+      "class": "person",
+      "score": 0.7,
+      "box": [
+        438,
+        845,
+        454,
+        888
+      ],
+      "tag": "loose"
+    },
+    {
+      "image": "source-4c8b02d254dd8190897f4ce0e54ef9f7.jpg",
+      "class": "vest",
+      "score": 0.274,
+      "box": [
+        98,
+        947,
+        115,
+        970
+      ],
+      "tag": "loose"
+    },
+    {
+      "image": "source-3403f252ac25e929eef3aa6978ad32b4.jpg",
+      "class": "helmet",
+      "score": 0.361,
+      "box": [
+        1451,
+        497,
+        1530,
+        543
+      ],
+      "tag": "unlabelled"
+    },
+    {
+      "image": "ultralytics-ppe-nov2026-415.jpg",
+      "class": "vest",
+      "score": 0.466,
+      "box": [
+        1184,
+        253,
+        1457,
+        628
+      ],
+      "tag": "unlabelled"
+    },
+    {
+      "image": "ultralytics-ppe-nov2026-129.jpg",
+      "class": "vest",
+      "score": 0.695,
+      "box": [
+        187,
+        462,
+        242,
+        532
+      ],
+      "tag": "unlabelled"
+    },
+    {
+      "image": "source-8c4bd5367bc76d76cd877bc769fbd70a.jpg",
+      "class": "vest",
+      "score": 0.515,
+      "box": [
+        752,
+        626,
+        820,
+        707
+      ],
+      "tag": "unlabelled"
+    }
+  ]
+}
