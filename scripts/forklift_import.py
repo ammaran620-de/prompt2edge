@@ -5,7 +5,7 @@
   convert  COCO boxes to YOLO lines in the 4 project classes (forklift -> forklift, person -> person), dropping
            every image that duplicates a test or training image. All 421 photos go to training: the project's
            own validation split stays the 80 Construction-PPE images, so scores stay comparable.
-  teacher  Runs the teacher (YOLOE, training install) on the converted photos and lists hard hats and vests it
+  teacher  Runs the teacher (YOLOE, training install) on converted photos (any YOLO folder, split folders allowed) and lists hard hats and vests it
            finds, plus people and forklifts with no human box: the labels the source never had. They go in only
            after the eye check.
 
@@ -106,11 +106,12 @@ def teacher(a) -> dict:
     conf = {"person": 0.5, "helmet": 0.3, "vest": 0.3, "forklift": 0.3}
     found, rows = Counter(), []
     data = Path(a.data)
-    for p in sorted((data / "images").glob("*.jpg")):
+    for p in sorted((data / "images").rglob("*.jpg")):
         img = cv2.imread(str(p))
         h, w = img.shape[:2]
         gb, gc = [], []
-        for line in (data / "labels" / f"{p.stem}.txt").read_text().split("\n"):
+        lp = data / "labels" / p.parent.relative_to(data / "images") / f"{p.stem}.txt"
+        for line in (lp.read_text() if lp.exists() else "").split("\n"):
             if line.strip():
                 k, x, y, bw, bh = map(float, line.split()[:5])
                 gb.append([(x - bw / 2) * w, (y - bh / 2) * h, (x + bw / 2) * w, (y + bh / 2) * h])

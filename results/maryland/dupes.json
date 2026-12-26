@@ -1,0 +1,9 @@
+{
+ "what": "Near-duplicates between the Maryland set and the current training data and test set",
+ "max_distance": 6,
+ "new_images": 1842,
+ "pairs_with_train_or_test": 0,
+ "with_test": 0,
+ "pairs_inside_set": 869,
+ "list": []
+}

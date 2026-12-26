@@ -1,0 +1,28 @@
+{
+ "frames_kept": 658,
+ "copies_dropped": 1184,
+ "videos": 16,
+ "validation_videos": [
+  "H-220927_E01_Y-50_005_-_MP4",
+  "H-220927_E11_Y-50_002_-_MP4",
+  "H-220927_E13_N-50_009_-_MP4"
+ ],
+ "images": {
+  "train": 533,
+  "val": 125
+ },
+ "boxes": {
+  "train": {
+   "Fork_Lift": 532,
+   "signaler": 358
+  },
+  "val": {
+   "Fork_Lift": 123,
+   "signaler": 114
+  }
+ },
+ "dropped_classes": [
+  "material_over_sight",
+  "material_under_sight"
+ ]
+}
