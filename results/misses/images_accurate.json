@@ -1,0 +1,807 @@
+{
+  "what": "Detector misses on the 80 training-split validation images, installed model and thresholds",
+  "model": "accurate",
+  "thresholds": {
+    "person": 0.6,
+    "helmet": 0.25,
+    "vest": 0.2,
+    "forklift": 0.35
+  },
+  "tag_rules": {
+    "small": "box area under 32 x 32 px at 640 input",
+    "dark": "mean brightness < 70/255",
+    "blocked": ">= 30% covered by another person (not its own wearer), or cut by the image edge",
+    "motion": "Laplacian variance < 50",
+    "weak": "found below the installed threshold (IoU >= 0.5)"
+  },
+  "images": 80,
+  "per_class": {
+    "person": {
+      "labelled": 174,
+      "found": 159,
+      "missed": 15,
+      "missed_by_tag": {
+        "small": 13,
+        "dark": 5,
+        "motion": 1,
+        "weak": 9,
+        "none": 1
+      }
+    },
+    "helmet": {
+      "labelled": 117,
+      "found": 102,
+      "missed": 15,
+      "missed_by_tag": {
+        "small": 15,
+        "dark": 1,
+        "blocked": 3,
+        "motion": 2,
+        "weak": 6
+      }
+    },
+    "vest": {
+      "labelled": 131,
+      "found": 113,
+      "missed": 18,
+      "missed_by_tag": {
+        "small": 17,
+        "dark": 8,
+        "blocked": 3,
+        "motion": 1,
+        "weak": 6
+      }
+    },
+    "forklift": {
+      "labelled": 14,
+      "found": 9,
+      "missed": 5,
+      "missed_by_tag": {
+        "small": 1,
+        "dark": 1,
+        "blocked": 3,
+        "motion": 1,
+        "weak": 2,
+        "none": 1
+      }
+    }
+  },
+  "misses": [
+    {
+      "image": "ultralytics-ppe-nov2026-095.jpg",
+      "class": "helmet",
+      "box": [
+        1311,
+        0,
+        1360,
+        68
+      ],
+      "tags": [
+        "small",
+        "blocked"
+      ]
+    },
+    {
+      "image": "source-8ead761447ba33e51dc962d76ef2e676.jpg",
+      "class": "person",
+      "box": [
+        977,
+        901,
+        1047,
+        1042
+      ],
+      "tags": [
+        "small",
+        "dark",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-8ead761447ba33e51dc962d76ef2e676.jpg",
+      "class": "person",
+      "box": [
+        1316,
+        739,
+        1396,
+        848
+      ],
+      "tags": [
+        "small",
+        "dark",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-8ead761447ba33e51dc962d76ef2e676.jpg",
+      "class": "vest",
+      "box": [
+        54,
+        610,
+        78,
+        655
+      ],
+      "tags": [
+        "small",
+        "blocked",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-8ead761447ba33e51dc962d76ef2e676.jpg",
+      "class": "vest",
+      "box": [
+        1356,
+        765,
+        1388,
+        824
+      ],
+      "tags": [
+        "small",
+        "dark"
+      ]
+    },
+    {
+      "image": "source-8ead761447ba33e51dc962d76ef2e676.jpg",
+      "class": "vest",
+      "box": [
+        188,
+        732,
+        258,
+        809
+      ],
+      "tags": [
+        "small",
+        "dark"
+      ]
+    },
+    {
+      "image": "source-8ead761447ba33e51dc962d76ef2e676.jpg",
+      "class": "vest",
+      "box": [
+        977,
+        947,
+        1047,
+        1034
+      ],
+      "tags": [
+        "small",
+        "dark",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-8ead761447ba33e51dc962d76ef2e676.jpg",
+      "class": "forklift",
+      "box": [
+        1526,
+        548,
+        1571,
+        729
+      ],
+      "tags": [
+        "small",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-8ead761447ba33e51dc962d76ef2e676.jpg",
+      "class": "person",
+      "box": [
+        1542,
+        627,
+        1573,
+        703
+      ],
+      "tags": [
+        "small"
+      ]
+    },
+    {
+      "image": "source-473c9faf0e4f5803ad615ecc681b2a2e.jpg",
+      "class": "helmet",
+      "box": [
+        748,
+        965,
+        796,
+        1006
+      ],
+      "tags": [
+        "small",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-473c9faf0e4f5803ad615ecc681b2a2e.jpg",
+      "class": "helmet",
+      "box": [
+        931,
+        963,
+        972,
+        1004
+      ],
+      "tags": [
+        "small",
+        "dark"
+      ]
+    },
+    {
+      "image": "source-473c9faf0e4f5803ad615ecc681b2a2e.jpg",
+      "class": "person",
+      "box": [
+        987,
+        528,
+        1034,
+        594
+      ],
+      "tags": [
+        "small"
+      ]
+    },
+    {
+      "image": "source-473c9faf0e4f5803ad615ecc681b2a2e.jpg",
+      "class": "vest",
+      "box": [
+        987,
+        547,
+        1026,
+        596
+      ],
+      "tags": [
+        "small",
+        "dark"
+      ]
+    },
+    {
+      "image": "source-fd87396c628d9e0ce1ac0177cfbf27e3.jpg",
+      "class": "forklift",
+      "box": [
+        977,
+        0,
+        1095,
+        123
+      ],
+      "tags": [
+        "blocked"
+      ]
+    },
+    {
+      "image": "source-47de682b0dee4fa2a0733219b8dbc82c.jpg",
+      "class": "person",
+      "box": [
+        1780,
+        168,
+        1830,
+        232
+      ],
+      "tags": [
+        "small",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-47de682b0dee4fa2a0733219b8dbc82c.jpg",
+      "class": "vest",
+      "box": [
+        759,
+        564,
+        790,
+        609
+      ],
+      "tags": [
+        "small",
+        "dark",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-5dc89b08baaaa3f5098e90ea8e5d5f7e.jpg",
+      "class": "forklift",
+      "box": [
+        104,
+        40,
+        429,
+        217
+      ],
+      "tags": [
+        "none"
+      ]
+    },
+    {
+      "image": "ultralytics-ppe-nov2026-691.jpg",
+      "class": "helmet",
+      "box": [
+        1116,
+        627,
+        1144,
+        653
+      ],
+      "tags": [
+        "small",
+        "motion",
+        "weak"
+      ]
+    },
+    {
+      "image": "ultralytics-ppe-nov2026-691.jpg",
+      "class": "vest",
+      "box": [
+        1083,
+        659,
+        1152,
+        741
+      ],
+      "tags": [
+        "small",
+        "blocked",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-4c8b02d254dd8190897f4ce0e54ef9f7.jpg",
+      "class": "person",
+      "box": [
+        275,
+        959,
+        311,
+        1006
+      ],
+      "tags": [
+        "small"
+      ]
+    },
+    {
+      "image": "source-4c8b02d254dd8190897f4ce0e54ef9f7.jpg",
+      "class": "person",
+      "box": [
+        752,
+        842,
+        767,
+        892
+      ],
+      "tags": [
+        "small",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-4c8b02d254dd8190897f4ce0e54ef9f7.jpg",
+      "class": "person",
+      "box": [
+        386,
+        829,
+        413,
+        883
+      ],
+      "tags": [
+        "small",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-4c8b02d254dd8190897f4ce0e54ef9f7.jpg",
+      "class": "helmet",
+      "box": [
+        862,
+        1126,
+        890,
+        1149
+      ],
+      "tags": [
+        "small",
+        "blocked",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-4c8b02d254dd8190897f4ce0e54ef9f7.jpg",
+      "class": "helmet",
+      "box": [
+        100,
+        947,
+        111,
+        955
+      ],
+      "tags": [
+        "small"
+      ]
+    },
+    {
+      "image": "source-4c8b02d254dd8190897f4ce0e54ef9f7.jpg",
+      "class": "helmet",
+      "box": [
+        755,
+        835,
+        764,
+        845
+      ],
+      "tags": [
+        "small"
+      ]
+    },
+    {
+      "image": "source-4c8b02d254dd8190897f4ce0e54ef9f7.jpg",
+      "class": "vest",
+      "box": [
+        97,
+        958,
+        114,
+        983
+      ],
+      "tags": [
+        "small",
+        "dark"
+      ]
+    },
+    {
+      "image": "source-4c8b02d254dd8190897f4ce0e54ef9f7.jpg",
+      "class": "vest",
+      "box": [
+        397,
+        838,
+        408,
+        854
+      ],
+      "tags": [
+        "small"
+      ]
+    },
+    {
+      "image": "source-4c8b02d254dd8190897f4ce0e54ef9f7.jpg",
+      "class": "helmet",
+      "box": [
+        393,
+        815,
+        410,
+        828
+      ],
+      "tags": [
+        "small"
+      ]
+    },
+    {
+      "image": "source-4c8b02d254dd8190897f4ce0e54ef9f7.jpg",
+      "class": "helmet",
+      "box": [
+        279,
+        960,
+        299,
+        972
+      ],
+      "tags": [
+        "small",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-4c8b02d254dd8190897f4ce0e54ef9f7.jpg",
+      "class": "vest",
+      "box": [
+        276,
+        972,
+        303,
+        1004
+      ],
+      "tags": [
+        "small"
+      ]
+    },
+    {
+      "image": "source-4c8b02d254dd8190897f4ce0e54ef9f7.jpg",
+      "class": "helmet",
+      "box": [
+        1161,
+        1202,
+        1186,
+        1223
+      ],
+      "tags": [
+        "small"
+      ]
+    },
+    {
+      "image": "source-3403f252ac25e929eef3aa6978ad32b4.jpg",
+      "class": "person",
+      "box": [
+        627,
+        336,
+        719,
+        480
+      ],
+      "tags": [
+        "none"
+      ]
+    },
+    {
+      "image": "source-3403f252ac25e929eef3aa6978ad32b4.jpg",
+      "class": "vest",
+      "box": [
+        635,
+        345,
+        707,
+        413
+      ],
+      "tags": [
+        "small"
+      ]
+    },
+    {
+      "image": "source-c01dfb2dbae89f8e5825648d9da4e842.jpg",
+      "class": "person",
+      "box": [
+        1248,
+        536,
+        1306,
+        623
+      ],
+      "tags": [
+        "small",
+        "dark",
+        "weak"
+      ]
+    },
+    {
+      "image": "ultralytics-ppe-nov2026-344.jpg",
+      "class": "forklift",
+      "box": [
+        813,
+        0,
+        2048,
+        1046
+      ],
+      "tags": [
+        "blocked",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-5c361e6066b88791969bc09aab02b080.jpg",
+      "class": "person",
+      "box": [
+        485,
+        562,
+        508,
+        624
+      ],
+      "tags": [
+        "small"
+      ]
+    },
+    {
+      "image": "source-5c361e6066b88791969bc09aab02b080.jpg",
+      "class": "helmet",
+      "box": [
+        489,
+        562,
+        506,
+        578
+      ],
+      "tags": [
+        "small"
+      ]
+    },
+    {
+      "image": "ultralytics-ppe-nov2026-484.jpg",
+      "class": "forklift",
+      "box": [
+        1460,
+        0,
+        2048,
+        2048
+      ],
+      "tags": [
+        "dark",
+        "blocked",
+        "motion"
+      ]
+    },
+    {
+      "image": "source-28a15e2e2f0104870fb4af6a72f66494.jpg",
+      "class": "person",
+      "box": [
+        950,
+        472,
+        1008,
+        551
+      ],
+      "tags": [
+        "small",
+        "dark",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-28a15e2e2f0104870fb4af6a72f66494.jpg",
+      "class": "helmet",
+      "box": [
+        439,
+        428,
+        455,
+        442
+      ],
+      "tags": [
+        "small",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-28a15e2e2f0104870fb4af6a72f66494.jpg",
+      "class": "vest",
+      "box": [
+        786,
+        326,
+        806,
+        351
+      ],
+      "tags": [
+        "small",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-eabef86b2cecf0e9ffe06787e0298a38.jpg",
+      "class": "person",
+      "box": [
+        404,
+        469,
+        426,
+        541
+      ],
+      "tags": [
+        "small",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-eabef86b2cecf0e9ffe06787e0298a38.jpg",
+      "class": "vest",
+      "box": [
+        326,
+        603,
+        358,
+        655
+      ],
+      "tags": [
+        "small",
+        "dark",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-eabef86b2cecf0e9ffe06787e0298a38.jpg",
+      "class": "vest",
+      "box": [
+        259,
+        493,
+        278,
+        518
+      ],
+      "tags": [
+        "small"
+      ]
+    },
+    {
+      "image": "source-eabef86b2cecf0e9ffe06787e0298a38.jpg",
+      "class": "vest",
+      "box": [
+        432,
+        499,
+        453,
+        526
+      ],
+      "tags": [
+        "small",
+        "dark"
+      ]
+    },
+    {
+      "image": "source-eabef86b2cecf0e9ffe06787e0298a38.jpg",
+      "class": "vest",
+      "box": [
+        287,
+        460,
+        304,
+        480
+      ],
+      "tags": [
+        "small"
+      ]
+    },
+    {
+      "image": "source-eabef86b2cecf0e9ffe06787e0298a38.jpg",
+      "class": "person",
+      "box": [
+        866,
+        509,
+        905,
+        571
+      ],
+      "tags": [
+        "small",
+        "weak"
+      ]
+    },
+    {
+      "image": "source-eabef86b2cecf0e9ffe06787e0298a38.jpg",
+      "class": "vest",
+      "box": [
+        862,
+        530,
+        891,
+        563
+      ],
+      "tags": [
+        "small"
+      ]
+    },
+    {
+      "image": "source-eabef86b2cecf0e9ffe06787e0298a38.jpg",
+      "class": "helmet",
+      "box": [
+        258,
+        476,
+        274,
+        492
+      ],
+      "tags": [
+        "small"
+      ]
+    },
+    {
+      "image": "source-eabef86b2cecf0e9ffe06787e0298a38.jpg",
+      "class": "helmet",
+      "box": [
+        410,
+        475,
+        426,
+        499
+      ],
+      "tags": [
+        "small",
+        "weak"
+      ]
+    },
+    {
+      "image": "ultralytics-ppe-nov2026-195.jpg",
+      "class": "vest",
+      "box": [
+        1282,
+        219,
+        1360,
+        1152
+      ],
+      "tags": [
+        "blocked",
+        "motion"
+      ]
+    },
+    {
+      "image": "ultralytics-ppe-nov2026-195.jpg",
+      "class": "helmet",
+      "box": [
+        122,
+        0,
+        192,
+        23
+      ],
+      "tags": [
+        "small",
+        "blocked",
+        "motion"
+      ]
+    },
+    {
+      "image": "ultralytics-ppe-nov2026-634.jpg",
+      "class": "person",
+      "box": [
+        225,
+        436,
+        326,
+        571
+      ],
+      "tags": [
+        "dark",
+        "motion"
+      ]
+    }
+  ]
+}

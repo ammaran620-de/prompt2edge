@@ -1,0 +1,16 @@
+{
+  "what": "By-eye notes on the 15 person and 4 forklift misses in results/misses/images_builtin.json (default model), checked 26 Dec 2026",
+  "person": {
+    "far away, a few pixels tall (drone or high views of large sites)": 9,
+    "operator inside a vehicle cab (forklift or excavator), partly hidden by the cab": 4,
+    "blurred background figure behind a close-up worker": 1,
+    "partly hidden behind racking": 1
+  },
+  "forklift": {
+    "reach truck mast only, mostly behind racking": 1,
+    "far away in a doorway": 1,
+    "telehandler (labelled forklift), not a warehouse forklift": 1,
+    "only part of the truck at the image edge": 1
+  },
+  "camera_angle": "Most of these images are taken from a raised position already, so angle could not be separated as its own cause here. The entry hall video shows the angle problem clearly."
+}

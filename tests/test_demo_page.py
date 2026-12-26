@@ -130,3 +130,21 @@ console.log(JSON.stringify({modelFetches: n1, total: fetched.length, coep: b.hea
     assert r["total"] == 4                 # videos and range requests are never saved
     assert r["coep"] == "require-corp" and r["coop"] == "same-origin" and r["body"] == "data"
     assert r["deleted"] == ["p2e-models-v0"]
+
+
+def test_miss_analysis_uses_the_training_validation_split(tmp_path):
+    """The miss study must read the training run's validation images, never the 200 test images."""
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import cv2
+    import numpy as np
+    from miss_analysis import internal_val
+    from p2e.datasets import remap_dataset
+    src = tmp_path / "ppe" / "images" / "train"
+    src.mkdir(parents=True)
+    for i in range(30):
+        cv2.imwrite(str(src / f"img{i:02d}.jpg"), np.zeros((8, 8, 3), np.uint8))
+    picked = {p.stem for p in internal_val(tmp_path / "ppe")}
+    out = remap_dataset(src, {}, ["person"], tmp_path / "out")
+    val = {p.stem.split("__", 1)[1] for p in (out.parent / "images" / "val").iterdir()}
+    assert picked == val and len(picked) == 3

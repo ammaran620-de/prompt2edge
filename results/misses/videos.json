@@ -1,0 +1,27 @@
+{
+  "what": "Person misses on recorded videos, from the hand check",
+  "method": "Frame at every whole second of docs/demo/media/hall.mp4 (50 s), with the installed default model's person boxes drawn (scripts/miss_analysis.py sheets). Each visible person marked found (box at or above the 0.6 person threshold) or missed, and each miss given every cause seen by eye: overhead (seen from above, near the camera), lens edge (bent by the wide lens at the side of the frame), dark (dark clothing), blocked (behind another person), cut off (only part of the body in frame), motion (blurred), small (far away). weak means a box was there but below 0.6. Checked 26 Dec 2026. The corridor clip was not hand-checked.",
+  "videos": {
+    "hall": {
+      "person_seconds_visible": 38,
+      "found": 13,
+      "missed": 25,
+      "missed_but_boxed_below_threshold": 6,
+      "missed_by_cause": {
+        "dark": 11,
+        "overhead": 9,
+        "cut off": 8,
+        "lens edge": 8,
+        "blocked": 4,
+        "motion": 2
+      },
+      "missed_with_only_this_cause": {
+        "dark": 3,
+        "lens edge": 3,
+        "blocked": 2,
+        "overhead": 1,
+        "cut off": 1
+      }
+    }
+  }
+}

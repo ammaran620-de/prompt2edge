@@ -1,0 +1,302 @@
+{
+ "method": "Frame at every whole second of docs/demo/media/hall.mp4 (50 s), with the installed default model's person boxes drawn (scripts/miss_analysis.py sheets). Each visible person marked found (box at or above the 0.6 person threshold) or missed, and each miss given every cause seen by eye: overhead (seen from above, near the camera), lens edge (bent by the wide lens at the side of the frame), dark (dark clothing), blocked (behind another person), cut off (only part of the body in frame), motion (blurred), small (far away). weak means a box was there but below 0.6. Checked 26 Dec 2026. The corridor clip was not hand-checked.",
+ "videos": {
+  "hall": {
+   "people": [
+    {
+     "id": "P1",
+     "who": "woman in black top and dark skirt",
+     "seconds": [
+      {
+       "t": 2,
+       "found": false,
+       "causes": [
+        "overhead",
+        "dark",
+        "cut off"
+       ]
+      },
+      {
+       "t": 3,
+       "found": false,
+       "weak": true,
+       "causes": [
+        "overhead",
+        "dark"
+       ]
+      },
+      {
+       "t": 4,
+       "found": false,
+       "causes": [
+        "overhead",
+        "dark"
+       ]
+      },
+      {
+       "t": 5,
+       "found": false,
+       "causes": [
+        "dark"
+       ]
+      },
+      {
+       "t": 6,
+       "found": false,
+       "causes": [
+        "dark",
+        "lens edge"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P2",
+     "who": "man in black t-shirt",
+     "seconds": [
+      {
+       "t": 15,
+       "found": false,
+       "causes": [
+        "overhead",
+        "cut off"
+       ]
+      },
+      {
+       "t": 16,
+       "found": true
+      },
+      {
+       "t": 17,
+       "found": true
+      },
+      {
+       "t": 18,
+       "found": true
+      },
+      {
+       "t": 19,
+       "found": false,
+       "weak": true,
+       "causes": [
+        "blocked"
+       ]
+      },
+      {
+       "t": 20,
+       "found": false,
+       "causes": [
+        "lens edge",
+        "cut off"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P3",
+     "who": "woman in denim shirt",
+     "seconds": [
+      {
+       "t": 15,
+       "found": false,
+       "causes": [
+        "overhead",
+        "cut off"
+       ]
+      },
+      {
+       "t": 16,
+       "found": false,
+       "weak": true,
+       "causes": [
+        "overhead"
+       ]
+      },
+      {
+       "t": 17,
+       "found": true
+      },
+      {
+       "t": 18,
+       "found": true
+      },
+      {
+       "t": 19,
+       "found": false,
+       "weak": true,
+       "causes": [
+        "blocked"
+       ]
+      },
+      {
+       "t": 20,
+       "found": false,
+       "causes": [
+        "lens edge"
+       ]
+      },
+      {
+       "t": 21,
+       "found": false,
+       "causes": [
+        "lens edge",
+        "cut off"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P4",
+     "who": "man in checked shirt",
+     "seconds": [
+      {
+       "t": 28,
+       "found": false,
+       "causes": [
+        "overhead",
+        "cut off"
+       ]
+      },
+      {
+       "t": 29,
+       "found": true
+      },
+      {
+       "t": 30,
+       "found": true
+      },
+      {
+       "t": 31,
+       "found": true
+      },
+      {
+       "t": 32,
+       "found": true
+      },
+      {
+       "t": 33,
+       "found": false,
+       "causes": [
+        "lens edge"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P5",
+     "who": "woman in black dress",
+     "seconds": [
+      {
+       "t": 29,
+       "found": false,
+       "causes": [
+        "overhead",
+        "dark",
+        "cut off"
+       ]
+      },
+      {
+       "t": 30,
+       "found": false,
+       "causes": [
+        "blocked",
+        "dark"
+       ]
+      },
+      {
+       "t": 31,
+       "found": false,
+       "causes": [
+        "blocked",
+        "dark"
+       ]
+      },
+      {
+       "t": 32,
+       "found": false,
+       "weak": true,
+       "causes": [
+        "dark"
+       ]
+      },
+      {
+       "t": 33,
+       "found": false,
+       "causes": [
+        "dark"
+       ]
+      },
+      {
+       "t": 34,
+       "found": false,
+       "causes": [
+        "dark",
+        "lens edge"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P6",
+     "who": "man in hat and white shirt",
+     "seconds": [
+      {
+       "t": 29,
+       "found": false,
+       "causes": [
+        "cut off"
+       ]
+      },
+      {
+       "t": 30,
+       "found": true
+      },
+      {
+       "t": 31,
+       "found": true
+      },
+      {
+       "t": 32,
+       "found": true
+      },
+      {
+       "t": 33,
+       "found": false,
+       "causes": [
+        "lens edge"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "P7",
+     "who": "man in white shirt and cap, running",
+     "seconds": [
+      {
+       "t": 44,
+       "found": true,
+       "note": "box much wider than the person"
+      },
+      {
+       "t": 45,
+       "found": false,
+       "weak": true,
+       "causes": [
+        "motion",
+        "overhead"
+       ]
+      },
+      {
+       "t": 46,
+       "found": false,
+       "causes": [
+        "motion",
+        "lens edge"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
