@@ -17,6 +17,8 @@ from p2e.config import RULE_KINDS, DetectorSpec, RuleSpec
 from p2e.runtime.tracker import Track
 
 EDGE_EPS = 1e-6  # shares of the frame
+CUT_OFF = 0.01  # a box whose bottom is this close to the frame's bottom edge is cut off: the feet are out of view
+LOWER_BODY = 0.25  # for a cut-off person, the lowest share of the visible box that stands in for the feet
 REGIONS = {"top": (0.0, 0.30), "torso": (0.18, 0.65), "full": (0.0, 1.0)}
 
 
@@ -87,16 +89,41 @@ def feet_point(box: np.ndarray, frame_wh: tuple[int, int]) -> tuple[float, float
     return float((box[0] + box[2]) / 2) / w, float(box[3]) / h
 
 
+def _segments_cross(a, b, c, d) -> bool:
+    def side(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    d1, d2, d3, d4 = side(c, d, a), side(c, d, b), side(a, b, c), side(a, b, d)
+    return (d1 > 0) != (d2 > 0) and (d3 > 0) != (d4 > 0)
+
+
+def cut_off_at_bottom(box: np.ndarray, frame_wh: tuple[int, int]) -> bool:
+    return float(box[3]) >= (1.0 - CUT_OFF) * frame_wh[1]
+
+
 def in_zone(box: np.ndarray, poly: list[list[float]], frame_wh: tuple[int, int]) -> bool:
-    return point_in_polygon(*feet_point(box, frame_wh), poly)
+    """True when the person stands in the zone.
+
+    Normally that is the feet: the bottom centre of the box. When the box is cut off by the bottom of the frame
+    the feet are out of view, so the lowest quarter of the visible body (its centre line) stands in for them.
+    """
+    fx, fy = feet_point(box, frame_wh)
+    if point_in_polygon(fx, fy, poly):
+        return True
+    if not cut_off_at_bottom(box, frame_wh):
+        return False
+    top = fy - LOWER_BODY * float(box[3] - box[1]) / frame_wh[1]
+    if point_in_polygon(fx, top, poly):
+        return True
+    n = len(poly)
+    return any(_segments_cross((fx, top), (fx, fy), poly[i], poly[(i + 1) % n]) for i in range(n))
 
 
 def violates(rule: RuleSpec, spec: DetectorSpec, subject: Track, tracks: list[Track],
              frame_wh: tuple[int, int]) -> bool:
     """True when the subject breaks the rule in this frame.
 
-    A `polygon` in the params limits any rule to subjects whose feet are inside it (edge included); without one
-    the whole frame counts. For `zone_presence` the polygon is the rule itself, so it must be there.
+    A `polygon` in the params limits any rule to subjects whose feet are inside it (edge included; for a person
+    cut off by the bottom of the frame, the lowest visible part of the body); without one the whole frame counts. For `zone_presence` the polygon is the rule itself, so it must be there.
     """
     p = rule.params
     if rule.kind not in RULE_KINDS:

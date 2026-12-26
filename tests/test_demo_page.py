@@ -148,3 +148,23 @@ def test_miss_analysis_uses_the_training_validation_split(tmp_path):
     out = remap_dataset(src, {}, ["person"], tmp_path / "out")
     val = {p.stem.split("__", 1)[1] for p in (out.parent / "images" / "val").iterdir()}
     assert picked == val and len(picked) == 3
+
+
+def test_browser_zone_check_matches_the_server(tmp_path):
+    """The demo judges zones in JavaScript; it must agree with p2e.runtime.rules.in_zone, cut-off people included."""
+    import numpy as np
+    from p2e.runtime.rules import in_zone
+    wh = [1000, 1000]
+    zones = [[[0.3, 0.6], [0.7, 0.6], [0.7, 0.97], [0.3, 0.97]], [[0.0, 0.0], [1.0, 0.0], [1.0, 0.5], [0.0, 0.5]],
+             [[0.0, 0.0], [0.5, 0.0], [0.5, 1.0], [0.0, 1.0]], [[0.3, 0.6], [0.7, 0.6], [0.7, 0.9], [0.3, 0.9]]]
+    boxes = [[470, 500, 530, 1000], [820, 500, 880, 1000], [470, 300, 530, 1000], [470, 500, 530, 950],
+             [220, 400, 280, 600], [720, 400, 780, 600], [470, 500, 530, 990], [470, 300, 530, 700]]
+    cases = [(b, z) for b in boxes for z in zones]
+    expected = [bool(in_zone(np.array(b, np.float32), z, tuple(wh))) for b, z in cases]
+    code = f"""
+import {{ createRequire }} from 'module'; const require = createRequire(import.meta.url);
+const P2E = require({json.dumps(str(DEMO / 'core.js'))});
+console.log(JSON.stringify({json.dumps(cases)}.map(([b, z]) => P2E.inZone(b, z, {wh}))));
+"""
+    assert run_js(tmp_path, code) == expected
+    assert True in expected and False in expected

@@ -37,7 +37,9 @@ cameras:
 ### Zones
 
 A zone is a polygon on one camera, written as shares of the frame (0 to 1, at least 3 points). The point that
-counts is a person's feet: the bottom centre of their box. Feet on the zone's line count as inside.
+counts is a person's feet: the bottom centre of their box. Feet on the zone's line count as inside. When a
+person is cut off by the bottom of the frame, their feet are out of view, so the lowest quarter of their
+visible body counts instead. A zone drawn near the camera does not need to reach the exact bottom edge.
 
 - On `no_helmet`, `no_vest`, `person_near_forklift` or a presence rule, a zone limits the rule to people inside it.
   Without a zone the whole frame counts.

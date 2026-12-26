@@ -1,0 +1,14 @@
+{
+  "method": "Once per second of each demo video, the frame was checked by eye on contact sheets made by scripts/cut_off_check.py sheets. A person counts as cut off when part of their body is visible and it runs off the bottom edge of the frame (often only a head or head and shoulders as they walk in under the camera). Values are the number of such people in that second; seconds not listed had none. People leaving by the left or right edge only are not counted.",
+  "checked_on": "2026-12-26",
+  "notes": [
+    "gate 12s, 34s, 58s: only the top of a hard hat shows at the bottom edge; the person is boxed one or two seconds later.",
+    "hall 44s: the detector drew a large box reaching the bottom edge around a man whose feet are visible mid-frame; he is not cut off, so it is not counted.",
+    "hall: the detector also misses people elsewhere in this clip (dark clothes, filmed from above), as already reported in results/misses."
+  ],
+  "videos": {
+    "gate": {"3": 1, "4": 1, "12": 1, "13": 1, "14": 1, "34": 2, "35": 2, "36": 2, "48": 1, "49": 1, "58": 1, "59": 1, "60": 1},
+    "hall": {"2": 1, "15": 2, "16": 2, "28": 1, "29": 3},
+    "corridor": {"6": 1, "7": 1, "23": 1, "24": 1, "51": 1, "75": 1, "76": 1, "93": 1, "124": 1, "125": 1}
+  }
+}

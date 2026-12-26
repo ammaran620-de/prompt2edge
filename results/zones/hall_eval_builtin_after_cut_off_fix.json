@@ -1,0 +1,19 @@
+{
+  "video": "docs/demo/media/hall.mp4",
+  "model": "builtin",
+  "analysis_fps": 5.0,
+  "second_look": true,
+  "candidates": 1,
+  "rejected_by_second_look": 1,
+  "entries": 3,
+  "people_outside": 4,
+  "correct": 0,
+  "duplicates": 0,
+  "false_alarms": 0,
+  "misses": [
+    "P1",
+    "P5",
+    "P6"
+  ],
+  "alerts": []
+}

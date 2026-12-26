@@ -112,8 +112,21 @@
     }
     return inside;
   }
-  // A person stands at the bottom centre of their box
-  function inZone(box, poly, wh) { return pointInPolygon((box[0] + box[2]) / 2 / wh[0], box[3] / wh[1], poly); }
+  function segmentsCross(a, b, c, d) {
+    const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    return (side(c, d, a) > 0) !== (side(c, d, b) > 0) && (side(a, b, c) > 0) !== (side(a, b, d) > 0);
+  }
+  // A person stands at the bottom centre of their box. When the box is cut off by the bottom of the frame the
+  // feet are out of view, so the lowest quarter of the visible body stands in for them, as on the server.
+  const CUT_OFF = 0.01, LOWER_BODY = 0.25;
+  function inZone(box, poly, wh) {
+    const fx = (box[0] + box[2]) / 2 / wh[0], fy = box[3] / wh[1];
+    if (pointInPolygon(fx, fy, poly)) return true;
+    if (box[3] < (1 - CUT_OFF) * wh[1]) return false;
+    const top = fy - LOWER_BODY * (box[3] - box[1]) / wh[1];
+    if (pointInPolygon(fx, top, poly)) return true;
+    return poly.some((p, i) => segmentsCross([fx, top], [fx, fy], p, poly[(i + 1) % poly.length]));
+  }
 
   function violates(rule, names, subject, tracks, wh) {
     const p = rule.params || {}, idx = n => names.indexOf(n);

@@ -1,0 +1,58 @@
+FFF.....F                                                                [100%]
+=================================== FAILURES ===================================
+________ test_person_cut_off_at_bottom_inside_near_zone[zone_presence] _________
+
+spec = DetectorSpec(name='construction_ppe', classes=[ClassSpec(name='person', prompts=['person', 'worker'], teacher_conf=0.6...lo26s.pt', imgsz=640, nms_iou=0.6, display={'title': 'Site safety', 'subject': ['person', 'people'], 'event': 'alert'})
+kind = 'zone_presence'
+
+    @pytest.mark.parametrize("kind", ["zone_presence", "missing_item", "presence"])
+    def test_person_cut_off_at_bottom_inside_near_zone(spec, kind):
+>       assert judge_box(spec, kind, cut_off(spec, 500), NEAR_ZONE) is True
+E       AssertionError: assert False is True
+E        +  where False = judge_box(DetectorSpec(name='construction_ppe', classes=[ClassSpec(name='person', prompts=['person', 'worker'], teacher_conf=0.6...lo26s.pt', imgsz=640, nms_iou=0.6, display={'title': 'Site safety', 'subject': ['person', 'people'], 'event': 'alert'}), 'zone_presence', Track(track_id=1, cls=0, box=array([ 470.,  500.,  530., 1000.], dtype=float32), score=0.9, hits=1, missed=0), [[0.3, 0.6], [0.7, 0.6], [0.7, 0.97], [0.3, 0.97]])
+E        +    where Track(track_id=1, cls=0, box=array([ 470.,  500.,  530., 1000.], dtype=float32), score=0.9, hits=1, missed=0) = cut_off(DetectorSpec(name='construction_ppe', classes=[ClassSpec(name='person', prompts=['person', 'worker'], teacher_conf=0.6...lo26s.pt', imgsz=640, nms_iou=0.6, display={'title': 'Site safety', 'subject': ['person', 'people'], 'event': 'alert'}), 500)
+
+tests/test_zones.py:119: AssertionError
+_________ test_person_cut_off_at_bottom_inside_near_zone[missing_item] _________
+
+spec = DetectorSpec(name='construction_ppe', classes=[ClassSpec(name='person', prompts=['person', 'worker'], teacher_conf=0.6...lo26s.pt', imgsz=640, nms_iou=0.6, display={'title': 'Site safety', 'subject': ['person', 'people'], 'event': 'alert'})
+kind = 'missing_item'
+
+    @pytest.mark.parametrize("kind", ["zone_presence", "missing_item", "presence"])
+    def test_person_cut_off_at_bottom_inside_near_zone(spec, kind):
+>       assert judge_box(spec, kind, cut_off(spec, 500), NEAR_ZONE) is True
+E       AssertionError: assert False is True
+E        +  where False = judge_box(DetectorSpec(name='construction_ppe', classes=[ClassSpec(name='person', prompts=['person', 'worker'], teacher_conf=0.6...lo26s.pt', imgsz=640, nms_iou=0.6, display={'title': 'Site safety', 'subject': ['person', 'people'], 'event': 'alert'}), 'missing_item', Track(track_id=1, cls=0, box=array([ 470.,  500.,  530., 1000.], dtype=float32), score=0.9, hits=1, missed=0), [[0.3, 0.6], [0.7, 0.6], [0.7, 0.97], [0.3, 0.97]])
+E        +    where Track(track_id=1, cls=0, box=array([ 470.,  500.,  530., 1000.], dtype=float32), score=0.9, hits=1, missed=0) = cut_off(DetectorSpec(name='construction_ppe', classes=[ClassSpec(name='person', prompts=['person', 'worker'], teacher_conf=0.6...lo26s.pt', imgsz=640, nms_iou=0.6, display={'title': 'Site safety', 'subject': ['person', 'people'], 'event': 'alert'}), 500)
+
+tests/test_zones.py:119: AssertionError
+___________ test_person_cut_off_at_bottom_inside_near_zone[presence] ___________
+
+spec = DetectorSpec(name='construction_ppe', classes=[ClassSpec(name='person', prompts=['person', 'worker'], teacher_conf=0.6...lo26s.pt', imgsz=640, nms_iou=0.6, display={'title': 'Site safety', 'subject': ['person', 'people'], 'event': 'alert'})
+kind = 'presence'
+
+    @pytest.mark.parametrize("kind", ["zone_presence", "missing_item", "presence"])
+    def test_person_cut_off_at_bottom_inside_near_zone(spec, kind):
+>       assert judge_box(spec, kind, cut_off(spec, 500), NEAR_ZONE) is True
+E       AssertionError: assert False is True
+E        +  where False = judge_box(DetectorSpec(name='construction_ppe', classes=[ClassSpec(name='person', prompts=['person', 'worker'], teacher_conf=0.6...lo26s.pt', imgsz=640, nms_iou=0.6, display={'title': 'Site safety', 'subject': ['person', 'people'], 'event': 'alert'}), 'presence', Track(track_id=1, cls=0, box=array([ 470.,  500.,  530., 1000.], dtype=float32), score=0.9, hits=1, missed=0), [[0.3, 0.6], [0.7, 0.6], [0.7, 0.97], [0.3, 0.97]])
+E        +    where Track(track_id=1, cls=0, box=array([ 470.,  500.,  530., 1000.], dtype=float32), score=0.9, hits=1, missed=0) = cut_off(DetectorSpec(name='construction_ppe', classes=[ClassSpec(name='person', prompts=['person', 'worker'], teacher_conf=0.6...lo26s.pt', imgsz=640, nms_iou=0.6, display={'title': 'Site safety', 'subject': ['person', 'people'], 'event': 'alert'}), 500)
+
+tests/test_zones.py:119: AssertionError
+_______________ test_second_look_keeps_person_cut_off_at_bottom ________________
+
+spec = DetectorSpec(name='construction_ppe', classes=[ClassSpec(name='person', prompts=['person', 'worker'], teacher_conf=0.6...lo26s.pt', imgsz=640, nms_iou=0.6, display={'title': 'Site safety', 'subject': ['person', 'people'], 'event': 'alert'})
+
+    def test_second_look_keeps_person_cut_off_at_bottom(spec):
+        subject = cut_off(spec, 500)
+>       assert second_look(spec, subject, [(subject.box, "person", 0.8)], zone=NEAR_ZONE) is True
+E       AssertionError: assert False is True
+E        +  where False = second_look(DetectorSpec(name='construction_ppe', classes=[ClassSpec(name='person', prompts=['person', 'worker'], teacher_conf=0.6...lo26s.pt', imgsz=640, nms_iou=0.6, display={'title': 'Site safety', 'subject': ['person', 'people'], 'event': 'alert'}), Track(track_id=1, cls=0, box=array([ 470.,  500.,  530., 1000.], dtype=float32), score=0.9, hits=1, missed=0), [(array([ 470.,  500.,  530., 1000.], dtype=float32), 'person', 0.8)], zone=[[0.3, 0.6], [0.7, 0.6], [0.7, 0.97], [0.3, 0.97]])
+
+tests/test_zones.py:145: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_zones.py::test_person_cut_off_at_bottom_inside_near_zone[zone_presence]
+FAILED tests/test_zones.py::test_person_cut_off_at_bottom_inside_near_zone[missing_item]
+FAILED tests/test_zones.py::test_person_cut_off_at_bottom_inside_near_zone[presence]
+FAILED tests/test_zones.py::test_second_look_keeps_person_cut_off_at_bottom
+4 failed, 5 passed, 80 deselected in 0.18s

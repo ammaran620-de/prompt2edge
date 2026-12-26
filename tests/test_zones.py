@@ -97,6 +97,55 @@ def test_feet_decide_not_the_box(spec):
     assert violates(RuleSpec("r", "presence", {"subject": "person", "polygon": top}), spec, person, [person], WH) is False
 
 
+# -- a person cut off by the bottom of the frame -------------------------------------------------------------
+# Their feet are below the picture, so the bottom of the box is the frame edge, not where they stand.
+# A zone drawn with the mouse near the camera rarely reaches exactly y = 1.0.
+NEAR_ZONE = [[0.3, 0.6], [0.7, 0.6], [0.7, 0.97], [0.3, 0.97]]  # floor area in front of the camera
+TOP_HALF = [[0.0, 0.0], [1.0, 0.0], [1.0, 0.5], [0.0, 0.5]]
+
+
+def cut_off(spec, x, top=500):
+    """A person whose legs leave the frame at the bottom (box ends on the frame edge)."""
+    return Track(1, spec.index("person"), np.array([x - 30, top, x + 30, WH[1]], np.float32), 0.9)
+
+
+def judge_box(spec, kind, person, polygon):
+    params = {**RULES[kind], "polygon": polygon}
+    return violates(RuleSpec("r", kind, params), spec, person, [person], WH)
+
+
+@pytest.mark.parametrize("kind", ["zone_presence", "missing_item", "presence"])
+def test_person_cut_off_at_bottom_inside_near_zone(spec, kind):
+    assert judge_box(spec, kind, cut_off(spec, 500), NEAR_ZONE) is True
+
+
+@pytest.mark.parametrize("kind", ["zone_presence", "missing_item"])
+def test_person_cut_off_at_bottom_beside_zone(spec, kind):
+    assert judge_box(spec, kind, cut_off(spec, 850), NEAR_ZONE) is False
+
+
+def test_person_cut_off_at_bottom_with_zone_far_away(spec):
+    """Only the lower part of the visible body counts, so a zone up at head height does not catch them."""
+    assert judge_box(spec, "zone_presence", cut_off(spec, 500, top=300), TOP_HALF) is False
+
+
+def test_person_cut_off_at_bottom_zone_reaching_frame_edge(spec):
+    edge_zone = [[0.3, 0.6], [0.7, 0.6], [0.7, 1.0], [0.3, 1.0]]
+    assert judge_box(spec, "zone_presence", cut_off(spec, 500), edge_zone) is True
+
+
+def test_feet_still_decide_when_box_ends_above_the_frame_edge(spec):
+    """Feet visible at y = 0.95 (not cut off) and the zone ends at 0.90: outside, as before."""
+    zone = [[0.3, 0.6], [0.7, 0.6], [0.7, 0.9], [0.3, 0.9]]
+    person = Track(1, spec.index("person"), np.array([470, 500, 530, 950], np.float32), 0.9)
+    assert judge_box(spec, "zone_presence", person, zone) is False
+
+
+def test_second_look_keeps_person_cut_off_at_bottom(spec):
+    subject = cut_off(spec, 500)
+    assert second_look(spec, subject, [(subject.box, "person", 0.8)], zone=NEAR_ZONE) is True
+
+
 def test_point_on_edge_and_corner_count_as_inside():
     tri = [[0.1, 0.1], [0.9, 0.1], [0.5, 0.9]]
     assert point_in_polygon(0.5, 0.1, tri)       # on an edge
@@ -224,13 +273,13 @@ class CropDetector:
         return [Detections(b, np.array(self.scores, np.float32), np.array(self.classes, np.int64))]
 
 
-def second_look(spec, subject, found, kind="zone_presence"):
+def second_look(spec, subject, found, kind="zone_presence", zone=ZONE):
     """Run the verifier on a blank frame; `found` lists (box, class name, score) the crop pass sees."""
     det = CropDetector([f[0] for f in found], [spec.index(f[1]) for f in found], [f[2] for f in found])
     ver = CropVerifier(det, spec, subject_conf=spec.thresholds(0.35))
     frame = np.zeros((WH[1], WH[0], 3), np.uint8)
     _, det.offset = ver._crop(frame, subject.box, [])
-    rule = RuleSpec("keep_out", kind, {"subject": "person", "polygon": ZONE})
+    rule = RuleSpec("keep_out", kind, {"subject": "person", "polygon": zone})
     return ver.confirm(frame, rule, subject, [subject])
 
 

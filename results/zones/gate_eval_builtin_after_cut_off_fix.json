@@ -1,0 +1,67 @@
+{
+  "video": "docs/demo/media/gate.mp4",
+  "model": "builtin",
+  "analysis_fps": 5.0,
+  "second_look": true,
+  "candidates": 3,
+  "rejected_by_second_look": 0,
+  "entries": 3,
+  "people_outside": 3,
+  "correct": 3,
+  "duplicates": 0,
+  "false_alarms": 0,
+  "misses": [],
+  "alerts": [
+    {
+      "t": 16.2,
+      "track": 35,
+      "feet": [
+        0.246,
+        0.79
+      ],
+      "box": [
+        112.4,
+        68.5,
+        202.8,
+        284.5
+      ],
+      "result": "correct",
+      "person": "G2",
+      "delay_s": 0.7
+    },
+    {
+      "t": 36.6,
+      "track": 76,
+      "feet": [
+        0.206,
+        0.921
+      ],
+      "box": [
+        84.6,
+        106.5,
+        178.5,
+        331.5
+      ],
+      "result": "correct",
+      "person": "G3",
+      "delay_s": 0.1
+    },
+    {
+      "t": 50.8,
+      "track": 141,
+      "feet": [
+        0.219,
+        0.825
+      ],
+      "box": [
+        101.8,
+        84.5,
+        179.0,
+        297.0
+      ],
+      "result": "correct",
+      "person": "G5",
+      "delay_s": 0.3
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+ "model": "builtin",
+ "person_threshold": 0.6,
+ "method": "Once per second of each demo video, the frame was checked by eye on contact sheets made by scripts/cut_off_check.py sheets. A person counts as cut off when part of their body is visible and it runs off the bottom edge of the frame (often only a head or head and shoulders as they walk in under the camera). Values are the number of such people in that second; seconds not listed had none. People leaving by the left or right edge only are not counted.",
+ "videos": {
+  "gate": {
+   "cut_off_people": 16,
+   "found": 11,
+   "found_below_threshold": 2,
+   "missed": 5,
+   "seconds_checked": 75,
+   "seconds": [
+    {
+     "t": 3,
+     "cut_off_people": 1,
+     "found": 1,
+     "found_below_threshold": 0,
+     "missed": 0
+    },
+    {
+     "t": 4,
+     "cut_off_people": 1,
+     "found": 1,
+     "found_below_threshold": 0,
+     "missed": 0
+    },
+    {
+     "t": 12,
+     "cut_off_people": 1,
+     "found": 0,
+     "found_below_threshold": 0,
+     "missed": 1
+    },
+    {
+     "t": 13,
+     "cut_off_people": 1,
+     "found": 1,
+     "found_below_threshold": 0,
+     "missed": 0
+    },
+    {
+     "t": 14,
+     "cut_off_people": 1,
+     "found": 1,
+     "found_below_threshold": 0,
+     "missed": 0
+    },
+    {
+     "t": 34,
+     "cut_off_people": 2,
+     "found": 0,
+     "found_below_threshold": 1,
+     "missed": 2
+    },
+    {
+     "t": 35,
+     "cut_off_people": 2,
+     "found": 2,
+     "found_below_threshold": 0,
+     "missed": 0
+    },
+    {
+     "t": 36,
+     "cut_off_people": 2,
+     "found": 2,
+     "found_below_threshold": 0,
+     "missed": 0
+    },
+    {
+     "t": 48,
+     "cut_off_people": 1,
+     "found": 0,
+     "found_below_threshold": 1,
+     "missed": 1
+    },
+    {
+     "t": 49,
+     "cut_off_people": 1,
+     "found": 1,
+     "found_below_threshold": 0,
+     "missed": 0
+    },
+    {
+     "t": 58,
+     "cut_off_people": 1,
+     "found": 0,
+     "found_below_threshold": 0,
+     "missed": 1
+    },
+    {
+     "t": 59,
+     "cut_off_people": 1,
+     "found": 1,
+     "found_below_threshold": 0,
+     "missed": 0
+    },
+    {
+     "t": 60,
+     "cut_off_people": 1,
+     "found": 1,
+     "found_below_threshold": 0,
+     "missed": 0
+    }
+   ]
+  },
+  "hall": {
+   "cut_off_people": 9,
+   "found": 2,
+   "found_below_threshold": 0,
+   "missed": 7,
+   "seconds_checked": 49,
+   "seconds": [
+    {
+     "t": 2,
+     "cut_off_people": 1,
+     "found": 0,
+     "found_below_threshold": 0,
+     "missed": 1
+    },
+    {
+     "t": 15,
+     "cut_off_people": 2,
+     "found": 0,
+     "found_below_threshold": 0,
+     "missed": 2
+    },
+    {
+     "t": 16,
+     "cut_off_people": 2,
+     "found": 1,
+     "found_below_threshold": 0,
+     "missed": 1
+    },
+    {
+     "t": 28,
+     "cut_off_people": 1,
+     "found": 0,
+     "found_below_threshold": 0,
+     "missed": 1
+    },
+    {
+     "t": 29,
+     "cut_off_people": 3,
+     "found": 1,
+     "found_below_threshold": 0,
+     "missed": 2
+    }
+   ]
+  },
+  "corridor": {
+   "cut_off_people": 10,
+   "found": 6,
+   "found_below_threshold": 2,
+   "missed": 4,
+   "seconds_checked": 139,
+   "seconds": [
+    {
+     "t": 6,
+     "cut_off_people": 1,
+     "found": 0,
+     "found_below_threshold": 0,
+     "missed": 1
+    },
+    {
+     "t": 7,
+     "cut_off_people": 1,
+     "found": 1,
+     "found_below_threshold": 0,
+     "missed": 0
+    },
+    {
+     "t": 23,
+     "cut_off_people": 1,
+     "found": 0,
+     "found_below_threshold": 0,
+     "missed": 1
+    },
+    {
+     "t": 24,
+     "cut_off_people": 1,
+     "found": 1,
+     "found_below_threshold": 0,
+     "missed": 0
+    },
+    {
+     "t": 51,
+     "cut_off_people": 1,
+     "found": 0,
+     "found_below_threshold": 1,
+     "missed": 1
+    },
+    {
+     "t": 75,
+     "cut_off_people": 1,
+     "found": 1,
+     "found_below_threshold": 0,
+     "missed": 0
+    },
+    {
+     "t": 76,
+     "cut_off_people": 1,
+     "found": 1,
+     "found_below_threshold": 0,
+     "missed": 0
+    },
+    {
+     "t": 93,
+     "cut_off_people": 1,
+     "found": 0,
+     "found_below_threshold": 1,
+     "missed": 1
+    },
+    {
+     "t": 124,
+     "cut_off_people": 1,
+     "found": 1,
+     "found_below_threshold": 0,
+     "missed": 0
+    },
+    {
+     "t": 125,
+     "cut_off_people": 1,
+     "found": 1,
+     "found_below_threshold": 0,
+     "missed": 0
+    }
+   ]
+  }
+ },
+ "total": {
+  "seconds_checked": 263,
+  "cut_off_people": 35,
+  "found": 19,
+  "found_below_threshold": 4,
+  "missed": 16
+ }
+}
