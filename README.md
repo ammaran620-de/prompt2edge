@@ -31,10 +31,10 @@ needs bandwidth, a GPU budget and sending footage off site, which many sites wil
 - **Alerts people can trust:** a violation must hold in 5 of the last 8 analysed frames, then a zoomed second look
   re-checks the person before an alert goes out. Forklift drivers are not flagged as "near a forklift".
 - **Restricted areas:** draw a zone on a camera, in the site file or by clicking on the camera image in the
-  dashboard, and anyone whose feet are inside it raises an alert with a snapshot. A zone can also limit the other
+  dashboard, and anyone whose feet are inside it raises an alert with a snapshot and a 10 s clip. A zone can also limit the other
   rules to one area, for example "near forklift" only in the loading lane.
 - **Built for a control room:** a video wall with live boxes, the latest alerts with snapshots and a timeline;
-  per-camera views; alert history with Confirm / False alarm review; model switching without a restart.
+  per-camera views; alert history with a clip of each alert (5 s before to 5 s after) and Confirm / False alarm review; model switching without a restart.
 - **Built to deploy and run:** pip or Docker, automatic camera reconnect, health check and Prometheus metrics,
   webhook delivery with retries, shadow mode for a new site, access token, camera passwords kept out of logs,
   JSON logs, CI on every push.

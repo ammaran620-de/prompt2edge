@@ -185,6 +185,17 @@ def snapshot(name: str, system: str | None = None):
     return FileResponse(path, media_type="image/jpeg")
 
 
+@app.get("/clips/{name}")
+def clip(name: str, system: str | None = None):
+    """The video kept with an alert, from a few seconds before it to a few after. 404 until it is complete."""
+    eng = get_engine(system)
+    base = (eng.sink.out_dir / "clips").resolve()
+    path = (base / name).resolve()
+    if path.parent != base or not path.is_file() or path.name.startswith(".") or path.suffix not in (".mp4", ".webm"):
+        raise HTTPException(404, "not found")
+    return FileResponse(path, media_type="video/mp4" if path.suffix == ".mp4" else "video/webm")
+
+
 @app.get("/metrics", response_class=PlainTextResponse)
 def metrics():
     """Prometheus text format, written by hand to keep one source of truth (status()). Every series
@@ -395,7 +406,7 @@ td img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;cursor:z
 .cls span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 ol.steps{margin:0;padding-left:22px}ol.steps li{margin:0 0 10px}ol.steps li span{color:var(--mute)}
 code{background:var(--panel2);border-radius:6px;padding:1px 6px;font-size:14px}
-#lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:9;cursor:zoom-out}#lb img{max-width:94vw;max-height:86vh;border-radius:10px}#lb p{text-align:center;color:var(--text);font-size:16px}
+#lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:9;cursor:zoom-out}#lb img,#lb video{max-width:94vw;max-height:80vh;border-radius:10px;display:block;margin:0 auto}.clipbtn{display:block;margin-top:6px}#lb p{text-align:center;color:var(--text);font-size:16px}
 @media(max-width:900px){.cams{grid-template-columns:1fr}nav{margin-left:0;width:100%}header{padding:14px 18px}main{padding:20px 18px}}
 </style></head><body>
 <header><h1>Prompt2Edge <small id=systitle>site safety</small></h1><div class=seg id=systems></div><span id=health class=pill>connecting…</span><span id=mode class=pill></span><span id=model class=pill></span>
@@ -424,7 +435,7 @@ code{background:var(--panel2);border-radius:6px;padding:1px 6px;font-size:14px}
 <div class=note id=znote>Click on the image to add corners, at least 3. The point that counts is where a person stands.</div></div>
 </section>
 </main>
-<div id=lb><div><img alt=""><p></p></div></div>
+<div id=lb><div><img alt=""><video controls muted playsinline style="display:none"></video><p></p></div></div>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -502,7 +513,8 @@ function renderAlerts(){
   if (!rows.length) return;
   const built = (systems.find(x => x.key==sys) || {}).built;
   $('atable').innerHTML = '<table><thead><tr><th>Snapshot</th><th>'+(built?'Seen':'Violation')+'</th><th>Camera</th><th>'+esc(cap(disp.subject[0]))+'</th><th>Time</th><th>Sent</th><th>Review</th></tr></thead><tbody>' +
-    rows.map(a => '<tr><td><img loading=lazy src="'+api('/snapshots/'+encodeURIComponent(a.snapshot))+'" data-cap="'+esc(nice(a.rule)+' · '+(camNames[a.camera_id]||a.camera_id)+' · '+local(a.at_utc))+'"></td>'+
+    rows.map(a => '<tr><td><img loading=lazy src="'+api('/snapshots/'+encodeURIComponent(a.snapshot))+'" data-cap="'+esc(nice(a.rule)+' · '+(camNames[a.camera_id]||a.camera_id)+' · '+local(a.at_utc))+'">'+
+      (a.clip ? '<button class=clipbtn data-clip="'+esc(a.clip)+'" data-cap="'+esc(nice(a.rule)+' · '+(camNames[a.camera_id]||a.camera_id)+' · '+local(a.at_utc))+'">Play clip</button>' : '')+'</td>'+
       '<td class=rule style="color:'+colour(a.rule)+'">'+esc(nice(a.rule))+'</td><td>'+esc(camNames[a.camera_id]||a.camera_id)+'</td><td>#'+esc(a.track_id)+'</td><td>'+esc(local(a.at_utc, true))+
       '</td><td>'+(a.shadow?(built?'no (showcase)':'no (shadow mode)'):'yes')+'</td><td>'+reviewCell(a)+'</td></tr>').join('') + '</tbody></table>';
 }
@@ -517,7 +529,7 @@ $('atable').addEventListener('click', async e => { const b = e.target.closest('.
 async function alerts(){ const mine = sys; try{ const got = await (await fetch(api('/alerts?limit=500'))).json(); if (mine != sys) return; alertsCache = got; if (view=='alerts'){ renderAlerts(); reviewStats(); } }catch(e){} }
 $('chips').onclick = e => { if (e.target.dataset.r){ rule = e.target.dataset.r; renderAlerts(); } };
 $('camsel').onchange = renderAlerts;
-$('csv').onclick = () => { const rows = [['time_utc','camera',disp.event,disp.subject[0],'snapshot','sent','review']].concat(filtered().map(a => [a.at_utc, camNames[a.camera_id]||a.camera_id, a.rule, a.track_id, a.snapshot, a.shadow?'no':'yes', a.review||'open']));
+$('csv').onclick = () => { const rows = [['time_utc','camera',disp.event,disp.subject[0],'snapshot','clip','sent','review']].concat(filtered().map(a => [a.at_utc, camNames[a.camera_id]||a.camera_id, a.rule, a.track_id, a.snapshot, a.clip||'', a.shadow?'no':'yes', a.review||'open']));
   const blob = new Blob([rows.map(r => r.map(v => '"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\\n')], {type:'text/csv'});
   const u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = 'p2e_'+(sys||'alerts')+'_'+disp.event+'s.csv'; l.click(); URL.revokeObjectURL(u); };
 async function loadCard(){
@@ -597,8 +609,16 @@ $('apply').onclick = async () => { if (!pick || !settings || pick==settings.mode
   try{ const r = await fetch(api('/settings/model'), {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({choice: pick})});
     const j = await r.json(); $('mnote').textContent = r.ok ? 'Now running '+j.model+'.' : 'Not switched: '+(j.detail||r.status); }catch(e){ $('mnote').textContent = 'Not switched: service unreachable.'; }
   loadSettings(); };
-$('atable').onclick = e => { if (e.target.tagName=='IMG'){ $('lb').querySelector('img').src = e.target.src; $('lb').querySelector('p').textContent = e.target.dataset.cap; $('lb').style.display='grid'; } };
-$('lb').onclick = () => $('lb').style.display='none'; document.onkeydown = e => { if (e.key=='Escape') $('lb').style.display='none'; };
+function lbShow(cap, img, clip){ const im = $('lb').querySelector('img'), v = $('lb').querySelector('video');
+  im.style.display = img ? '' : 'none'; if (img) im.src = img;
+  v.style.display = clip ? '' : 'none'; v.pause(); if (clip){ v.src = clip; v.play().catch(()=>{}); } else v.removeAttribute('src');
+  $('lb').querySelector('p').textContent = cap; $('lb').style.display='grid'; }
+$('atable').onclick = e => { const b = e.target.closest('.clipbtn');
+  if (b) lbShow(b.dataset.cap + ' · from 5 s before to 5 s after', null, api('/clips/'+encodeURIComponent(b.dataset.clip)));
+  else if (e.target.tagName=='IMG') lbShow(e.target.dataset.cap, e.target.src, null); };
+$('lb').querySelector('video').onerror = e => { if ($('lb').style.display=='grid' && e.target.getAttribute('src')) $('lb').querySelector('p').textContent = 'The clip is still being saved (it ends 5 s after the alert). Try again in a few seconds.'; };
+const lbHide = () => { $('lb').style.display='none'; $('lb').querySelector('video').pause(); };
+$('lb').onclick = e => { if (e.target.tagName != 'VIDEO') lbHide(); }; document.onkeydown = e => { if (e.key=='Escape') lbHide(); };
 loadSystems().then(() => { show('wall'); tick(); alerts(); setInterval(tick, 1000); setInterval(alerts, 3000); });
 </script></body></html>"""
 

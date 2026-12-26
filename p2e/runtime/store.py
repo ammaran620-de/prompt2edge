@@ -13,7 +13,7 @@ from pathlib import Path
 
 REVIEW_STATES = ("open", "confirmed", "false_alarm")
 COLUMNS = ("alert_id", "camera_id", "rule", "track_id", "box", "score", "at_utc", "snapshot", "verified", "shadow",
-           "review", "reviewed_at")
+           "review", "reviewed_at", "clip")
 
 
 class AlertStore:
@@ -27,14 +27,18 @@ class AlertStore:
             at_utc TEXT, snapshot TEXT, verified INTEGER, shadow INTEGER,
             review TEXT DEFAULT 'open', reviewed_at TEXT)""")
         self._db.execute("CREATE INDEX IF NOT EXISTS ix_alerts_at ON alerts(at_utc)")
+        have = {r[1] for r in self._db.execute("PRAGMA table_info(alerts)")}
+        if "clip" not in have:  # history written before alert clips existed
+            self._db.execute("ALTER TABLE alerts ADD COLUMN clip TEXT")
         self._db.commit()
 
     def add(self, rec: dict) -> None:
         with self._lock:
-            self._db.execute("INSERT OR IGNORE INTO alerts VALUES (?,?,?,?,?,?,?,?,?,?,'open',NULL)",
+            self._db.execute("INSERT OR IGNORE INTO alerts (alert_id, camera_id, rule, track_id, box, score, at_utc, "
+                             "snapshot, verified, shadow, review, reviewed_at, clip) VALUES (?,?,?,?,?,?,?,?,?,?,'open',NULL,?)",
                              (rec["alert_id"], rec["camera_id"], rec["rule"], rec["track_id"],
                               ",".join(str(v) for v in rec["box"]), rec["score"], rec["at_utc"], rec["snapshot"],
-                              int(rec["verified"]), int(rec.get("shadow", False))))
+                              int(rec["verified"]), int(rec.get("shadow", False)), rec.get("clip")))
             self._db.commit()
 
     def query(self, limit: int = 200, rule: str | None = None, camera: str | None = None,
@@ -47,7 +51,7 @@ class AlertStore:
         if since:
             where.append("at_utc >= ?")
             args.append(since)
-        sql = "SELECT * FROM alerts" + (" WHERE " + " AND ".join(where) if where else "") + \
+        sql = f"SELECT {', '.join(COLUMNS)} FROM alerts" + (" WHERE " + " AND ".join(where) if where else "") + \
               " ORDER BY at_utc DESC, rowid DESC LIMIT ?"
         with self._lock:
             rows = self._db.execute(sql, (*args, limit)).fetchall()

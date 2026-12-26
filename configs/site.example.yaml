@@ -9,6 +9,9 @@ verify: true              # zoomed second look before any alert
 shadow: true              # first weeks on a new site: log and review alerts, send nothing
 live_view: true           # annotated live view on the dashboard
 alerts_dir: runs/alerts
+alert_clips: true         # keep a clip with each alert: 5 s before to 5 s after
+clip_before_s: 5
+clip_after_s: 5
 webhook_url: null         # e.g. https://your-vms.example/hooks/p2e
 cameras:
   - id: yard-01

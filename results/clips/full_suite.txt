@@ -1,0 +1,3 @@
+py310 145 passed, 2 warnings in 13.51s
+py312 145 passed, 1 warning in 11.87s
+py313 145 passed, 1 warning in 12.25s

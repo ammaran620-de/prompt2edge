@@ -94,7 +94,20 @@ of the frame are shown grey and not judged). On the validation images this trade
 | Everything at once | `GET /status` |
 | Logs | stdout; `P2E_LOG_LEVEL=DEBUG`, `P2E_LOG_FORMAT=json` for a log collector |
 
-Alerts are stored in `alerts_dir`: `alerts.db` (SQLite, history and reviews), `alerts.jsonl` and `snapshots/`.
+Alerts are stored in `alerts_dir`: `alerts.db` (SQLite, history and reviews), `alerts.jsonl`, `snapshots/` and
+`clips/`.
+
+### Alert clips
+
+Every alert keeps a short video from 5 s before it to 5 s after (`clip_before_s`, `clip_after_s`, at `clip_fps`,
+5 frames a second by default), with the boxes and zones as the live view draws them. Press **Play clip** next to
+an alert in the history. The file is saved once the 5 s after the alert have passed, so a brand-new alert shows
+its clip a few seconds later; the alert itself and its snapshot go out at once. The alert record and the webhook
+carry the clip's file name, served at `GET /clips/<name>`.
+
+Clips are H.264 MP4 when `ffmpeg` is installed (plays on every phone and browser) and WebM otherwise (plays in
+Chrome, Edge, Firefox, Android and recent Safari; older iPhones cannot play it). The Docker image has ffmpeg.
+Turn clips off with `alert_clips: false`. A 10 s clip at 640x360 is about 0.1 to 0.3 MB as MP4.
 Back up that folder. History survives restarts.
 
 ## Changing the model

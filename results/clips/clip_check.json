@@ -1,0 +1,54 @@
+{
+ "live": {
+  "video": "docs/demo/media/gate.mp4",
+  "ran_for_s": 45.1,
+  "format": "mp4",
+  "alerts": 2,
+  "alerts_with_a_clip": 2,
+  "clips": [
+   {
+    "alert_at_s": null,
+    "rule": "restricted_area",
+    "clip": {
+     "file": "abdbe2847fa1.mp4",
+     "bytes": 277393,
+     "frames": 49,
+     "fps": 5.0,
+     "seconds": 9.8
+    }
+   },
+   {
+    "alert_at_s": null,
+    "rule": "restricted_area",
+    "clip": {
+     "file": "b12d4646a825.mp4",
+     "bytes": 322071,
+     "frames": 49,
+     "fps": 5.0,
+     "seconds": 9.8
+    }
+   }
+  ],
+  "clip_files": [
+   "abdbe2847fa1.mp4",
+   "b12d4646a825.mp4"
+  ]
+ },
+ "cost": {
+  "mp4": {
+   "frame_size": "640x360",
+   "keep_one_frame_ms": 0.8,
+   "write_one_10s_clip_ms": 247.2,
+   "clip_bytes": 108878,
+   "buffer_bytes_per_camera": 729691
+  },
+  "webm": {
+   "frame_size": "640x360",
+   "keep_one_frame_ms": 0.8,
+   "write_one_10s_clip_ms": 774.6,
+   "clip_bytes": 455068,
+   "buffer_bytes_per_camera": 729691
+  }
+ },
+ "cpu": "x86_64"
+}

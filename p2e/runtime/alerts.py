@@ -34,6 +34,7 @@ class Alert:
     at_utc: str
     snapshot: str
     verified: bool
+    clip: str | None = None  # video from a few seconds before to a few after, written once complete
 
 
 class AlertSink:
@@ -58,8 +59,10 @@ class AlertSink:
     def emit(self, camera_id: str, rule: str, track_id: int, box: np.ndarray, score: float,
              frame: np.ndarray, verified: bool, text: str | None = None,
              colour: tuple[int, int, int] | None = None, fg: tuple[int, int, int] = (255, 255, 255),
-             zones: list | None = None) -> Alert:
-        """Record one alert. The snapshot is the frame with the subject boxed and labelled in the live-view style."""
+             zones: list | None = None, clip_for=None) -> Alert:
+        """Record one alert. The snapshot is the frame with the subject boxed and labelled in the live-view style.
+
+        `clip_for(alert_id)` starts the alert's clip and returns its file name (see p2e.runtime.clips)."""
         from p2e.runtime.overlay import RED, RULE_TEXT, draw_zones, label
         alert_id = uuid.uuid4().hex[:12]
         snap = self.out_dir / "snapshots" / f"{camera_id}_{alert_id}.jpg"
@@ -71,7 +74,8 @@ class AlertSink:
         label(img, text or RULE_TEXT.get(rule, rule.replace("_", " ").upper()), x1, y1 - 2, colour, k, fg=fg)
         cv2.imwrite(str(snap), img, [cv2.IMWRITE_JPEG_QUALITY, 85])
         a = Alert(alert_id, camera_id, rule, int(track_id), [round(float(v), 1) for v in box], round(float(score), 3),
-                  datetime.now(timezone.utc).isoformat(timespec="seconds"), snap.name, verified)
+                  datetime.now(timezone.utc).isoformat(timespec="seconds"), snap.name, verified,
+                  clip_for(alert_id) if clip_for else None)
         rec = asdict(a)
         rec["shadow"] = self.shadow
         with self._lock:

@@ -24,6 +24,7 @@ import yaml
 
 from p2e.config import DetectorSpec, RuleSpec, load_spec
 from p2e.runtime.alerts import AlertSink
+from p2e.runtime.clips import ClipRecorder, default_format
 from p2e.runtime.detector import Detector, filter_by_class
 from p2e.runtime.overlay import draw, draw_zones
 from p2e.runtime.motion import MotionGate
@@ -70,6 +71,11 @@ class SiteConfig:
     # Zones drawn in the dashboard are saved here and win over the site file. Empty = <alerts_dir>/zones.yaml;
     # a site file sets it to <site name>.zones.yaml next to itself.
     zones_file: str = ""
+    # A short video with each alert, from clip_before_s before it to clip_after_s after, in <alerts_dir>/clips.
+    alert_clips: bool = True
+    clip_before_s: float = 5.0
+    clip_after_s: float = 5.0
+    clip_fps: float = 5.0
 
     @staticmethod
     def load(path: str | Path) -> "SiteConfig":
@@ -240,6 +246,11 @@ class Engine:
         check_cameras(cfg.cameras, self.spec)
         self.sink = AlertSink(cfg.alerts_dir, cfg.webhook_url, shadow=cfg.shadow)
         self.cameras = {c.id: CameraState(c, self.spec, cfg) for c in cfg.cameras}
+        self.clips: dict[str, ClipRecorder] = {}
+        if cfg.alert_clips:
+            fmt = default_format()
+            self.clips = {c.id: ClipRecorder(Path(cfg.alerts_dir) / "clips", cfg.clip_before_s, cfg.clip_after_s,
+                                             cfg.clip_fps, fmt=fmt) for c in cfg.cameras}
         self.started_at = 0.0
         self.batches = 0
         self.inference_ms: deque = deque(maxlen=500)
@@ -293,6 +304,8 @@ class Engine:
             self._thread.join(10)
         for c in self.cameras.values():
             c.stream.stop()
+        for rec in self.clips.values():
+            rec.close()
 
     def status(self) -> dict[str, Any]:
         inf = np.array(self.inference_ms) if self.inference_ms else np.array([0.0])
@@ -303,6 +316,9 @@ class Engine:
                 "batches": self.batches, "inference_ms_p50": round(float(np.percentile(inf, 50)), 1),
                 "verifier_checked": self.verifier.checked if self.verifier else 0,
                 "verifier_rejected": self.verifier.rejected if self.verifier else 0,
+                "alert_clips": ({"format": next(iter(self.clips.values())).fmt,
+                                 "written": sum(r.written for r in self.clips.values()),
+                                 "failed": sum(r.failed for r in self.clips.values())} if self.clips else None),
                 "cameras": [c.snapshot() for c in self.cameras.values()]}
 
     # -- scheduler ------------------------------------------------------------
@@ -321,10 +337,15 @@ class Engine:
                 if cam.gate is not None and not cam.gate.should_run(pkt.frame, cam.tracker.active, now):
                     cam.skipped_motion += 1
                     cam.served_at.append(now)
+                    rec = self.clips.get(cam.cfg.id)
+                    if rec is not None:  # a quiet scene still belongs in the seconds before an alert
+                        rec.push(pkt.captured_at, draw_zones(pkt.frame.copy(), cam.zone_overlay))
                     continue
                 batch.append((cam, pkt))
                 if len(batch) >= self.cfg.max_batch:
                     break
+            for rec in self.clips.values():
+                rec.tick(now)
             if not batch:
                 self._stop.wait(0.003)
                 continue
@@ -339,6 +360,7 @@ class Engine:
         self.inference_ms.append((time.monotonic() - t0) * 1000)
         self.batches += 1
         for (cam, pkt), det in zip(batch, dets):
+            rec = self.clips.get(cam.cfg.id)
             det = filter_by_class(det, self.thresholds)
             tracks = cam.tracker.update(det.boxes, det.scores, det.classes)
             h, w = pkt.frame.shape[:2]
@@ -358,7 +380,8 @@ class Engine:
                     text, colour, fg = snapshot_style(cand.rule, cand.track.cls)
                     self.sink.emit(cam.cfg.id, cand.rule.name, cand.track.track_id, cand.track.box,
                                    cand.track.score, pkt.frame, verified=self.verifier is not None,
-                                   text=text, colour=colour, fg=fg, zones=cam.zone_overlay)
+                                   text=text, colour=colour, fg=fg, zones=cam.zone_overlay,
+                                   clip_for=(lambda aid, r=rec, t=pkt.captured_at: r.start(aid, t)) if rec else None)
             if self.cfg.live_view:
                 now = time.monotonic()
                 cam.alert_until = {k: v for k, v in cam.alert_until.items() if v[1] >= now}
@@ -371,6 +394,10 @@ class Engine:
                 ok_enc, buf = cv2.imencode(".jpg", view, [cv2.IMWRITE_JPEG_QUALITY, 75])
                 if ok_enc:
                     cam.live_jpeg = buf.tobytes()
+                if rec is not None:
+                    rec.push(pkt.captured_at, view)
+            elif rec is not None:
+                rec.push(pkt.captured_at, draw_zones(pkt.frame.copy(), cam.zone_overlay))
             done = time.monotonic()
             cam.analysed += 1
             cam.analysed_at.append(done)
