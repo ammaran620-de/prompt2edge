@@ -138,10 +138,12 @@ class ClipRecorder:
         w2, h2 = w - w % 2, h - h % 2  # video encoders want even sizes
         try:
             if self.fmt == "mp4":
-                proc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24",
+                # One thread, a fast preset and a lower priority: analysis comes first, the clip can wait a moment.
+                nice = ["nice", "-n", "10"] if shutil.which("nice") else []
+                proc = subprocess.Popen(nice + ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24",
                                          "-s", f"{w2}x{h2}", "-r", str(self.fps), "-i", "-", "-c:v", "libx264",
-                                         "-pix_fmt", "yuv420p", "-crf", "26", "-movflags", "+faststart", "-f", "mp4",
-                                         str(tmp)], stdin=subprocess.PIPE)
+                                         "-preset", "veryfast", "-threads", "1", "-pix_fmt", "yuv420p", "-crf", "26",
+                                         "-movflags", "+faststart", "-f", "mp4", str(tmp)], stdin=subprocess.PIPE)
                 for f in frames:
                     proc.stdin.write(np.ascontiguousarray(f[:h2, :w2]).tobytes())
                 proc.stdin.close()

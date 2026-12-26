@@ -193,3 +193,45 @@ def test_page_load_does_not_reload_and_restart_the_clip():
 def test_start_card_puts_the_button_right_under_the_clip():
     card = PAGE[PAGE.index("<div id=start>"):PAGE.index("<div id=lb>")]
     assert card.index("recvid") < card.index("<p class=lead>") < card.index("<button id=go>") < card.index("<p class=small>")
+
+
+def _top_numbers():
+    """The three numbers at the top of the README and pages, recomputed from the results files."""
+    res = ROOT / "results"
+    wall = json.loads((res / "wall_analysis.json").read_text())
+    real = [c for c in wall["cameras"].values() if str(c.get("kind", "")).startswith("real video")]
+    zone = json.loads((res / "zones" / "gate_eval_builtin.json").read_text())
+    cap = json.loads((res / "clips" / "capacity_with_clips.json").read_text())
+    runs = [lv for k in ("six_cameras_lighter_writer", "eight_cameras_lighter_writer") for lv in cap[k] if lv["alert_clips"]]
+    cams = max(n for n in {lv["cameras"] for lv in runs} if all(lv["pass"] for lv in runs if lv["cameras"] == n))
+    return real, zone, cams
+
+
+def test_top_numbers_match_the_results_files():
+    real, zone, cams = _top_numbers()
+    right = sum(c["right"] for c in real)
+    alerts = sum(c.get("ppe_alerts", c.get("alerts", 0)) for c in real)
+    caught = sum(c.get("caught", 0) for c in real)
+    need = sum(c.get("labelled_violations_on_screen", 0) for c in real)
+    assert (right, alerts, caught, need) == (34, 36, 34, 52)
+    assert (zone["correct"], zone["entries"], zone["false_alarms"]) == (3, 3, 0)
+    assert max(a["delay_s"] for a in zone["alerts"] if a["result"] == "correct") == 0.7
+    assert cams == 6
+    readme = (ROOT / "README.md").read_text()
+    top = readme[:readme.index("## The video wall")]
+    project = (ROOT / "docs" / "index.html").read_text()
+    for text in (top, project, PAGE):
+        assert "34 of 36" in text and "3 of 3" in text and "6 cameras" in text
+    assert "8 cameras" not in top and "mAP" not in top
+
+
+def test_top_of_readme_has_the_free_test_and_limits():
+    readme = (ROOT / "README.md").read_text()
+    top = readme[:readme.index("## The video wall")]
+    assert "issues/new?template=free-test.md" in top and "do not attach footage" in top
+    assert "Known limits" in top and "34 of 52" in top
+    assert (ROOT / ".github" / "ISSUE_TEMPLATE" / "free-test.md").exists()
+    assert (ROOT / "docs" / "assets" / "clip" / "restricted_area_alert.gif").stat().st_size < 1_200_000
+    project = (ROOT / "docs" / "index.html").read_text()
+    assert 'id=free-test' in project and "What this project shows" not in project
+    assert 'href="../#free-test"' in PAGE

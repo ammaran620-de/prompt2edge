@@ -1,6 +1,46 @@
 # Prompt2Edge
 
-**A CCTV safety system that turns the cameras a site already has into hard hat, vest and forklift alerts, on a plain CPU.**
+**Prompt2Edge watches the CCTV cameras a site already has and alerts the safety team when someone works without a
+hard hat or vest, walks too close to a forklift, or steps into a no-go area.** It runs on one ordinary computer on
+site, with no cloud and no graphics card, so the video stays on site.
+
+[![A worker steps into a marked bay and the restricted-area alert follows. Recorded run on a public sample video.](docs/assets/clip/restricted_area_alert.gif)](https://ammaran620-de.github.io/prompt2edge/demo/)
+
+*Recorded run on a public sample warehouse video (Intel, CC BY 4.0): the alert came 0.7 s after the worker stepped in.*
+
+**[Try the live demo](https://ammaran620-de.github.io/prompt2edge/demo/)** (opens on a recorded run; it can then run
+live on your own laptop or phone) · **[Ask for a free test on your footage](#free-test-on-your-own-footage)** ·
+[One-page summary](https://ammaran620-de.github.io/prompt2edge/brief/)
+
+| | Measured on real CCTV-style video |
+|---|---|
+| **34 of 36** | hard hat and vest alerts were right, each one checked by hand |
+| **3 of 3** | people stepping into a marked no-go area were caught, with no false alarms |
+| **6 cameras** | on one ordinary 4-core computer with no graphics card, each checked at least 4.5 times a second |
+
+Where the numbers come from: `results/wall_analysis.json`, `results/zones/gate_eval_builtin.json` and
+`results/clips/capacity_with_clips.json`. Each is written by a script in `scripts/`.
+
+**Known limits**
+
+- It does not catch everything. In the same videos it caught 34 of 52 violations (65%). Most misses were people
+  in dark clothes filmed from straight above, or far from the camera.
+- It has been tested on public sample videos and photos, not yet on a working site. On a new site it runs in
+  review-only mode first (on in the example setup), so you can check its alerts before anyone is alerted.
+- A person walking in right under the camera, with only their head in view, is usually picked up a second later.
+- Licence: AGPL-3.0, because the detection library it uses (Ultralytics) is AGPL-3.0. Building it into a
+  closed-source product needs a commercial licence from Ultralytics.
+
+## Free test on your own footage
+
+Send video from one or two of your cameras (10 to 30 minutes, or 100 to 200 still frames). We run Prompt2Edge on
+it, check every alert by hand and send you the counts: alerts that were right, alerts that were wrong and
+violations it missed. Nothing goes live until the numbers on your own footage are good enough for you.
+
+To ask, [open a free test request](https://github.com/ammaran620-de/prompt2edge/issues/new?template=free-test.md).
+Please do not attach footage there, because that page is public; we will agree a private way to send it.
+
+## The video wall
 
 ![Prompt2Edge video wall: four cameras with live detections, latest alerts with snapshots, alert timeline](docs/assets/wall/wall_032s.jpg)
 
@@ -8,13 +48,6 @@ The operator video wall running four cameras at once on a 4-core CPU ([140 s rec
 Cameras 1 to 3 are real CCTV-style videos; camera 4 replays held-out test photos with human labels. Every alert in the
 recording was checked by hand: 34 of 36 alerts on the real videos were right. The browser demo uses the newer alert
 rules (5 of 8 checks); its own counts, measured the same way, are on the summary page.
-
-One-page summary for firms (results and how to test it on your own cameras): **https://ammaran620-de.github.io/prompt2edge/brief/**
-
-Live demo, running in your browser with the toggle between both systems: **https://ammaran620-de.github.io/prompt2edge/demo/**
-(it opens on a short recorded clip, labelled "Recorded". "Run it live on this device" then downloads the runtime
-and the site safety model, 67 MB on a computer without graphics acceleration or 110 MB with it, and shows progress. The models are kept
-after the first visit, so the next start skips the download. The wildlife model, 10 MB, loads only when you open that tab).
 
 Project page: **https://ammaran620-de.github.io/prompt2edge/**
 
@@ -27,7 +60,8 @@ needs bandwidth, a GPU budget and sending footage off site, which many sites wil
 ## The system
 
 - **Runs on what the site has:** RTSP sub-streams in, one process for every camera, OpenVINO INT8 on an ordinary
-  4-core CPU. No GPU, no cloud, no PyTorch at runtime. 8 cameras per CPU with the default model, 4 with the accurate one.
+  4-core CPU. No GPU, no cloud, no PyTorch at runtime. 6 cameras per CPU with the default model and alert clips on
+  (8 in an earlier run without clips), 4 with the accurate one.
 - **Alerts people can trust:** a violation must hold in 5 of the last 8 analysed frames, then a zoomed second look
   re-checks the person before an alert goes out. Forklift drivers are not flagged as "near a forklift".
 - **Restricted areas:** draw a zone on a camera, in the site file or by clicking on the camera image in the
@@ -65,7 +99,7 @@ training or for choosing any setting.
 |---|---|---|
 | Detection accuracy (mAP@50, 200 held-out images) | 89.8% | 92.0% (server, INT8); 91.7% in the browser demo (full precision) |
 | No-hard-hat / no-vest alert precision | 88% / 85% | 86% / 84% |
-| Cameras per 4-core CPU at 5 fps | 8 | 4 |
+| Cameras per 4-core CPU at 5 fps | 6 with alert clips on (8 in an earlier run without clips) | 4 (not rechecked with clips) |
 | Model file | 10 MB | 21 MB |
 
 **Live run, four cameras at once (accurate model, 140 s, shadow mode).** People in the real videos were counted
@@ -111,7 +145,7 @@ Measured on a 4-core CPU with no GPU. Accuracy is on 200 held-out human-labelled
 | Detection accuracy, default model (YOLO26s INT8) | 89.8% mAP@50 (hard hat 87.8%, vest 92.7%, forklift 82.2%), 10.4 MB |
 | No-hard-hat alerts, default model | precision 88.1%, recall 76.0% |
 | No-vest alerts, default model | precision 85.2%, recall 71.1% |
-| Cameras per 4-core CPU, default model (5 fps target, 4.5 fps pass mark) | 8 with the motion gate, 8 with every frame analysed |
+| Cameras per 4-core CPU, default model (5 fps target, 4.5 fps pass mark) | 8 with the motion gate, 8 with every frame analysed (11 Dec, before alert clips; 6 with clips on when rechecked 26 Dec, results/clips/capacity_with_clips.json) |
 | Soak test | 5 cameras, 20 min, memory 333 to 348 MB, network camera reconnect pass |
 | New detector from text prompts only (no hand labels) | 82.7% mAP@50 |
 <!-- RESULTS:END -->
@@ -185,7 +219,9 @@ Site setup, security and monitoring: [docs/OPERATOR.md](docs/OPERATOR.md). Train
 - The person detector was trained on construction photos only, which caps catches in the office-hall clip at 60%.
 - The confirm-and-retry setting was chosen while watching these real clips, so they are not a fully untouched test.
 - On still images about one violator in five is missed, mostly small or partly hidden people.
-- Capacity was measured on one 4-core Xeon; real cameras, codecs and busy scenes will change it.
+- Capacity was measured on one 4-core Xeon; real cameras, codecs and busy scenes will change it. Rechecked on
+  26 Dec 2026 with alert clips on, 6 cameras passed; 8 did not pass that day even with clips off
+  (`results/clips/capacity_with_clips.json`).
 - Not tested on a GPU or Jetson. The models are standard YOLO26, so they export to TensorRT, but that was not measured.
 
 ## Reproduce every number

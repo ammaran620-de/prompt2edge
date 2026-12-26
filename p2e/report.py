@@ -86,14 +86,22 @@ def build_report(results: Path, out: Path) -> Path:
     acc, acc_cap, acc_rules = d["acc"], d["acc_cap"], d["acc_rules"]
     a_nh = (acc_rules.get("no_helmet") or {}).get("with_verifier", {})
     a_nv = (acc_rules.get("no_vest") or {}).get("with_verifier", {})
+    zone = _load(results, "zones/gate_eval_builtin") or {}
+    zone_delays = [a["delay_s"] for a in zone.get("alerts", []) if a.get("result") == "correct"]
+    clipcap = _load(results, "clips/capacity_with_clips") or {}
+    with_clips = [lv for key in ("six_cameras_lighter_writer", "eight_cameras_lighter_writer")
+                  for lv in clipcap.get(key, []) if lv.get("alert_clips")]
+    # a camera count counts only if every run at that count, motion gate off and on, passed
+    passing = [n for n in {lv["cameras"] for lv in with_clips}
+               if all(lv.get("pass") for lv in with_clips if lv["cameras"] == n)]
+    cams_with_clips = max(passing) if passing else None
     hero = [
-        (_pct(acc.get("map50")), "detection accuracy (mAP@50) on 200 held-out construction images with the bundled accurate model, "
-                                 f"YOLO26m INT8 (the default YOLO26s gets {_pct(prod.get('map50'))})"),
-        (str(max_on) if max_on is not None else "n/a",
-         f"cameras on one 4-core CPU with no GPU at 5 fps with the default model "
-         f"({acc_cap.get('max_cameras_motion_on', 'n/a')} with the accurate model)"),
-        (_pct(nh_v.get("precision"), 0), f"of no-hard-hat alerts are real violations ({_pct(nv_v.get('precision'), 0)} for no vest), "
-                                         "checked person by person on held-out images"),
+        (f"{real_right} of {real_alerts}", "hard hat and vest alerts on real CCTV-style video were right, each checked by hand"),
+        (f"{zone.get('correct', 'n/a')} of {zone.get('entries', 'n/a')}",
+         f"people stepping into a marked no-go area were caught, with {zone.get('false_alarms', 'n/a')} false alarms"
+         + (f", alert within {max(zone_delays):.1f} s" if zone_delays else "")),
+        (f"{cams_with_clips} cameras" if cams_with_clips else "n/a",
+         "on one ordinary 4-core computer with no graphics card, each checked at least 4.5 times a second"),
     ]
     hero_html = "".join(f"<div class=stat><b>{html.escape(v)}</b><span>{html.escape(t)}</span></div>" for v, t in hero)
 
@@ -223,31 +231,46 @@ a{{color:var(--accent)}}@media(max-width:860px){{.hero{{grid-template-columns:1f
 </style></head><body>
 <header><div class=wrap>
 <h1>Prompt2Edge</h1>
-<p class=lead>A CCTV safety system that turns the cameras a site already has into hard hat, vest and forklift alerts, on a plain CPU, with no cloud and no GPU.</p>
+<p class=lead>Prompt2Edge watches the CCTV cameras a site already has and alerts the safety team when someone works without a hard hat or vest, walks too close to a forklift, or steps into a no-go area. It runs on one ordinary computer on site, with no cloud and no graphics card, so the video stays on site.</p>
 <div class=hero>
-<div><video src="assets/wall/wall.mp4" poster="assets/wall/wall_032s.jpg" autoplay muted loop playsinline controls></video>
-<p class=muted style="color:#9aa3b2">The operator video wall, recorded while the real engine ran the accurate model on 4 cameras at once on this CPU. Cameras 1 to 3 are real CCTV-style videos (Intel sample videos, CC BY 4.0); camera 4 replays held-out test photos with human labels.
-Every alert was checked: on the real videos <b style="color:#fff">{real_right} of {real_alerts}</b> alerts were right and {real_caught} of {real_need} violations were caught. {gate_false} false alarms came from workers in vests flagged as "no vest" while turning.</p></div>
+<div><video src="demo/media/recorded.mp4" poster="demo/media/recorded.jpg" autoplay muted loop playsinline controls></video>
+<p class=muted style="color:#9aa3b2">Recorded run on a public sample warehouse video (Intel, CC BY 4.0). The box, the zone and the alert are what the system produced.</p></div>
 <div class=stats>{hero_html}</div>
 </div>
-<div class=btns><a class="btn p" href="demo/">Live demo in your browser</a><a class="btn s" href="brief/">One-page summary</a><a class="btn s" href="#install">Install</a><a class="btn s" href="{REPO}">Code on GitHub</a></div>
+<p class=muted style="color:#9aa3b2">Where the numbers come from: results/wall_analysis.json, results/zones/gate_eval_builtin.json and results/clips/capacity_with_clips.json in the repo, each written by a script.</p>
+<div class=btns><a class="btn p" href="demo/">Try the live demo</a><a class="btn s" href="#free-test">Ask for a free test on your footage</a><a class="btn s" href="brief/">One-page summary</a></div>
 </div></header>
 
 <section><div class=wrap>
-<h2>The problem</h2>
-<p>Construction sites and warehouses already record everything on CCTV, but nobody watches every screen. PPE violations and people walking next to forklifts are seen after an accident, not before. Cloud video analytics needs bandwidth, a GPU budget and sending footage off site, which many sites will not accept. Prompt2Edge runs on one ordinary computer on site, reads the cameras' existing streams, and raises an alert only after a violation holds for several frames and passes a zoomed second look.</p>
+<h2>Known limits</h2>
+<ul>
+<li>It does not catch everything. In the same videos it caught {real_caught} of {real_need} violations. Most misses were people in dark clothes filmed from straight above, or far from the camera.</li>
+<li>It has been tested on public sample videos and photos, not yet on a working site. On a new site it runs in review-only mode first (on in the example setup), so you can check its alerts before anyone is alerted.</li>
+<li>A person walking in right under the camera, with only their head in view, is usually picked up a second later.</li>
+<li>Licence: AGPL-3.0, because the detection library it uses (Ultralytics) is AGPL-3.0. Building it into a closed-source product needs a commercial licence from Ultralytics.</li>
+</ul>
+</div></section>
+
+<section id=free-test><div class=wrap>
+<h2>Free test on your own footage</h2>
+<p>Send video from one or two of your cameras (10 to 30 minutes, or 100 to 200 still frames). We run Prompt2Edge on it, check every alert by hand and send you the counts: alerts that were right, alerts that were wrong and violations it missed. Nothing goes live until the numbers on your own footage are good enough for you.</p>
+<p><a class="btn p" href="{REPO}/issues/new?template=free-test.md">Open a free test request</a></p>
+<p class=muted>Please do not attach footage there, because that page is public; we will agree a private way to send it.</p>
 </div></section>
 
 <section><div class=wrap>
-<h2>What this project shows</h2>
+<h2>How it works</h2>
+<p>Construction sites and warehouses already record everything on CCTV, but nobody watches every screen. Cloud video analytics needs bandwidth, a GPU budget and sending footage off site, which many sites will not accept. Prompt2Edge reads the cameras' existing streams on one computer on site and raises an alert only after a problem holds for several frames and passes a zoomed second look. Each alert comes with a snapshot and a short clip from 5 seconds before to 5 seconds after.</p>
+<details><summary>For engineers</summary>
 <div class=grid3>
-<div class=card><b>Edge optimisation</b>INT8 quantisation and OpenVINO on a CPU, measured per model and per camera count: 8 cameras on a 4-core CPU with the default model, 4 with the accurate one.</div>
+<div class=card><b>Edge optimisation</b>INT8 quantisation and OpenVINO on a CPU, measured per model and per camera count.</div>
 <div class=card><b>System design for video</b>Multi-camera ingestion with reconnect, a motion gate, batching across cameras, tracking, debounced rules, a second-stage verifier and a webhook that can never stall analysis.</div>
-<div class=card><b>False-alarm control</b>The confirm window, the second look and the forklift-driver rule were each tested against measured false alarms. A change that tripled false alarms on compliant workers was measured and dropped.</div>
+<div class=card><b>False-alarm control</b>The confirm window, the second look and the forklift-driver rule were each tested against measured false alarms.</div>
 <div class=card><b>Honest evaluation</b>No tuning on the test set, hand-counted truth for the real videos, every number reproducible from a script in the repo, and the weak spots written down.</div>
 <div class=card><b>Production habits</b>Docker, health checks, Prometheus metrics, logs, access control, shadow mode, an operator review loop, tests and CI on Python 3.10 to 3.13.</div>
 <div class=card><b>Ready to adapt</b>One command takes a client's own labelled dataset (YOLO, COCO or Pascal VOC), checks the labels, trains, tests and registers a new model for the same system.</div>
 </div>
+</details>
 </div></section>
 
 <section id=install><div class=wrap>
@@ -307,6 +330,7 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 <h3>Cameras per CPU</h3>
 <p>Simulated cameras play public CCTV sample clips at 640×360, 15 fps (a typical analytics sub-stream), in real time. A level passes when every camera is served at 4.5 fps or more with p95 latency under 1 s. Decoding, tracking, rules, the second look, alert writing and the live view all run inside the measured process, using the shipped runtime and each bundled model, with nothing else running on the machine.</p>
 {cap_table}
+<p>That table is the run of 11 December, before alert clips existed. Rechecked on 26 December with alert clips on: {cams_with_clips if cams_with_clips else 'n/a'} cameras passed with the default model; 8 did not pass that day, even with clips off (results/clips/capacity_with_clips.json).</p>
 <p>Soak test (default model): {soak.get('cameras', 'n/a')} cameras for {_num(soak.get('minutes'), 0)} minutes. Memory went from {_num(soak.get('rss_mb_start'), 0)} MB to {_num(soak.get('rss_mb_end'), 0)} MB. A network camera was killed mid-run and restarted (like a camera or NVR reboot) and reconnected on its own: {html.escape(str(soak.get('network_reconnect', 'n/a')))}.</p>
 
 <h3>Speed of the model itself</h3>
@@ -351,7 +375,8 @@ def update_readme(results: Path, readme: Path) -> None:
             lines.append(f"| {label}, default model | precision {_pct(w.get('precision'))}, recall {_pct(w.get('recall'))} |")
     if cap:
         lines.append(f"| Cameras per 4-core CPU, default model (5 fps target, 4.5 fps pass mark) | {cap.get('max_cameras_motion_on')} with the "
-                     f"motion gate, {cap.get('max_cameras_motion_off')} with every frame analysed |")
+                     f"motion gate, {cap.get('max_cameras_motion_off')} with every frame analysed (11 Dec, before alert clips; "
+                     f"6 with clips on when rechecked 26 Dec, results/clips/capacity_with_clips.json) |")
     if soak:
         lines.append(f"| Soak test | {soak.get('cameras')} cameras, {_num(soak.get('minutes'), 0)} min, memory "
                      f"{_num(soak.get('rss_mb_start'), 0)} to {_num(soak.get('rss_mb_end'), 0)} MB, network camera reconnect "

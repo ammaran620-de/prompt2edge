@@ -23,10 +23,10 @@ LEVELS = [1, 2, 4, 6, 8, 12, 16, 20, 24, 32]
 
 
 def _run(model: str, spec: Path, videos: list[Path], n: int, motion: bool, seconds: float,
-         alerts_dir: Path, detector: Detector) -> dict:
+         alerts_dir: Path, detector: Detector, alert_clips: bool = True) -> dict:
     cams = [CameraConfig(id=f"cam{i:02d}", source=str(videos[i % len(videos)])) for i in range(n)]
     cfg = SiteConfig(spec=str(spec), model=model, cameras=cams, analysis_fps=TARGET_FPS, motion=motion,
-                     verify=True, alerts_dir=str(alerts_dir))
+                     verify=True, alerts_dir=str(alerts_dir), alert_clips=alert_clips)
     eng = Engine(cfg, detector=detector).start()
     proc = psutil.Process()
     time.sleep(min(10.0, seconds / 3))  # warm-up: caches, first reconnects

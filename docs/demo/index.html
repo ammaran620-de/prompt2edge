@@ -47,7 +47,7 @@ td img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:
 .bars div{display:grid;grid-template-columns:90px 1fr 60px;gap:10px;align-items:center;margin:8px 0}.bars i{height:10px;border-radius:5px;background:var(--line);display:block}.bars i b{display:block;height:100%;border-radius:5px}
 p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font-size:14px}a{color:var(--text)}
 #start{position:fixed;inset:0;z-index:9;background:#1c1b19f5;display:grid;place-items:center;padding:24px}
-#start p.lead{color:var(--text);font-size:17px;margin:4px 0 14px}#start p.small{font-size:13px;margin:10px 0 0}
+#start p.lead{color:var(--text);font-size:17px;margin:4px 0 14px}#start p.small{font-size:13px;margin:10px 0 0}#start p.facts b{color:var(--text)}#start p.facts a{color:#e8b04a}
 #start{overflow:auto;align-items:start}#start>div{max-width:760px;width:100%;text-align:center;margin:auto}#start h2{font-size:30px;margin:0 0 10px}#start p{color:var(--mute)}
 .rec{position:relative;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:16/9;margin:6px 0 10px}.rec video{width:100%;height:100%;display:block;object-fit:contain}
 .recbadge{position:absolute;left:12px;top:12px;background:#000c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font:700 14px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
@@ -78,11 +78,12 @@ p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font
 <p class=m>Times are shown in <span id=tzname></span>; add <code>?tz=Europe/London</code> (or any zone) to the address to change it. Code and the installable system: <a href="https://github.com/ammaran620-de/prompt2edge">github.com/ammaran620-de/prompt2edge</a>. ONNX Runtime Web is MIT licensed (Microsoft).</p>
 </div></section>
 </main>
-<div id=start><div><h2>Prompt2Edge, site safety alerts on a normal computer</h2>
+<div id=start><div><h2>Safety alerts from the cameras a site already has</h2>
 <div class=rec><video id=recvid src="media/recorded.mp4" poster="media/recorded.jpg" autoplay muted loop playsinline preload=auto aria-label="Recorded run: restricted-area alerts on a site camera"></video><span class=recbadge>Recorded</span></div>
 <p class=lead>A recorded run on a sample warehouse camera: a worker steps into a marked bay and the alert follows.</p>
 <button id=go>Run it live on this device</button>
 <p class=small>Runs the same detection on your device. The first time it downloads <span id=dlsize>about 67 MB</span>; later visits use the saved copy.</p>
+<p class="small facts" id=facts>On real CCTV-style video: <b>34 of 36</b> hard hat and vest alerts were right, <b>3 of 3</b> people entering a no-go area were caught, and one ordinary 4-core PC runs <b>6 cameras</b>. It still misses about 1 in 3 violations. <a href="../#free-test">Free test on your own footage</a></p>
 <div id=prog hidden><div class=bar><i></i></div><p id=progtxt></p></div>
 <button id=retry hidden>Try the download again</button><p id=status></p></div></div>
 <div id=lb><img alt=""></div>
@@ -489,7 +490,7 @@ $('retry').onclick = () => startLive(SYSTEMS[active]);
 // The wildlife model is only downloaded when someone opens that tab with the demo running live.
 $('seg').addEventListener('click', () => setTimeout(() => {
   const S = SYSTEMS[active];
-  if (started && !S.live) { $('start').style.display = 'grid'; document.querySelector('.rec').style.display = 'none'; document.querySelector('#start h2').textContent = 'Starting the ' + S.title.toLowerCase(); $('go').textContent = 'Run ' + S.title.toLowerCase() + ' live'; $('dlsize').textContent = 'about ' + MB(SIZES[M(S).file]) + ' MB'; startLive(S); }
+  if (started && !S.live) { $('start').style.display = 'grid'; document.querySelector('.rec').style.display = 'none'; $('facts').style.display = 'none'; document.querySelector('#start h2').textContent = 'Starting the ' + S.title.toLowerCase(); $('go').textContent = 'Run ' + S.title.toLowerCase() + ' live'; $('dlsize').textContent = 'about ' + MB(SIZES[M(S).file]) + ' MB'; startLive(S); }
   else if (S.live) buildGridPause(S);
   else if (!started) $('dlsize').textContent = 'about ' + MB(SIZES[RUNTIME] + SIZES[M(S).file]) + ' MB';
 }, 0));

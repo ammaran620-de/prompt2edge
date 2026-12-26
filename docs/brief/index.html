@@ -42,7 +42,7 @@ img{max-width:100%;border:1px solid var(--line);border-radius:8px}
 <tr><td>Real video, everyone compliant (gate camera)</td><td>0 false alarms over the whole clip</td></tr>
 <tr><td>Real video, nobody in PPE (hall and corridor)</td><td>18 of 18 alerts right; 18 of 26 violations caught (people walking quickly through the edge of the frame are the misses)</td></tr>
 <tr><td>Held-out labelled photos on a camera feed</td><td>16 of 19 alerts right; 16 of 21 labelled violations caught</td></tr>
-<tr><td>Cameras per 4-core CPU at 5 checks a second</td><td>8 with the default model, 4 with the accurate model</td></tr>
+<tr><td>Cameras per 4-core CPU at 5 checks a second</td><td>6 with the default model and alert clips on, 4 with the accurate model (measured before clips)</td></tr>
 <tr><td>Wildlife model, trained with the same command, 216 held-out photos</td><td>97.0% mAP@50; 50 of 50 sightings right in the demo</td></tr>
 </table></div>
 <p class=muted>Real-video counts come from the browser demo's own detection code run over every frame the system checks (5 per second of video), with the hand counts in the repository. Server run on the same clips: 34 of 36 alerts right.</p>
