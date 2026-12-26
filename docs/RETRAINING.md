@@ -70,6 +70,10 @@ rules:
     params: {subject: person}
 ```
 
+The rule kinds are `missing_item`, `proximity`, `presence` and `zone_presence`. Any other kind stops the spec from
+loading. A `polygon` in `params` limits a rule to one area on every camera; per-camera zones are set in the site
+file (see the operator guide).
+
 Then point a site config at it: `model: site_a` (latest) or `model: site_a@v2`.
 
 ## Improving a model over time

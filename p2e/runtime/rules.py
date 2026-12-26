@@ -13,9 +13,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from p2e.config import DetectorSpec, RuleSpec
+from p2e.config import RULE_KINDS, DetectorSpec, RuleSpec
 from p2e.runtime.tracker import Track
 
+EDGE_EPS = 1e-6  # shares of the frame
 REGIONS = {"top": (0.0, 0.30), "torso": (0.18, 0.65), "full": (0.0, 1.0)}
 
 
@@ -47,7 +48,16 @@ def box_gap(a: np.ndarray, b: np.ndarray) -> float:
 
 
 def point_in_polygon(x: float, y: float, poly: list[list[float]]) -> bool:
-    inside, n = False, len(poly)
+    """True when (x, y) is inside the polygon or on its edge."""
+    n = len(poly)
+    for i in range(n):  # on an edge counts as inside: a worker standing on a zone line is in the zone
+        (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % n]
+        cross = (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)
+        if abs(cross) <= EDGE_EPS * max(1.0, abs(x2 - x1) + abs(y2 - y1)) \
+                and min(x1, x2) - EDGE_EPS <= x <= max(x1, x2) + EDGE_EPS \
+                and min(y1, y2) - EDGE_EPS <= y <= max(y1, y2) + EDGE_EPS:
+            return True
+    inside = False
     for i in range(n):
         x1, y1 = poly[i]
         x2, y2 = poly[(i + 1) % n]
@@ -56,9 +66,48 @@ def point_in_polygon(x: float, y: float, poly: list[list[float]]) -> bool:
     return inside
 
 
+def check_polygon(poly, where: str) -> list[list[float]]:
+    """A zone polygon as a list of [x, y] shares of the frame. Raises ValueError naming `where` when it is not."""
+    if not isinstance(poly, (list, tuple)) or len(poly) < 3:
+        raise ValueError(f"{where}: a zone needs at least 3 points, got {poly!r}")
+    out = []
+    for pt in poly:
+        if not isinstance(pt, (list, tuple)) or len(pt) != 2 \
+                or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in pt):
+            raise ValueError(f"{where}: each zone point must be [x, y], got {pt!r}")
+        if not all(0.0 <= float(v) <= 1.0 for v in pt):
+            raise ValueError(f"{where}: zone points are shares of the frame from 0 to 1, got {list(pt)!r}")
+        out.append([float(pt[0]), float(pt[1])])
+    return out
+
+
+def feet_point(box: np.ndarray, frame_wh: tuple[int, int]) -> tuple[float, float]:
+    """Bottom centre of a box as shares of the frame: where a person stands."""
+    w, h = frame_wh
+    return float((box[0] + box[2]) / 2) / w, float(box[3]) / h
+
+
+def in_zone(box: np.ndarray, poly: list[list[float]], frame_wh: tuple[int, int]) -> bool:
+    return point_in_polygon(*feet_point(box, frame_wh), poly)
+
+
 def violates(rule: RuleSpec, spec: DetectorSpec, subject: Track, tracks: list[Track],
              frame_wh: tuple[int, int]) -> bool:
+    """True when the subject breaks the rule in this frame.
+
+    A `polygon` in the params limits any rule to subjects whose feet are inside it (edge included); without one
+    the whole frame counts. For `zone_presence` the polygon is the rule itself, so it must be there.
+    """
     p = rule.params
+    if rule.kind not in RULE_KINDS:
+        raise ValueError(f"Unknown rule kind {rule.kind!r}")
+    poly = p.get("polygon")
+    if rule.kind == "zone_presence":
+        if not poly:
+            raise ValueError(f"Rule {rule.name!r} is zone_presence and needs a zone polygon")
+        return in_zone(subject.box, poly, frame_wh)
+    if poly is not None and not in_zone(subject.box, poly, frame_wh):
+        return False
     if rule.kind == "missing_item":
         items = [t.box for t in tracks if t.cls == spec.index(p["item"])]
         return not has_item(subject.box, items, p.get("region", "full"), float(p.get("min_overlap", 0.3)))
@@ -69,14 +118,7 @@ def violates(rule: RuleSpec, spec: DetectorSpec, subject: Track, tracks: list[Tr
         inside = float(p.get("skip_inside", 0.6))
         others = [o for o in others if overlap_fraction(subject.box, o) < inside]
         return any(box_gap(subject.box, o) <= float(p.get("max_gap_heights", 0.5)) * h for o in others)
-    if rule.kind == "presence":  # the subject class itself is the event (an animal, a vehicle, an intruder)
-        return True
-    if rule.kind == "zone_presence":
-        w, hgt = frame_wh
-        x = float((subject.box[0] + subject.box[2]) / 2) / w
-        y = float(subject.box[3]) / hgt  # feet point
-        return point_in_polygon(x, y, p["polygon"])
-    raise ValueError(f"Unknown rule kind {rule.kind!r}")
+    return True  # presence: the subject class itself is the event (an animal, a vehicle, an intruder)
 
 
 @dataclass

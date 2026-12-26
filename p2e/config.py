@@ -13,6 +13,13 @@ from typing import Any
 import yaml
 
 
+# missing_item: a subject without an item in a region of its box (no hard hat, no vest)
+# proximity:    a subject within N of its own heights of another class (person near a forklift)
+# presence:     the subject itself is the event (an animal, a vehicle)
+# zone_presence: a subject's feet inside the camera's zone (a restricted area)
+RULE_KINDS = ("missing_item", "proximity", "presence", "zone_presence")
+
+
 @dataclass
 class ClassSpec:
     name: str
@@ -24,7 +31,7 @@ class ClassSpec:
 @dataclass
 class RuleSpec:
     name: str
-    kind: str  # "missing_item" | "proximity" | "zone_presence" | "count_at_least" | "presence"
+    kind: str  # one of RULE_KINDS
     params: dict[str, Any] = field(default_factory=dict)
     min_frames: int = 5        # debounce: condition must hold this many frames ...
     window: int = 8            # ... within this many recent frames
@@ -78,6 +85,11 @@ def load_spec(path: str | Path) -> DetectorSpec:
         display=dict(raw.get("display") or {}),
     )
     for rule in spec.rules:
+        if rule.kind not in RULE_KINDS:
+            raise ValueError(f"Rule {rule.name!r} has unknown kind {rule.kind!r}; use one of {', '.join(RULE_KINDS)}")
+        if "polygon" in rule.params:
+            from p2e.runtime.rules import check_polygon
+            rule.params["polygon"] = check_polygon(rule.params["polygon"], f"Rule {rule.name!r}")
         for key in ("subject", "item", "other"):
             if key in rule.params and rule.params[key] not in spec.class_names:
                 raise ValueError(f"Rule {rule.name!r} refers to unknown class {rule.params[key]!r}")

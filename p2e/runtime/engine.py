@@ -27,7 +27,7 @@ from p2e.runtime.alerts import AlertSink
 from p2e.runtime.detector import Detector, filter_by_class
 from p2e.runtime.overlay import draw
 from p2e.runtime.motion import MotionGate
-from p2e.runtime.rules import RuleEngine
+from p2e.runtime.rules import RuleEngine, check_polygon
 from p2e.runtime.streams import CameraStream
 from p2e.runtime.tracker import IouTracker
 from p2e.timezones import resolve as resolve_tz
@@ -114,6 +114,31 @@ def model_label(model: str | Path) -> str:
     return p.name
 
 
+def check_cameras(cameras: list[CameraConfig], spec: DetectorSpec) -> None:
+    """Stop at startup on a camera config that would silently do the wrong thing.
+
+    Every rule a camera lists must exist, every zone must belong to a rule the camera runs and be a valid
+    polygon, and every zone_presence rule the camera runs must have a zone.
+    """
+    names = [r.name for r in spec.rules]
+    for cam in cameras:
+        if cam.rules is not None:
+            unknown = [n for n in cam.rules if n not in names]
+            if unknown:
+                raise ValueError(f"Camera {cam.id!r}: unknown rule(s) {', '.join(unknown)}; "
+                                 f"the spec has {', '.join(names) or 'no rules'}")
+        running = [r for r in spec.rules if cam.rules is None or r.name in cam.rules]
+        for name, poly in cam.zones.items():
+            if name not in [r.name for r in running]:
+                raise ValueError(f"Camera {cam.id!r}: zone {name!r} is not a rule this camera runs "
+                                 f"({', '.join(r.name for r in running) or 'none'})")
+            cam.zones[name] = check_polygon(poly, f"Camera {cam.id!r}, zone {name!r}")
+        for r in running:
+            if r.kind == "zone_presence" and r.name not in cam.zones and not r.params.get("polygon"):
+                raise ValueError(f"Camera {cam.id!r}: rule {r.name!r} is zone_presence and needs a zone. Add "
+                                 f"zones: {{{r.name}: [[x, y], ...]}} to the camera, or leave the rule out of its rules list")
+
+
 class CameraState:
     def __init__(self, cam: CameraConfig, spec: DetectorSpec, cfg: SiteConfig) -> None:
         self.cfg = cam
@@ -163,7 +188,9 @@ class Engine:
         self.spec = load_spec(cfg.spec)
         self.thresholds = self.spec.thresholds(cfg.conf)
         self.detector = detector or Detector(cfg.model, imgsz=cfg.imgsz, conf=min(self.thresholds))
-        self.verifier = CropVerifier(self.detector, self.spec, crop_imgsz=cfg.verify_imgsz) if cfg.verify else None
+        self.verifier = CropVerifier(self.detector, self.spec, crop_imgsz=cfg.verify_imgsz,
+                                     subject_conf=self.thresholds) if cfg.verify else None
+        check_cameras(cfg.cameras, self.spec)
         self.sink = AlertSink(cfg.alerts_dir, cfg.webhook_url, shadow=cfg.shadow)
         self.cameras = {c.id: CameraState(c, self.spec, cfg) for c in cfg.cameras}
         self.started_at = 0.0
@@ -187,7 +214,7 @@ class Engine:
         spec = load_spec(spec_path)
         thresholds = spec.thresholds(self.cfg.conf)
         det = Detector(model, imgsz=self.cfg.imgsz, conf=min(thresholds))
-        ver = CropVerifier(det, spec, crop_imgsz=self.cfg.verify_imgsz) if self.cfg.verify else None
+        ver = CropVerifier(det, spec, crop_imgsz=self.cfg.verify_imgsz, subject_conf=thresholds) if self.cfg.verify else None
         self.detector, self.verifier, self.thresholds = det, ver, thresholds  # picked up by the next batch
         self.cfg.model, self.cfg.spec = model, spec_path
         self.inference_ms.clear()
