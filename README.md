@@ -29,6 +29,9 @@ needs bandwidth, a GPU budget and sending footage off site, which many sites wil
   4-core CPU. No GPU, no cloud, no PyTorch at runtime. 8 cameras per CPU with the default model, 4 with the accurate one.
 - **Alerts people can trust:** a violation must hold in 5 of the last 8 analysed frames, then a zoomed second look
   re-checks the person before an alert goes out. Forklift drivers are not flagged as "near a forklift".
+- **Restricted areas:** draw a zone on a camera, in the site file or by clicking on the camera image in the
+  dashboard, and anyone whose feet are inside it raises an alert with a snapshot. A zone can also limit the other
+  rules to one area, for example "near forklift" only in the loading lane.
 - **Built for a control room:** a video wall with live boxes, the latest alerts with snapshots and a timeline;
   per-camera views; alert history with Confirm / False alarm review; model switching without a restart.
 - **Built to deploy and run:** pip or Docker, automatic camera reconnect, health check and Prometheus metrics,
@@ -81,6 +84,20 @@ behind the video (p95).
 On real video the alerts were right 34 times out of 36. The two false alarms were workers in vests flagged
 "no vest" while turning. Misses in the entry hall come from the person detector, trained on construction photos,
 losing people in dark office clothes filmed from above.
+
+**Restricted-area alert, hand-counted.** Every entry into a drawn zone was counted by eye, every half second, and
+each alert was matched to that count (`scripts/zone_eval.py`, files in `results/zones/`). Default model, second
+look on.
+
+| Camera and zone | People | Entries caught | False alarms | Time to alert |
+|---|---|---|---|---|
+| Gate: the bay behind the hazard tape | 6, of whom 3 step in | 3 of 3 | 0 | 0.5 to 0.9 s |
+| Entry hall: floor by the right window | 7, of whom 3 step in | 0 of 3 | 0 | none |
+
+The accurate model gives the same counts. In the gate clip one worker stood for 10 s with his feet just outside
+the tape and raised nothing. The hall misses have the same cause as above: the person detector does not find the
+people in dark clothes filmed from above. Without the second look the hall gets 1 of 3, because the zoomed pass
+did not find that person again at the required confidence.
 
 <details><summary>More measurements</summary>
 

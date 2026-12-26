@@ -1,0 +1,15 @@
+{
+  "video": "docs/demo/media/gate.mp4",
+  "zone": [[0.0, 0.36], [0.06, 0.31], [0.51, 0.47], [0.21, 1.0], [0.0, 1.0]],
+  "zone_meaning": "The marked bay behind the yellow and black hazard tape, drawn as a restricted area for this test",
+  "method": "Every half second of the clip (every second while someone stood still) was checked by eye with the zone drawn on the frame. A person enters when their feet (bottom centre) are inside the zone. Times are seconds of video, rounded to the half second.",
+  "checked_on": "2026-12-26",
+  "people": [
+    {"id": "G1", "who": "worker walking up just right of the hazard tape", "enters": false},
+    {"id": "G2", "who": "worker who walks into the bay and stands there", "enters": true, "in_zone": [15.5, 27.0]},
+    {"id": "G3", "who": "woman with long hair, walks up inside the bay", "enters": true, "in_zone": [36.5, 40.0]},
+    {"id": "G4", "who": "man walking beside her, right of the tape", "enters": false},
+    {"id": "G5", "who": "worker who cuts across the bay", "enters": true, "in_zone": [50.5, 52.5]},
+    {"id": "G6", "who": "worker who stands about 10 s with his feet just right of the tape", "enters": false}
+  ]
+}

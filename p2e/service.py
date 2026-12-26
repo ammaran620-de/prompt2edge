@@ -17,7 +17,7 @@ from pathlib import Path
 from fastapi import Body, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, Response, StreamingResponse
 
-from p2e.runtime.engine import Engine, SiteConfig
+from p2e.runtime.engine import Engine, SiteConfig, camera_rules
 
 STALE_AFTER_S = 10.0
 _engines: dict[str, Engine] = {}
@@ -253,8 +253,17 @@ def settings(system: str | None = None):
             "motion": eng.cfg.motion, "analysis_fps": eng.cfg.analysis_fps,
             "thresholds": dict(zip(eng.spec.class_names, eng.thresholds)),
             "rules": [{"name": r.name, "label": r.params.get("label"), "params": r.params} for r in eng.spec.rules],
-            "cameras": [{"id": c.cfg.id, "name": c.cfg.name or c.cfg.id, "rules": c.cfg.rules or "all"} for c in eng.cameras.values()],
-            "models": models}
+            "cameras": [{"id": c.cfg.id, "name": c.cfg.name or c.cfg.id, "rules": c.cfg.rules or "all",
+                         "zones": c.cfg.zones, "zone_rules": zone_rules(eng, c)} for c in eng.cameras.values()],
+            "readonly": os.environ.get("P2E_READONLY") == "1", "models": models}
+
+
+def zone_rules(eng: Engine, cam) -> list[dict]:
+    """Rules this camera can have a zone for: the ones it lists, or every rule when it lists none."""
+    names = cam.cfg.rules if cam.cfg.rules is not None else [r.name for r in eng.spec.rules]
+    running = {r.name for r in camera_rules(cam.cfg, eng.spec)}
+    return [{"name": r.name, "kind": r.kind, "label": r.params.get("label"), "running": r.name in running}
+            for r in eng.spec.rules if r.name in names]
 
 
 def model_choices(eng: Engine) -> list[dict]:
@@ -295,6 +304,41 @@ def set_model(choice: str = Body(..., embed=True), system: str | None = None):
     if choice == "running":
         return {"model": eng.status()["model"]}
     return eng.switch_model(choice)
+
+
+@app.get("/cameras/{cam_id}/frame.jpg")
+def raw_frame(cam_id: str, system: str | None = None):
+    """Latest camera frame without any drawing, for placing a zone."""
+    import cv2
+    cam = get_engine(system).cameras.get(cam_id)
+    pkt = cam.stream.latest() if cam is not None else None
+    if pkt is None:
+        raise HTTPException(404, "no frame yet")
+    ok, buf = cv2.imencode(".jpg", pkt.frame, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    return Response(buf.tobytes(), media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
+
+def _zone_change(cam_id: str, rule: str, polygon, system: str | None):
+    if os.environ.get("P2E_READONLY") == "1":
+        raise HTTPException(403, "settings are read-only on this server")
+    eng = get_engine(system)
+    if cam_id not in eng.cameras:
+        raise HTTPException(404, "unknown camera")
+    try:
+        return eng.set_zone(cam_id, rule, polygon)
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from None
+
+
+@app.put("/cameras/{cam_id}/zones/{rule}")
+def put_zone(cam_id: str, rule: str, polygon: list = Body(..., embed=True), system: str | None = None):
+    """Save a zone (points as shares of the frame) for one rule on one camera. Set P2E_READONLY=1 to disable."""
+    return _zone_change(cam_id, rule, polygon, system)
+
+
+@app.delete("/cameras/{cam_id}/zones/{rule}")
+def delete_zone(cam_id: str, rule: str, system: str | None = None):
+    return _zone_change(cam_id, rule, None, system)
 
 
 @app.get("/cameras/{cam_id}/live.jpg")
@@ -371,14 +415,21 @@ code{background:var(--panel2);border-radius:6px;padding:1px 6px;font-size:14px}
 <div class=card><h3>Detection model</h3><div id=mopts></div><button class="btn p" id=apply>Switch model</button><div class=note id=mnote>Switching takes a few seconds and needs no restart. Thresholds change with the model; rules and cameras stay.</div></div>
 <div class=card><h3>Thresholds</h3><div id=thr></div><h3 style="margin-top:16px">Rules</h3><div id=rules></div></div>
 <div class=card><h3>Cameras</h3><div id=camlist></div><h3 style="margin-top:16px">Mode</h3><div id=modeinfo></div></div>
-</div></section>
+</div>
+<div class=card id=zed style="display:none;margin-top:22px"><h3 id=zed-h>Zone</h3>
+<div class=bar><select id=zrule></select><button class=btn id=zundo>Undo point</button><button class=btn id=zclear>Clear</button>
+<button class="btn p" id=zsave>Save zone</button><button class=btn id=zdel>Remove zone</button><button class=btn id=zclose>Close</button></div>
+<div style="position:relative;max-width:960px"><img id=zimg alt="Camera frame" style="width:100%;display:block;border-radius:10px;background:#000">
+<canvas id=zcv style="position:absolute;inset:0;width:100%;height:100%;cursor:crosshair"></canvas></div>
+<div class=note id=znote>Click on the image to add corners, at least 3. The point that counts is where a person stands.</div></div>
+</section>
 </main>
 <div id=lb><div><img alt=""><p></p></div></div>
 <script>
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SAFETY = {no_helmet:'no hard hat', no_vest:'no vest', person_near_forklift:'near forklift'};
-const FIXED = {no_helmet:'#e5484d', no_vest:'#e0a33a', person_near_forklift:'#be96c8'}, PALETTE = ['#e0a33a','#be96c8','#8caac8','#d6b282'];
+const SAFETY = {no_helmet:'no hard hat', no_vest:'no vest', person_near_forklift:'near forklift', restricted_area:'restricted area'};
+const FIXED = {no_helmet:'#e5484d', no_vest:'#e0a33a', person_near_forklift:'#be96c8', restricted_area:'#8caac8'}, PALETTE = ['#e0a33a','#be96c8','#8caac8','#d6b282'];
 const dur = s => { s=Math.floor(s); const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h? h+'h '+m+'m' : m? m+'m '+(s%60)+'s' : s+'s'; };
 const pct = v => v==null ? '–' : (100*v).toFixed(1)+'%';
 const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
@@ -497,10 +548,50 @@ async function loadSettings(){
     (m.key==settings.model?' · running':'')+'</b><span>'+esc(m.desc)+(m.compatible?'':'. Different classes: start it from a site config')+'</span></label>').join('');
   $('thr').innerHTML = '<table><tbody>'+Object.entries(settings.thresholds).map(([k,v]) => '<tr><td>'+esc(k)+'</td><td>'+Number(v).toFixed(2)+'</td></tr>').join('')+'</tbody></table>';
   $('rules').innerHTML = '<table><tbody>'+settings.rules.map(r => '<tr><td class=rule style="color:'+colour(r.name)+'">'+esc(nice(r.name))+'</td><td>'+esc(Object.entries(r.params).filter(([k])=>k!='polygon'&&k!='label').map(([k,v])=>k+' '+v).join(', '))+'</td></tr>').join('')+'</tbody></table>';
-  $('camlist').innerHTML = '<table><tbody>'+settings.cameras.map(c => '<tr><td>'+esc(c.name)+'</td><td>'+esc(Array.isArray(c.rules)?c.rules.map(nice).join(', '):'all rules')+'</td></tr>').join('')+'</tbody></table>';
+  $('camlist').innerHTML = '<table><tbody>'+settings.cameras.map(c => '<tr><td>'+esc(c.name)+'</td><td>'+esc(Array.isArray(c.rules)?c.rules.map(nice).join(', '):'all rules')+
+    (Object.keys(c.zones||{}).length ? '<br><small>zones: '+esc(Object.keys(c.zones).map(nice).join(', '))+'</small>' : '')+
+    '</td><td>'+(c.zone_rules && c.zone_rules.length ? '<button class=rv data-z="'+esc(c.id)+'">Zones</button>' : '')+'</td></tr>').join('')+'</tbody></table>';
   $('modeinfo').innerHTML = '<table><tbody><tr><td>'+esc(cap(ev(2)))+'</td><td>'+(settings.shadow?'logged, not sent':'live: sent to the webhook')+'</td></tr><tr><td>Second look</td><td>'+(settings.verify?'on':'off')+
     '</td></tr><tr><td>Motion gate</td><td>'+(settings.motion?'on':'off')+'</td></tr><tr><td>Analysis rate</td><td>'+settings.analysis_fps+' fps per camera</td></tr></tbody></table>';
 }
+// Zone editor: click corners on the camera frame, save per rule. Points are shares of the frame (0 to 1).
+let zcam = null, zpts = [];
+function zdraw(){
+  const cv = $('zcv'), img = $('zimg'); if (!img.naturalWidth) return;
+  cv.width = img.clientWidth; cv.height = img.clientHeight; const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const c = settings.cameras.find(x => x.id==zcam), sel = $('zrule').value;
+  Object.entries(c.zones||{}).forEach(([r, poly]) => { if (r==sel) return; g.strokeStyle = '#d6b282'; g.lineWidth = 2; g.beginPath();
+    poly.forEach(([x,y],i) => i ? g.lineTo(x*W,y*H) : g.moveTo(x*W,y*H)); g.closePath(); g.stroke(); });
+  if (!zpts.length) return;
+  g.fillStyle = 'rgba(229,72,77,.22)'; g.strokeStyle = '#e5484d'; g.lineWidth = 3; g.beginPath();
+  zpts.forEach(([x,y],i) => i ? g.lineTo(x*W,y*H) : g.moveTo(x*W,y*H)); if (zpts.length > 2){ g.closePath(); g.fill(); } g.stroke();
+  zpts.forEach(([x,y]) => { g.fillStyle = '#f2ead8'; g.beginPath(); g.arc(x*W, y*H, 5, 0, 7); g.fill(); });
+}
+function zopen(id){
+  zcam = id; const c = settings.cameras.find(x => x.id==id);
+  $('zed').style.display = 'block'; $('zed-h').textContent = 'Zones · ' + c.name;
+  $('zrule').innerHTML = c.zone_rules.map(r => '<option value="'+esc(r.name)+'">'+esc(nice(r.name))+(r.kind=='zone_presence'?' (alert inside)':' (limit to inside)')+'</option>').join('');
+  zpts = (c.zones||{})[$('zrule').value] ? c.zones[$('zrule').value].map(p => p.slice()) : [];
+  ['zundo','zclear','zsave','zdel'].forEach(b => $(b).disabled = settings.readonly);
+  $('znote').textContent = settings.readonly ? 'Settings are read-only on this server (P2E_READONLY).' : 'Click on the image to add corners, at least 3. The point that counts is where a person stands.';
+  $('zimg').onload = zdraw; $('zimg').src = api('/cameras/'+encodeURIComponent(id)+'/frame.jpg?t='+Date.now());
+  $('zed').scrollIntoView({behavior:'smooth'});
+}
+$('camlist').onclick = e => { const b = e.target.closest('[data-z]'); if (b) zopen(b.dataset.z); };
+$('zrule').onchange = () => { const c = settings.cameras.find(x => x.id==zcam), z = (c.zones||{})[$('zrule').value]; zpts = z ? z.map(p => p.slice()) : []; zdraw(); };
+$('zcv').onclick = e => { if (settings.readonly) return; const r = e.target.getBoundingClientRect();
+  zpts.push([+Math.min(1, Math.max(0, (e.clientX-r.left)/r.width)).toFixed(4), +Math.min(1, Math.max(0, (e.clientY-r.top)/r.height)).toFixed(4)]); zdraw(); };
+$('zundo').onclick = () => { zpts.pop(); zdraw(); }; $('zclear').onclick = () => { zpts = []; zdraw(); };
+$('zclose').onclick = () => { $('zed').style.display = 'none'; zcam = null; };
+window.addEventListener('resize', () => zcam && zdraw());
+async function zsend(method, body){
+  const rule = $('zrule').value;
+  try{ const r = await fetch(api('/cameras/'+encodeURIComponent(zcam)+'/zones/'+encodeURIComponent(rule)), {method, headers:{'Content-Type':'application/json'}, body: body && JSON.stringify(body)});
+    const j = await r.json(); $('znote').textContent = r.ok ? (method=='DELETE' ? 'Zone removed.' : 'Zone saved. It works from the next frame.') : 'Not saved: '+(j.detail||r.status);
+    if (r.ok){ const id = zcam; await loadSettings(); zcam = id; if (method=='DELETE') zpts = []; zdraw(); } }catch(e){ $('znote').textContent = 'Not saved: service unreachable.'; }
+}
+$('zsave').onclick = () => { if (zpts.length < 3){ $('znote').textContent = 'A zone needs at least 3 corners.'; return; } zsend('PUT', {polygon: zpts}); };
+$('zdel').onclick = () => zsend('DELETE');
 $('mopts').onclick = e => { const l = e.target.closest('.mopt'); if (l && !l.classList.contains('off')){ pick = l.dataset.m; loadSettings(); } };
 $('apply').onclick = async () => { if (!pick || !settings || pick==settings.model) return; $('mnote').textContent = 'Switching…';
   try{ const r = await fetch(api('/settings/model'), {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({choice: pick})});

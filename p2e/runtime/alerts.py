@@ -57,12 +57,13 @@ class AlertSink:
 
     def emit(self, camera_id: str, rule: str, track_id: int, box: np.ndarray, score: float,
              frame: np.ndarray, verified: bool, text: str | None = None,
-             colour: tuple[int, int, int] | None = None, fg: tuple[int, int, int] = (255, 255, 255)) -> Alert:
+             colour: tuple[int, int, int] | None = None, fg: tuple[int, int, int] = (255, 255, 255),
+             zones: list | None = None) -> Alert:
         """Record one alert. The snapshot is the frame with the subject boxed and labelled in the live-view style."""
-        from p2e.runtime.overlay import RED, RULE_TEXT, label
+        from p2e.runtime.overlay import RED, RULE_TEXT, draw_zones, label
         alert_id = uuid.uuid4().hex[:12]
         snap = self.out_dir / "snapshots" / f"{camera_id}_{alert_id}.jpg"
-        img = frame.copy()
+        img = draw_zones(frame.copy(), zones or [])
         x1, y1, x2, y2 = (int(v) for v in box)
         colour = colour or RED
         k = max(1.0, img.shape[1] / 640)

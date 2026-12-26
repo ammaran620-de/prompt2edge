@@ -41,10 +41,23 @@ counts is a person's feet: the bottom centre of their box. Feet on the zone's li
 
 - On `no_helmet`, `no_vest`, `person_near_forklift` or a presence rule, a zone limits the rule to people inside it.
   Without a zone the whole frame counts.
-- On a `zone_presence` rule, the zone is the rule: anyone inside it raises an alert. Every camera that runs a
-  `zone_presence` rule needs a zone for it. Leave the rule out of a camera's `rules` list if it has none.
+- On a `zone_presence` rule, the zone is the rule: anyone inside it raises an alert. A camera that runs all
+  rules turns such a rule on only where it has a zone. A camera that lists the rule in `rules` must have a zone.
 - Before a `zone_presence` alert goes out, the second look must find the person again in the zoomed crop, with
   their feet still inside the zone.
+
+### Restricted areas
+
+The bundled specs have a `restricted_area` rule. It stays off on a camera until that camera has a zone for it.
+There are two ways to add one:
+
+- In the dashboard: Settings, then Zones next to the camera. Click the corners on the camera image, pick the rule
+  and press Save zone. It works from the next frame, no restart. Zones saved this way go to `<site>.zones.yaml`
+  next to the site file (or `zones.yaml` in the alerts folder) and win over the site file. With `P2E_READONLY=1`
+  the editor only shows the zones, and with `P2E_TOKEN` set it needs the token like every other page.
+- In the site file, under the camera's `zones:`. See `configs/restricted_area.example.yaml`.
+
+The zone is drawn on the live view, the video wall and every alert snapshot. Measured results are in the README.
 
 The service will not start, and says which camera and rule to fix, when a zone has a bad polygon, when a zone is
 named after a rule the camera does not run (often a typo), or when a camera lists a rule the spec does not have.

@@ -65,7 +65,7 @@ p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font
 <section class=view id=v-card><div class=cards id=cards></div></section>
 <section class=view id=v-about><div class=card>
 <h3>What runs here</h3>
-<p class=t>Everything you see is computed on your own device. The page downloads the full-precision detection models and runs them in the browser with ONNX Runtime Web, on your graphics card where the browser allows it (WebGPU) and otherwise on the CPU. Each camera is processed the way the installed system processes it: the same frames (5 per second of video for site safety, 3 for wildlife), the same per-class thresholds, a tracker that keeps an id on each person or animal, the same rules (a violation must hold in 5 of 8 checked frames; a sighting in 3 of 5), the zoomed second look before every safety alert, and one alert per subject every 30 seconds of video.</p>
+<p class=t>Everything you see is computed on your own device. The page downloads the full-precision detection models and runs them in the browser with ONNX Runtime Web, on your graphics card where the browser allows it (WebGPU) and otherwise on the CPU. The gate camera also has a restricted area, the marked bay behind the hazard tape: anyone whose feet are inside it raises an alert. Each camera is processed the way the installed system processes it: the same frames (5 per second of video for site safety, 3 for wildlife), the same per-class thresholds, a tracker that keeps an id on each person or animal, the same rules (a violation must hold in 5 of 8 checked frames; a sighting in 3 of 5), the zoomed second look before every safety alert, and one alert per subject every 30 seconds of video.</p>
 <p class=t>Accuracy comes first, so no frame is skipped on a slow device: each camera steps to its next frame only after the current one is checked. On a fast laptop with WebGPU the cameras play close to real time; on a phone or an older laptop they play slower. The Fast model in the header is about three times quicker for 2 points less accuracy.</p>
 <p class=t>Measured on the held-out test photos, as run on this page: site safety accurate model 91.7% mAP@50 on 200 images (fast model 89.8%), wildlife 96.8% mAP@50 on 216 photos.</p>
 <h3 style="margin-top:20px">Cameras</h3>
@@ -110,8 +110,10 @@ const SYSTEMS = {
     model: 'accurate', verify: true,
     rules: [{name: 'no_helmet', label: 'No hard hat', kind: 'missing_item', params: {subject: 'person', item: 'helmet', region: 'top', min_overlap: 0.2}, colour: RED, ...RULES},
             {name: 'no_vest', label: 'No vest', kind: 'missing_item', params: {subject: 'person', item: 'vest', region: 'torso', min_overlap: 0.2}, colour: AMBER, ...RULES},
-            {name: 'person_near_forklift', label: 'Near forklift', kind: 'proximity', params: {subject: 'person', other: 'forklift', max_gap_heights: 0.5, skip_inside: 0.6}, colour: PLUM, ...RULES}],
-    cams: [['gate', 'Gate · worker zone', 'media/gate.mp4'], ['hall', 'Entry hall', 'media/hall.mp4'], ['corridor', 'Corridor', 'media/corridor.mp4'], ['photos', 'Test photos · labelled', 'media/photos.mp4']] },
+            {name: 'person_near_forklift', label: 'Near forklift', kind: 'proximity', params: {subject: 'person', other: 'forklift', max_gap_heights: 0.5, skip_inside: 0.6}, colour: PLUM, ...RULES},
+            {name: 'restricted_area', label: 'Restricted area', kind: 'zone_presence', params: {subject: 'person'}, colour: SLATE, ...RULES}],
+    // The gate camera has one restricted area: the marked bay behind the hazard tape (shares of the frame)
+    cams: [['gate', 'Gate · worker zone', 'media/gate.mp4', {restricted_area: [[0.0, 0.36], [0.06, 0.31], [0.51, 0.47], [0.21, 1.0], [0.0, 1.0]]}], ['hall', 'Entry hall', 'media/hall.mp4'], ['corridor', 'Corridor', 'media/corridor.mp4'], ['photos', 'Test photos · labelled', 'media/photos.mp4']] },
   wildlife: { title: 'Wildlife cameras', size: 512, step: 1 / 3, subject: ['animal', 'animals'], event: 'sighting', classes: ['buffalo', 'elephant', 'rhino', 'zebra'],
     models: { standard: {file: 'weights/wildlife.onnx', name: 'wildlife v1, full precision', short: 'wildlife v1', conf: [0.35, 0.35, 0.35, 0.35], score: '96.8% mAP@50 on 216 test photos', mb: 10} },
     model: 'standard', verify: false,
@@ -124,11 +126,11 @@ const sessions = {};
 
 function resetSystem(S) {
   S.events = []; S.times = []; S.rr = 0; S.checked = 0; S.rejected = 0;
-  for (const c of S.cams) { c.tracker = new P2E.Tracker(0.1, 4, 1); c.rules = new P2E.Rules(S); c.tracks = []; c.dets = []; c.alertUntil = new Map(); c.events = 0; c.t = 0; c.vclock = 0; }
+  for (const c of S.cams) { c.tracker = new P2E.Tracker(0.1, 4, 1); c.rules = new P2E.Rules(S, c.zones); c.tracks = []; c.dets = []; c.alertUntil = new Map(); c.events = 0; c.t = 0; c.vclock = 0; }
 }
 for (const [key, S] of Object.entries(SYSTEMS)) {
   S.key = key;
-  S.cams = S.cams.map(([id, name, src]) => ({id, name, src}));
+  S.cams = S.cams.map(([id, name, src, zones]) => ({id, name, src, zones: zones || {}}));
   resetSystem(S);
 }
 const M = S => S.models[S.model];
@@ -251,7 +253,7 @@ async function step() {
   const tracked = c.tracker.update(dets.filter(d => subjects.has(d.cls)));
   c.tracks = tracked.concat(dets.filter(d => !subjects.has(d.cls)).map(d => ({id: -1, cls: d.cls, box: d.box, score: d.score})));
   c.dets = dets; c.vt = c.t;
-  for (const cand of c.rules.update(c.tracks, now)) {
+  for (const cand of c.rules.update(c.tracks, now, [vw, vh])) {
     if (S.verify && !(await secondLook(S, c, cand))) { c.rules.reject(cand, now); continue; }
     raise(S, c, cand, vw, vh, now);
   }
@@ -266,7 +268,13 @@ async function secondLook(S, c, cand) {
   const others = cand.rule.kind == 'proximity' ? c.tracks.filter(t => S.classes[t.cls] == cand.rule.params.other).map(t => t.box) : [];
   const region = P2E.cropRegion(cand.track.box, others, snapC.width, snapC.height, 0.25);
   const {dets} = await detect(S, snapC, region, S.classes.map(() => 0.15));
-  const still = P2E.violates(cand.rule, S.classes, cand.track, dets.concat([cand.track]));
+  const wh = [snapC.width, snapC.height];
+  let still;
+  if (cand.rule.kind == 'zone_presence') { // the crop must show the person again, at the main threshold, feet still in the zone
+    const same = dets.filter(d => d.cls == cand.track.cls && d.score >= M(S).conf[d.cls]);
+    const best = same.map(d => [P2E.iou(d.box, cand.track.box), d]).sort((a, b) => b[0] - a[0])[0];
+    still = !!best && best[0] >= 0.3 && P2E.violates(cand.rule, S.classes, best[1], dets, wh);
+  } else still = P2E.violates(cand.rule, S.classes, cand.track, dets.concat([cand.track]), wh);
   if (!still) S.rejected++;
   return still;
 }
@@ -275,6 +283,9 @@ function raise(S, c, cand, vw, vh, now) {
   c.alertUntil.set(t.id, {rules: prev && prev.until >= now ? [...new Set(prev.rules.concat(cand.rule.name))] : [cand.rule.name], until: now + 3000});
   const snap = document.createElement('canvas'); snap.width = 480; snap.height = Math.round(480 * vh / vw);
   const g = snap.getContext('2d'), k = 480 / vw; g.drawImage(snapC, 0, 0, snap.width, snap.height);
+  for (const r of c.rules.rules) { const z = r.params.polygon; if (!z) continue; // the zone on the snapshot too
+    g.beginPath(); z.forEach(([x, y], i) => i ? g.lineTo(x * snap.width, y * snap.height) : g.moveTo(x * snap.width, y * snap.height)); g.closePath();
+    if (r.kind == 'zone_presence') { g.fillStyle = 'rgba(229,72,77,0.18)'; g.fill(); } g.strokeStyle = r.kind == 'zone_presence' ? RED : SAND; g.lineWidth = 2; g.stroke(); }
   const colour = S.key == 'safety' ? RED : CLASS_COLOURS[t.cls % 4];
   const b = t.box.map(x => x * k); g.lineWidth = 3; g.strokeStyle = colour; g.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
   label(g, cand.rule.label.toUpperCase(), b[0], b[1], colour, S.key == 'safety' ? '#fff' : CHAR, 1);
@@ -292,6 +303,12 @@ function label(g, text, x, y, bg, fg, k) {
 function draw(S, c, vw, vh, now) {
   const cv = c.canvas; if (cv.width != vw) { cv.width = vw; cv.height = vh; }
   const g = cv.getContext('2d'), k = Math.max(1, vw / 640); g.drawImage(snapC, 0, 0, vw, vh);
+  for (const r of c.rules.rules) { const z = r.params.polygon; if (!z) continue; // zones under the detections
+    const restricted = r.kind == 'zone_presence';
+    g.beginPath(); z.forEach(([x, y], i) => i ? g.lineTo(x * vw, y * vh) : g.moveTo(x * vw, y * vh)); g.closePath();
+    if (restricted) { g.fillStyle = 'rgba(229,72,77,0.18)'; g.fill(); }
+    g.strokeStyle = restricted ? RED : SAND; g.lineWidth = (restricted ? 3 : 2) * k; g.stroke();
+    const top = z.reduce((a, b) => b[1] < a[1] ? b : a); label(g, r.label.toUpperCase(), top[0] * vw, top[1] * vh + 24 * k, restricted ? RED : SAND, restricted ? '#fff' : CHAR, k); }
   const names = S.classes;
   let alerting = false, subjects = 0;
   const order = c.tracks.slice().sort((a, b) => (names[a.cls] == 'person') - (names[b.cls] == 'person'));

@@ -31,8 +31,9 @@ AMBER = (224, 163, 58)
 PLUM = (190, 150, 200)
 SLATE = (140, 170, 200)
 SAND = (214, 178, 130)
-RULE_COLOURS = {"no_helmet": RED, "no_vest": AMBER, "person_near_forklift": PLUM}
-RULE_NAMES = {"no_helmet": "No hard hat", "no_vest": "No vest", "person_near_forklift": "Near forklift"}
+RULE_COLOURS = {"no_helmet": RED, "no_vest": AMBER, "person_near_forklift": PLUM, "restricted_area": SLATE}
+RULE_NAMES = {"no_helmet": "No hard hat", "no_vest": "No vest", "person_near_forklift": "Near forklift",
+              "restricted_area": "Restricted area"}
 PALETTE = [AMBER, PLUM, SLATE, SAND]  # rules of other systems, in spec order
 
 

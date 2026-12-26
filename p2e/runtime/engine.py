@@ -25,7 +25,7 @@ import yaml
 from p2e.config import DetectorSpec, RuleSpec, load_spec
 from p2e.runtime.alerts import AlertSink
 from p2e.runtime.detector import Detector, filter_by_class
-from p2e.runtime.overlay import draw
+from p2e.runtime.overlay import draw, draw_zones
 from p2e.runtime.motion import MotionGate
 from p2e.runtime.rules import RuleEngine, check_polygon
 from p2e.runtime.streams import CameraStream
@@ -67,6 +67,9 @@ class SiteConfig:
     # clips: 2 s caught one more person but tripled false alarms on compliant workers, so the default waits 30 s.
     retry_after_reject_s: float = 30.0
     timezone: str = ""  # clock and alert times on the dashboard, e.g. Asia/Karachi; empty = P2E_TZ or UTC
+    # Zones drawn in the dashboard are saved here and win over the site file. Empty = <alerts_dir>/zones.yaml;
+    # a site file sets it to <site name>.zones.yaml next to itself.
+    zones_file: str = ""
 
     @staticmethod
     def load(path: str | Path) -> "SiteConfig":
@@ -80,6 +83,7 @@ class SiteConfig:
             if raw["model"] == "accurate" or find(str(raw["model"])) is not None:
                 raw["spec"] = raw["model"]  # bundled and registry models bring their own spec
         raw["spec"], raw["model"] = resolve(raw.get("spec"), "spec"), resolve(raw.get("model"), "model")
+        raw.setdefault("zones_file", str(base / f"{Path(path).stem}.zones.yaml"))
         cfg = SiteConfig(cameras=cams, **raw)
         for attr in ("spec", "model"):
             p = Path(getattr(cfg, attr))
@@ -114,11 +118,20 @@ def model_label(model: str | Path) -> str:
     return p.name
 
 
+def camera_rules(cam: CameraConfig, spec: DetectorSpec) -> list[RuleSpec]:
+    """The spec rules this camera runs. With no `rules` list a camera runs every rule, except restricted-area
+    (zone_presence) rules it has no zone for: those stay off until a zone is drawn."""
+    if cam.rules is not None:
+        return [r for r in spec.rules if r.name in cam.rules]
+    return [r for r in spec.rules
+            if r.kind != "zone_presence" or r.name in cam.zones or r.params.get("polygon")]
+
+
 def check_cameras(cameras: list[CameraConfig], spec: DetectorSpec) -> None:
     """Stop at startup on a camera config that would silently do the wrong thing.
 
-    Every rule a camera lists must exist, every zone must belong to a rule the camera runs and be a valid
-    polygon, and every zone_presence rule the camera runs must have a zone.
+    Every rule a camera lists must exist, every zone must belong to a rule the camera can run and be a valid
+    polygon, and every zone_presence rule a camera lists must have a zone.
     """
     names = [r.name for r in spec.rules]
     for cam in cameras:
@@ -127,16 +140,26 @@ def check_cameras(cameras: list[CameraConfig], spec: DetectorSpec) -> None:
             if unknown:
                 raise ValueError(f"Camera {cam.id!r}: unknown rule(s) {', '.join(unknown)}; "
                                  f"the spec has {', '.join(names) or 'no rules'}")
-        running = [r for r in spec.rules if cam.rules is None or r.name in cam.rules]
+        allowed = names if cam.rules is None else list(cam.rules)
         for name, poly in cam.zones.items():
-            if name not in [r.name for r in running]:
+            if name not in allowed:
                 raise ValueError(f"Camera {cam.id!r}: zone {name!r} is not a rule this camera runs "
-                                 f"({', '.join(r.name for r in running) or 'none'})")
+                                 f"({', '.join(allowed) or 'none'})")
             cam.zones[name] = check_polygon(poly, f"Camera {cam.id!r}, zone {name!r}")
-        for r in running:
+        for r in camera_rules(cam, spec):
             if r.kind == "zone_presence" and r.name not in cam.zones and not r.params.get("polygon"):
                 raise ValueError(f"Camera {cam.id!r}: rule {r.name!r} is zone_presence and needs a zone. Add "
                                  f"zones: {{{r.name}: [[x, y], ...]}} to the camera, or leave the rule out of its rules list")
+
+
+def load_zones_file(path: str | Path) -> dict[str, dict[str, list[list[float]]]]:
+    p = Path(path)
+    if not p.is_file():
+        return {}
+    raw = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    if not isinstance(raw, dict):
+        raise ValueError(f"{p}: expected camera id -> {{rule: polygon}}")
+    return {str(k): dict(v or {}) for k, v in raw.items()}
 
 
 class CameraState:
@@ -145,12 +168,9 @@ class CameraState:
         self.stream = CameraStream(cam.id, cam.source)
         self.gate = MotionGate(keepalive_s=cfg.motion_keepalive_s) if cfg.motion else None
         self.tracker = IouTracker()
-        rules: list[RuleSpec] = [dataclasses.replace(r, params=dict(r.params)) for r in spec.rules
-                                 if cam.rules is None or r.name in cam.rules]
-        for r in rules:
-            if r.name in cam.zones:
-                r.params = {**r.params, "polygon": cam.zones[r.name]}
-        self.rules = RuleEngine(spec, rules, min_subject_height=cfg.min_subject_height)
+        self.spec = spec
+        self.min_subject_height = cfg.min_subject_height
+        rules = self._build_rules()
         self.last_slot = 0.0
         self.analysed = 0
         self.skipped_motion = 0
@@ -166,6 +186,28 @@ class CameraState:
         self.objects_now = 0  # tracked subjects of any rule (people on a site, animals at a waterhole)
         self.subject_classes = {spec.index(r.params.get("subject", "person")) for r in rules
                                 if r.params.get("subject", "person") in spec.class_names}
+
+    def _build_rules(self) -> list[RuleSpec]:
+        rules = [dataclasses.replace(r, params=dict(r.params)) for r in camera_rules(self.cfg, self.spec)]
+        for r in rules:
+            if r.name in self.cfg.zones:
+                r.params = {**r.params, "polygon": self.cfg.zones[r.name]}
+        self.rules = RuleEngine(self.spec, rules, min_subject_height=self.min_subject_height)
+        self.zone_overlay = [(str(r.params.get("label") or r.name.replace("_", " ")).upper(), r.params["polygon"],
+                              r.kind == "zone_presence") for r in rules if r.params.get("polygon")]
+        return rules
+
+    def set_zone(self, rule: str, polygon: list[list[float]] | None) -> None:
+        """Add, replace or (with None) remove this camera's zone for a rule, effective from the next frame."""
+        zones = dict(self.cfg.zones)
+        if polygon is None:
+            zones.pop(rule, None)
+        else:
+            zones[rule] = polygon
+        trial = dataclasses.replace(self.cfg, zones=zones)
+        check_cameras([trial], self.spec)  # raises ValueError and changes nothing on a bad zone
+        self.cfg.zones = trial.zones
+        self._build_rules()
 
     def snapshot(self) -> dict[str, Any]:
         lat = np.array(self.latency_ms) if self.latency_ms else np.array([0.0])
@@ -190,6 +232,11 @@ class Engine:
         self.detector = detector or Detector(cfg.model, imgsz=cfg.imgsz, conf=min(self.thresholds))
         self.verifier = CropVerifier(self.detector, self.spec, crop_imgsz=cfg.verify_imgsz,
                                      subject_conf=self.thresholds) if cfg.verify else None
+        self.zones_path = Path(cfg.zones_file or Path(cfg.alerts_dir) / "zones.yaml")
+        saved = load_zones_file(self.zones_path)
+        for cam in cfg.cameras:
+            if cam.id in saved:
+                cam.zones = {**cam.zones, **saved[cam.id]}
         check_cameras(cfg.cameras, self.spec)
         self.sink = AlertSink(cfg.alerts_dir, cfg.webhook_url, shadow=cfg.shadow)
         self.cameras = {c.id: CameraState(c, self.spec, cfg) for c in cfg.cameras}
@@ -198,6 +245,18 @@ class Engine:
         self.inference_ms: deque = deque(maxlen=500)
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
+
+    def set_zone(self, cam_id: str, rule: str, polygon: list[list[float]] | None) -> dict[str, Any]:
+        """Change one camera's zone live and save every camera's zones to the zones file."""
+        cam = self.cameras[cam_id]
+        cam.set_zone(rule, polygon)
+        data = {c.cfg.id: c.cfg.zones for c in self.cameras.values() if c.cfg.zones}
+        self.zones_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.zones_path.with_suffix(".tmp")
+        tmp.write_text("# Zones per camera, saved from the dashboard. Shares of the frame, 0 to 1.\n"
+                       + yaml.safe_dump(data, sort_keys=True), encoding="utf-8")
+        tmp.replace(self.zones_path)
+        return {"camera": cam_id, "zones": cam.cfg.zones, "saved_to": str(self.zones_path)}
 
     def switch_model(self, choice: str) -> dict[str, Any]:
         """Swap the detector at runtime: 'builtin' (YOLO26s), 'accurate' (YOLO26m), a registry model
@@ -299,12 +358,13 @@ class Engine:
                     text, colour, fg = snapshot_style(cand.rule, cand.track.cls)
                     self.sink.emit(cam.cfg.id, cand.rule.name, cand.track.track_id, cand.track.box,
                                    cand.track.score, pkt.frame, verified=self.verifier is not None,
-                                   text=text, colour=colour, fg=fg)
+                                   text=text, colour=colour, fg=fg, zones=cam.zone_overlay)
             if self.cfg.live_view:
                 now = time.monotonic()
                 cam.alert_until = {k: v for k, v in cam.alert_until.items() if v[1] >= now}
-                view = draw(pkt.frame.copy(), self.spec.class_names, tracks,
-                            {k: v[0] for k, v in cam.alert_until.items()}, self.cfg.min_subject_height)
+                view = draw(draw_zones(pkt.frame.copy(), cam.zone_overlay), self.spec.class_names, tracks,
+                            {k: v[0] for k, v in cam.alert_until.items()}, self.cfg.min_subject_height,
+                            gear=any(r.kind == "missing_item" for r in cam.rules.rules))
                 cam.live_frame = view
                 cam.people_now = sum(1 for t in tracks if self.spec.class_names[t.cls] == "person")
                 cam.objects_now = sum(1 for t in tracks if t.cls in cam.subject_classes)

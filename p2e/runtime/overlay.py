@@ -9,7 +9,8 @@ import numpy as np
 CREAM, RED, SAND, GREY, CHARCOAL = (216, 234, 242), (77, 72, 229), (130, 178, 212), (170, 178, 186), (28, 27, 25)
 AMBER = (58, 163, 224)  # gear not seen yet, rule still checking (no alert until it holds and passes the second look)
 CLASS_COLOURS = [(130, 178, 212), (216, 234, 242), (200, 150, 190), (58, 163, 224)]  # BGR: sand, cream, plum, amber
-RULE_TEXT = {"no_helmet": "NO HARD HAT", "no_vest": "NO VEST", "person_near_forklift": "NEAR FORKLIFT"}
+RULE_TEXT = {"no_helmet": "NO HARD HAT", "no_vest": "NO VEST", "person_near_forklift": "NEAR FORKLIFT",
+             "restricted_area": "RESTRICTED AREA"}
 FONT = cv2.FONT_HERSHEY_SIMPLEX
 
 
@@ -24,9 +25,10 @@ def label(img: np.ndarray, text: str, x: int, y: int, color, k: float = 1.0, fg=
 
 
 def draw(img: np.ndarray, class_names: list[str], tracks, alerting: dict[int, str],
-         min_height: float = 0.0) -> np.ndarray:
+         min_height: float = 0.0, gear: bool = True) -> np.ndarray:
     """`alerting` maps a person's track id to the rule(s) currently alerting for it. People shorter than
-    `min_height` of the frame are drawn in grey as too far to judge."""
+    `min_height` of the frame are drawn in grey as too far to judge. With `gear` False (a camera without
+    hard hat or vest rules) people are just boxed, not marked OK or CHECKING."""
     k = max(1.0, img.shape[1] / 640)
     lw = max(2, int(round(2 * k)))
     from p2e.runtime.rules import has_item
@@ -41,13 +43,13 @@ def draw(img: np.ndarray, class_names: list[str], tracks, alerting: dict[int, st
                 cv2.rectangle(img, (x1, y1), (x2, y2), GREY, max(1, lw // 2))
                 label(img, "TOO FAR", x1, y1 - 2, GREY, k)
                 continue
-            missing = not (has_item(t.box, helmets, "top", 0.2) and has_item(t.box, vests, "torso", 0.2))
+            missing = gear and not (has_item(t.box, helmets, "top", 0.2) and has_item(t.box, vests, "torso", 0.2))
             color = RED if bad else AMBER if missing else CREAM
             cv2.rectangle(img, (x1, y1), (x2, y2), color, lw)
             if bad:
                 text = " + ".join(RULE_TEXT.get(r.strip(), r.strip().replace("_", " ").upper()) for r in bad.split("+"))
             else:
-                text = "CHECKING" if missing else "OK"
+                text = "CHECKING" if missing else "OK" if gear else "PERSON"
             label(img, text, x1, y1 - 2, color, k, fg=(255, 255, 255) if bad else CHARCOAL)
         elif name in ("helmet", "vest"):
             cv2.rectangle(img, (x1, y1), (x2, y2), SAND, max(1, lw // 2))
@@ -58,6 +60,31 @@ def draw(img: np.ndarray, class_names: list[str], tracks, alerting: dict[int, st
             color = CLASS_COLOURS[t.cls % len(CLASS_COLOURS)]
             cv2.rectangle(img, (x1, y1), (x2, y2), color, lw + (1 if alerting.get(t.track_id) else 0))
             label(img, name.upper(), x1, y1 - 2, color, k, fg=CHARCOAL)
+    return img
+
+
+def draw_zones(img: np.ndarray, zones: list[tuple[str, list[list[float]], bool]]) -> np.ndarray:
+    """Draw each zone (label, polygon in shares of the frame, restricted?) under the detections.
+
+    A restricted area (zone_presence) is red with a light fill; a zone that only limits another rule is a thin
+    sand outline."""
+    if not zones:
+        return img
+    h, w = img.shape[:2]
+    k = max(1.0, w / 640)
+    fill = img.copy()
+    for _, poly, restricted in zones:
+        pts = np.array([[int(round(x * (w - 1))), int(round(y * (h - 1)))] for x, y in poly], np.int32)
+        if restricted:
+            cv2.fillPoly(fill, [pts], RED)
+    cv2.addWeighted(fill, 0.18, img, 0.82, 0, dst=img)
+    for text, poly, restricted in zones:
+        pts = np.array([[int(round(x * (w - 1))), int(round(y * (h - 1)))] for x, y in poly], np.int32)
+        cv2.polylines(img, [pts], True, RED if restricted else SAND, max(2, int(round((3 if restricted else 2) * k))),
+                      cv2.LINE_AA)
+        top = pts[np.argmin(pts[:, 1])]
+        label(img, text, int(top[0]), int(top[1]) + int(26 * k), RED if restricted else SAND, k,
+              fg=(255, 255, 255) if restricted else CHARCOAL)
     return img
 
 

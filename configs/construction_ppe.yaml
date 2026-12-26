@@ -36,3 +36,6 @@ rules:
   - name: person_near_forklift
     kind: proximity
     params: {subject: person, other: forklift, max_gap_heights: 0.5, skip_inside: 0.6}
+  - name: restricted_area
+    kind: zone_presence   # off until a camera has a zone for it; draw one in Settings or add it to the site file
+    params: {subject: person}

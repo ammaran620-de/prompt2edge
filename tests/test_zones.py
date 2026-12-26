@@ -147,11 +147,21 @@ def test_bad_polygon_in_spec_stops_loading(tmp_path):
         load_spec(spec_with_zone_rule(tmp_path, polygon=[[0.1, 0.1], [0.2, 0.2]]))
 
 
-def test_zone_presence_without_zone_stops_startup(tmp_path):
+def test_zone_presence_listed_without_zone_stops_startup(tmp_path):
     cfg = SiteConfig(spec=spec_with_zone_rule(tmp_path), model="fake", alerts_dir=str(tmp_path / "a"),
-                     cameras=[CameraConfig(id="dock-03", source="x.mp4")])
+                     cameras=[CameraConfig(id="dock-03", source="x.mp4", rules=["no_vest", "keep_out"])])
     with pytest.raises(ValueError, match="Camera 'dock-03': rule 'keep_out' is zone_presence and needs a zone"):
         Engine(cfg, detector=lambda frames, **kw: [Detections.empty() for _ in frames])
+
+
+def test_zone_presence_stays_off_without_zone_when_rules_not_listed(tmp_path):
+    """A camera that runs all rules only turns a restricted-area rule on once it has a zone for it."""
+    spec = load_spec(spec_with_zone_rule(tmp_path))
+    cfg = SiteConfig(spec=SPEC, model="fake", cameras=[])
+    off = CameraState(CameraConfig(id="gate", source="x.mp4"), spec, cfg)
+    assert "keep_out" not in [r.name for r in off.rules.rules]
+    on = CameraState(CameraConfig(id="dock", source="x.mp4", zones={"keep_out": ZONE}), spec, cfg)
+    assert "keep_out" in [r.name for r in on.rules.rules]
 
 
 def test_zone_presence_with_zone_starts(tmp_path):
@@ -249,3 +259,123 @@ def test_second_look_ignores_other_classes_and_far_people(spec):
     subject = person_at(spec, 250)
     far = subject.box + np.array([0, -200, 0, -200], np.float32)  # another person above, no overlap
     assert second_look(spec, subject, [(subject.box, "helmet", 0.9), (far, "person", 0.9)]) is False
+
+
+# -- restricted area: drawing, dashboard editing ----------------------------------------------------
+
+def test_builtin_spec_has_restricted_area_rule():
+    from p2e.assets import resolve
+    for ref in ("builtin", "accurate"):
+        rules = {r.name: r for r in load_spec(resolve(ref, "spec")).rules}
+        assert rules["restricted_area"].kind == "zone_presence"
+
+
+def test_zones_are_drawn_on_live_view_and_snapshot(tmp_path):
+    from p2e.runtime.alerts import AlertSink
+    from p2e.runtime.overlay import draw_zones
+    import cv2
+    img = np.zeros((360, 640, 3), np.uint8)
+    zones = [("RESTRICTED AREA", ZONE, True)]
+    out = draw_zones(img.copy(), zones)
+    assert out[300, 100].sum() > 0 and out[300, 500].sum() == 0  # filled inside the left half only
+    sink = AlertSink(tmp_path / "alerts")
+    a = sink.emit("cam", "restricted_area", 1, np.array([50, 100, 120, 300], np.float32), 0.9, img, True, zones=zones)
+    snap = cv2.imread(str(tmp_path / "alerts" / "snapshots" / a.snapshot))
+    assert snap[300, 250].sum() > 0 and snap[300, 500].sum() < 30
+
+
+def make_service(tmp_path):
+    from fastapi.testclient import TestClient
+    from p2e import service
+    cfg = SiteConfig(spec=SPEC, model="fake", alerts_dir=str(tmp_path / "alerts"),
+                     cameras=[CameraConfig(id="dock", source=str(tmp_path / "none.mp4"))])
+    eng = Engine(cfg, detector=lambda frames, **kw: [Detections.empty() for _ in frames])
+    service.detach_all()
+    service.attach(eng)
+    return eng, TestClient(service.app), service
+
+
+def test_dashboard_saves_a_zone_and_a_restart_keeps_it(tmp_path, monkeypatch):
+    monkeypatch.delenv("P2E_READONLY", raising=False)
+    monkeypatch.delenv("P2E_TOKEN", raising=False)
+    eng, client, service = make_service(tmp_path)
+    try:
+        cam = client.get("/settings").json()["cameras"][0]
+        restricted = next(r for r in cam["zone_rules"] if r["name"] == "restricted_area")
+        assert restricted["running"] is False  # off until it has a zone
+        r = client.put("/cameras/dock/zones/restricted_area", json={"polygon": ZONE})
+        assert r.status_code == 200, r.text
+        assert "restricted_area" in [x.name for x in eng.cameras["dock"].rules.rules]  # live, no restart
+        assert eng.cameras["dock"].zone_overlay[0][2] is True
+        saved = yaml.safe_load((tmp_path / "alerts" / "zones.yaml").read_text())
+        assert saved == {"dock": {"restricted_area": ZONE}}
+        again, _, _ = make_service(tmp_path)  # a restart reads the saved zone
+        assert again.cameras["dock"].cfg.zones["restricted_area"] == ZONE
+        service.detach_all()
+        service.attach(eng)
+        assert client.put("/cameras/dock/zones/restricted_area", json={"polygon": [[0.1, 0.1], [2, 2], [0, 1]]}).status_code == 400
+        assert client.put("/cameras/dock/zones/no_such_rule", json={"polygon": ZONE}).status_code == 400
+        assert client.put("/cameras/nope/zones/restricted_area", json={"polygon": ZONE}).status_code == 404
+        assert client.delete("/cameras/dock/zones/restricted_area").status_code == 200
+        assert "restricted_area" not in [x.name for x in eng.cameras["dock"].rules.rules]
+    finally:
+        service.detach_all()
+
+
+def test_zone_editing_respects_readonly_and_token(tmp_path, monkeypatch):
+    eng, client, service = make_service(tmp_path)
+    try:
+        monkeypatch.setenv("P2E_READONLY", "1")
+        assert client.get("/settings").json()["readonly"] is True
+        assert client.put("/cameras/dock/zones/restricted_area", json={"polygon": ZONE}).status_code == 403
+        assert client.delete("/cameras/dock/zones/restricted_area").status_code == 403
+        assert eng.cameras["dock"].cfg.zones == {}
+        monkeypatch.delenv("P2E_READONLY")
+        monkeypatch.setenv("P2E_TOKEN", "s3cret")
+        assert client.put("/cameras/dock/zones/restricted_area", json={"polygon": ZONE}).status_code == 401
+        ok = client.put("/cameras/dock/zones/restricted_area", json={"polygon": ZONE},
+                        headers={"Authorization": "Bearer s3cret"})
+        assert ok.status_code == 200
+    finally:
+        service.detach_all()
+
+
+def test_site_file_zones_file_sits_next_to_it(tmp_path):
+    site = tmp_path / "yard.yaml"
+    site.write_text("spec: builtin\nmodel: builtin\ncameras:\n  - id: c1\n    source: x.mp4\n", encoding="utf-8")
+    assert SiteConfig.load(site).zones_file == str(tmp_path / "yard.zones.yaml")
+
+
+def test_restricted_area_end_to_end(tmp_path):
+    """A person walking into the zone raises one alert with a snapshot; a person who stays outside raises none."""
+    import cv2
+    from p2e.runtime.alerts import AlertSink
+    spec = load_spec(SPEC)
+    cfg = SiteConfig(spec=SPEC, model="fake", cameras=[])
+    cam = CameraConfig(id="dock", source="x.mp4", rules=["restricted_area"], zones={"restricted_area": ZONE})
+    check_cameras([cam], spec)
+    state = CameraState(cam, spec, cfg)
+    sink = AlertSink(tmp_path / "alerts")
+    frame = np.zeros((WH[1], WH[0], 3), np.uint8)
+    walker, stayer = [], []
+    for i in range(30):
+        walker.append(Track(1, 0, np.array([900 - 25 * i, 400, 960 - 25 * i, 600], np.float32), 0.9))
+        stayer.append(Track(2, 0, np.array([800, 300, 860, 500], np.float32), 0.9))
+    fired = []
+    for i in range(30):
+        for cand in state.rules.update([walker[i], stayer[i]], WH, now=i * 0.2):
+            a = sink.emit("dock", cand.rule.name, cand.track.track_id, cand.track.box, 0.9, frame, True,
+                          zones=state.zone_overlay)
+            fired.append((cand.track.track_id, a))
+    assert [f[0] for f in fired] == [1]
+    assert cv2.imread(str(tmp_path / "alerts" / "snapshots" / fired[0][1].snapshot)) is not None
+
+
+def test_zone_only_camera_does_not_mark_gear():
+    from p2e.runtime.overlay import draw
+    img = np.zeros((360, 640, 3), np.uint8)
+    person = Track(1, 0, np.array([100, 100, 160, 300], np.float32), 0.9)
+    with_gear = draw(img.copy(), ["person", "helmet", "vest", "forklift"], [person], {})
+    without = draw(img.copy(), ["person", "helmet", "vest", "forklift"], [person], {}, gear=False)
+    amber = np.array([58, 163, 224])
+    assert (with_gear == amber).all(-1).any() and not (without == amber).all(-1).any()

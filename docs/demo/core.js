@@ -96,8 +96,29 @@
     return Math.hypot(dx, dy);
   }
 
-  function violates(rule, names, subject, tracks) {
+  // Zones are polygons in shares of the frame. A point on the edge counts as inside, as on the server.
+  function pointInPolygon(x, y, poly) {
+    const eps = 1e-6, n = poly.length;
+    for (let i = 0; i < n; i++) {
+      const [x1, y1] = poly[i], [x2, y2] = poly[(i + 1) % n];
+      const cross = (x2 - x1) * (y - y1) - (y2 - y1) * (x - x1);
+      if (Math.abs(cross) <= eps * Math.max(1, Math.abs(x2 - x1) + Math.abs(y2 - y1)) &&
+          x >= Math.min(x1, x2) - eps && x <= Math.max(x1, x2) + eps && y >= Math.min(y1, y2) - eps && y <= Math.max(y1, y2) + eps) return true;
+    }
+    let inside = false;
+    for (let i = 0; i < n; i++) {
+      const [x1, y1] = poly[i], [x2, y2] = poly[(i + 1) % n];
+      if ((y1 > y) !== (y2 > y) && x < (x2 - x1) * (y - y1) / ((y2 - y1) || 1e-9) + x1) inside = !inside;
+    }
+    return inside;
+  }
+  // A person stands at the bottom centre of their box
+  function inZone(box, poly, wh) { return pointInPolygon((box[0] + box[2]) / 2 / wh[0], box[3] / wh[1], poly); }
+
+  function violates(rule, names, subject, tracks, wh) {
     const p = rule.params || {}, idx = n => names.indexOf(n);
+    if (rule.kind === 'zone_presence') return !!(p.polygon && wh) && inZone(subject.box, p.polygon, wh);
+    if (p.polygon && wh && !inZone(subject.box, p.polygon, wh)) return false;
     if (rule.kind === 'missing_item') {
       const items = tracks.filter(t => t.cls === idx(p.item)).map(t => t.box);
       return !hasItem(subject.box, items, p.region || 'full', p.min_overlap ?? 0.3);
@@ -113,16 +134,22 @@
 
   // Debounced rules: a violation must hold in min_frames of the last window frames; one alert per subject per cooldown
   class Rules {
-    constructor(spec) { this.spec = spec; this.hist = new Map(); this.last = new Map(); }
-    update(tracks, now) {
+    // `zones` maps rule name -> polygon for this camera. A restricted-area rule (zone_presence) runs only where it
+    // has a zone; any other rule with a zone only judges people whose feet are inside it.
+    constructor(spec, zones) {
+      this.spec = spec; this.hist = new Map(); this.last = new Map(); zones = zones || {};
+      this.rules = spec.rules.filter(r => r.kind !== 'zone_presence' || zones[r.name])
+        .map(r => zones[r.name] ? Object.assign({}, r, {params: Object.assign({}, r.params, {polygon: zones[r.name]})}) : r);
+    }
+    update(tracks, now, wh) {
       const out = [], names = this.spec.classes;
-      for (const rule of this.spec.rules) {
+      for (const rule of this.rules) {
         const subj = names.indexOf((rule.params || {}).subject || 'person');
         for (const t of tracks) {
           if (t.cls !== subj) continue;
           const key = rule.name + '#' + t.id;
           const h = this.hist.get(key) || [];
-          h.push(violates(rule, names, t, tracks));
+          h.push(violates(rule, names, t, tracks, wh));
           while (h.length > (rule.window || 8)) h.shift();
           this.hist.set(key, h);
           const held = h.filter(Boolean).length;
@@ -139,7 +166,7 @@
       this.hist.set(key, []); this.last.set(key, now);
     }
     pending(track) { // rules still checking for this subject (shown amber, like the live view)
-      return this.spec.rules.some(r => { const h = this.hist.get(r.name + '#' + track.id); return h && h.length && h[h.length - 1]; });
+      return this.rules.some(r => { const h = this.hist.get(r.name + '#' + track.id); return h && h.length && h[h.length - 1]; });
     }
   }
 
@@ -154,6 +181,6 @@
     return { x: cx1, y: cy1, w: Math.max(1, cx2 - cx1), h: Math.max(1, cy2 - cy1) };
   }
 
-  const api = { letterbox, toInput, decode, toFrame, Tracker, Rules, violates, iou, cropRegion };
+  const api = { letterbox, toInput, decode, toFrame, Tracker, Rules, violates, iou, cropRegion, pointInPolygon, inZone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.P2E = api;
 })(typeof window !== 'undefined' ? window : globalThis);

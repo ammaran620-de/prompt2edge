@@ -1,0 +1,16 @@
+{
+  "video": "docs/demo/media/hall.mp4",
+  "zone": [[0.62, 0.45], [0.93, 0.42], [0.97, 0.55], [0.92, 0.78], [0.62, 0.78]],
+  "zone_meaning": "Floor in front of the right-hand window, drawn as a restricted area for this test",
+  "method": "Every half second of the clip was checked by eye with the zone drawn on the frame. A person enters when their feet (bottom centre) are inside the zone. Times are seconds of video, rounded to the half second.",
+  "checked_on": "2026-12-26",
+  "people": [
+    {"id": "P1", "who": "woman in black, walks to the right window", "enters": true, "in_zone": [4.0, 6.5]},
+    {"id": "P2", "who": "man in black t-shirt, walks to the left door", "enters": false},
+    {"id": "P3", "who": "woman in denim shirt, walks to the left door", "enters": false},
+    {"id": "P4", "who": "man in checked shirt, walks to the left door", "enters": false},
+    {"id": "P5", "who": "woman in black dress, walks to the right window", "enters": true, "in_zone": [31.5, 34.0]},
+    {"id": "P6", "who": "man in hat and white shirt, walks to the right window", "enters": true, "in_zone": [31.0, 33.5]},
+    {"id": "P7", "who": "man in white shirt and cap, walks to the left door", "enters": false}
+  ]
+}

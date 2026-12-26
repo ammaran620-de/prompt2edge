@@ -1,0 +1,15 @@
+# Restricted-area example: the bundled gate clip with the marked bay behind the hazard tape as a no-go zone.
+#   p2e serve --site configs/restricted_area.example.yaml
+# Anyone whose feet are inside the zone raises one "Restricted area" alert with a snapshot.
+spec: builtin
+model: builtin
+verify: true
+shadow: true
+alerts_dir: runs/restricted
+cameras:
+  - id: gate
+    name: Gate
+    source: ../docs/demo/media/gate.mp4
+    rules: [restricted_area]          # only this rule here; leave out to also run the PPE rules
+    zones:                            # shares of the frame (0 to 1); draw or change it in Settings > Cameras > Zones
+      restricted_area: [[0.0, 0.36], [0.06, 0.31], [0.51, 0.47], [0.21, 1.0], [0.0, 1.0]]
