@@ -142,7 +142,7 @@ Measured on a 4-core CPU with no GPU. Accuracy is on 200 held-out human-labelled
 | | Result |
 |---|---|
 | Detection accuracy, accurate model (YOLO26m INT8, `model: accurate`) | 92.0% mAP@50, 4 cameras per 4-core CPU, 21.5 MB (the full-precision copy in the browser demo: 91.7%) |
-| Detection accuracy, default model (YOLO26s INT8) | 89.8% mAP@50 (hard hat 87.8%, vest 92.7%, forklift 82.2%), 10.4 MB |
+| Detection accuracy, default model (YOLO26s INT8) | 90.1% mAP@50 (hard hat 87.4%, vest 93.7%, forklift 82.6%), 9.7 MB |
 | No-hard-hat alerts, default model | precision 88.1%, recall 76.0% |
 | No-vest alerts, default model | precision 85.2%, recall 71.1% |
 | Cameras per 4-core CPU, default model (5 fps target, 4.5 fps pass mark) | 8 with the motion gate, 8 with every frame analysed (11 Dec, before alert clips; 6 with clips on when rechecked 26 Dec, results/clips/capacity_with_clips.json) |

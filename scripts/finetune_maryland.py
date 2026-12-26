@@ -3,7 +3,8 @@
   build  Makes work/combined from links: training = the fixed Construction-PPE training images (human_ppe_v2) and
          the Maryland training videos; validation = the 80 Construction-PPE validation images and the 3 Maryland
          validation videos. The 200 test images are not part of it.
-  train  Fine-tunes from the rebuilt weights for at most 10 epochs and at most 1.8 hours (the owner's limit is 2 h).
+  train  Fine-tunes from the rebuilt weights for at most 10 epochs and at most 1.8 hours (the owner's limit is 2 h),
+         with a short, gentle warm-up so the starting weights are not thrown off in the first steps.
          Ultralytics keeps the epoch with the best validation score as best.pt.
 
     python scripts/finetune_maryland.py build --old work/human_ppe_v2 --new work/maryland_gear05 --out work/combined
@@ -46,8 +47,11 @@ def build(a) -> dict:
 
 def train(a) -> dict:
     from p2e.train import train_student
+    extra = {}
+    if a.gentle:  # second try: a smaller step size and a frozen backbone, so the old skills are kept
+        extra = {"optimizer": "AdamW", "lr0": 0.0002, "freeze": 10}
     return train_student(a.data, a.out, a.name, weights=a.weights, epochs=10, imgsz=640, batch=16, seed=0,
-                         device="cpu", time=1.8, close_mosaic=3)
+                         device="cpu", time=1.8, close_mosaic=3, warmup_epochs=1, warmup_bias_lr=0.001, **extra)
 
 
 def main(argv=None) -> int:
@@ -57,6 +61,7 @@ def main(argv=None) -> int:
     b.add_argument("--out", required=True)
     t = sub.add_parser("train"); t.add_argument("--data", required=True); t.add_argument("--weights", required=True)
     t.add_argument("--out", required=True); t.add_argument("--name", required=True)
+    t.add_argument("--gentle", action="store_true", help="AdamW at lr 0.0002 with the first 10 layers frozen")
     a = ap.parse_args(argv)
     print(json.dumps({"build": build, "train": train}[a.cmd](a), indent=1))
     return 0

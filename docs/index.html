@@ -90,7 +90,7 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 <section><div class=wrap>
 <h2>Two models in the box</h2>
 <p>Both are trained on the same human labels and use the same rules. Pick per site with one line in the config. The accurate model finds hard hats and vests more reliably, but on these test images its person-by-person alerts were not more precise, and it serves half as many cameras on the same CPU.</p>
-<div class=tw><table><thead><tr><th></th><th>Default: YOLO26s</th><th>Accurate: YOLO26m</th></tr></thead><tbody><tr><td>Detection accuracy (mAP@50)</td><td>89.8%</td><td>92.0%</td></tr><tr><td>Hard hat / vest AP50</td><td>87.8% / 92.7%</td><td>90.4% / 95.3%</td></tr><tr><td>Cameras per 4-core CPU at 5 fps</td><td>8</td><td>4</td></tr><tr><td>No-hard-hat alert precision</td><td>88%</td><td>86%</td></tr><tr><td>No-vest alert precision</td><td>85%</td><td>84%</td></tr><tr><td>Model file</td><td>10 MB</td><td>21 MB</td></tr><tr><td>Site config</td><td><code>model: builtin</code></td><td><code>model: accurate</code></td></tr></tbody></table></div>
+<div class=tw><table><thead><tr><th></th><th>Default: YOLO26s</th><th>Accurate: YOLO26m</th></tr></thead><tbody><tr><td>Detection accuracy (mAP@50)</td><td>90.1%</td><td>92.0%</td></tr><tr><td>Hard hat / vest AP50</td><td>87.4% / 93.7%</td><td>90.4% / 95.3%</td></tr><tr><td>Cameras per 4-core CPU at 5 fps</td><td>8</td><td>4</td></tr><tr><td>No-hard-hat alert precision</td><td>88%</td><td>86%</td></tr><tr><td>No-vest alert precision</td><td>85%</td><td>84%</td></tr><tr><td>Model file</td><td>10 MB</td><td>21 MB</td></tr><tr><td>Site config</td><td><code>model: builtin</code></td><td><code>model: accurate</code></td></tr></tbody></table></div>
 </div></section>
 
 <section><div class=wrap>
@@ -133,7 +133,7 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 <p>All numbers below come from scripts in the repo and the JSON files they write in <code>results/</code>. Test images are the 200 human-labelled validation images of the public Construction-PPE dataset; nothing was trained or tuned on them.</p>
 
 <h3>Detection accuracy</h3>
-<div class=tw><table><thead><tr><th>Model</th><th>mAP@50</th><th>mAP@50-95</th><th>AP50 person</th><th>AP50 helmet</th><th>AP50 vest</th><th>AP50 forklift</th><th>Size</th></tr></thead><tbody><tr><td>Accurate model: YOLO26m, OpenVINO INT8</td><td>92.0%</td><td>72.9%</td><td>97.7%</td><td>90.4%</td><td>95.3%</td><td>84.5%</td><td>21.5 MB</td></tr><tr><td>Same model, OpenVINO FP32</td><td>91.8%</td><td>73.5%</td><td>97.4%</td><td>89.7%</td><td>95.0%</td><td>84.8%</td><td>81.9 MB</td></tr><tr><td>Default model: YOLO26s, OpenVINO INT8</td><td>89.8%</td><td>70.8%</td><td>96.8%</td><td>87.8%</td><td>92.7%</td><td>82.2%</td><td>10.4 MB</td></tr><tr><td>Same model, OpenVINO FP32</td><td>89.7%</td><td>71.3%</td><td>96.8%</td><td>87.4%</td><td>92.8%</td><td>81.7%</td><td>38.3 MB</td></tr><tr><td>Same model, PyTorch FP32</td><td>89.8%</td><td>71.5%</td><td>96.7%</td><td>87.7%</td><td>92.8%</td><td>81.9%</td><td>–</td></tr></tbody></table></div>
+<div class=tw><table><thead><tr><th>Model</th><th>mAP@50</th><th>mAP@50-95</th><th>AP50 person</th><th>AP50 helmet</th><th>AP50 vest</th><th>AP50 forklift</th><th>Size</th></tr></thead><tbody><tr><td>Accurate model: YOLO26m, OpenVINO INT8</td><td>92.0%</td><td>72.9%</td><td>97.7%</td><td>90.4%</td><td>95.3%</td><td>84.5%</td><td>21.5 MB</td></tr><tr><td>Same model, OpenVINO FP32</td><td>91.8%</td><td>73.5%</td><td>97.4%</td><td>89.7%</td><td>95.0%</td><td>84.8%</td><td>81.9 MB</td></tr><tr><td>Default model: YOLO26s, OpenVINO INT8</td><td>90.1%</td><td>71.3%</td><td>96.8%</td><td>87.4%</td><td>93.7%</td><td>82.6%</td><td>9.7 MB</td></tr><tr><td>Same model, OpenVINO FP32</td><td>89.7%</td><td>71.3%</td><td>96.8%</td><td>87.4%</td><td>92.8%</td><td>81.7%</td><td>38.3 MB</td></tr><tr><td>Same model, PyTorch FP32</td><td>89.8%</td><td>71.5%</td><td>96.7%</td><td>87.7%</td><td>92.8%</td><td>81.9%</td><td>–</td></tr></tbody></table></div>
 
 <h3>Alerts, person by person</h3>
 <p>Each labelled person is a violator, compliant, or unknown (occluded; left out). The threshold for each class and the rule overlaps were tuned on 80 held-in training images only (default model: person 0.6, hard hat 0.35, vest 0.25; accurate model: person 0.6, hard hat 0.25, vest 0.2).</p>
@@ -161,7 +161,7 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 <li>Not tested on a GPU or Jetson. The models are standard YOLO26 and export to TensorRT, but that path was not measured.</li>
 <li>Ultralytics is AGPL-3.0, so this project is AGPL-3.0. Closed-source commercial use needs an Ultralytics licence.</li>
 </ul>
-<p class=muted>Measured on Intel(R) Xeon(R) Processor @ 2.10GHz · 4 logical cores · no GPU · OpenVINO 2026.5.1. Page built 26 Dec 2026 12:57 UTC from <code>results/*.json</code>.
+<p class=muted>Measured on Intel(R) Xeon(R) Processor @ 2.10GHz · 4 logical cores · no GPU · OpenVINO 2026.5.1. Page built 26 Dec 2026 20:57 UTC from <code>results/*.json</code>.
 Data: Ultralytics Construction-PPE (CC BY 4.0); Ultralytics African Wildlife (CC BY 4.0); Intel IoT DevKit sample videos (CC BY 4.0). Models: YOLO26s (default), YOLO26m (accurate) and YOLOE-26X (teacher), Ultralytics.</p>
 </div></section>
 </body></html>

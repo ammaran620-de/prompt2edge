@@ -69,7 +69,7 @@ def cmd_serve(a) -> None:
 
 SITE_TEMPLATE = """# Prompt2Edge site config. One site = one detector + its rules + a list of cameras.
 spec: builtin             # bundled PPE spec (classes, thresholds, rules); or a path to your own
-model: {model}           # builtin = YOLO26s (8 cameras per 4-core CPU, 89.8% mAP@50)
+model: {model}           # builtin = YOLO26s (8 cameras per 4-core CPU, 90.1% mAP@50)
                           # accurate = YOLO26m (4 cameras per 4-core CPU, 92.0% mAP@50); or a path to a model folder
 analysis_fps: 5           # analysed frames per second per camera
 motion: true              # skip the model on static scenes (with a keep-alive every 2 s)

@@ -284,7 +284,7 @@ def model_choices(eng: Engine) -> list[dict]:
     from p2e.registry import list_models
     ppe = eng.spec.class_names == ["person", "helmet", "vest", "forklift"]
     out = [{"key": "builtin", "title": "Default (YOLO26s)", "path": str(MODEL), "compatible": ppe,
-            "desc": "Bundled. 89.8% mAP@50 on 200 test images, 8 cameras per 4-core CPU"},
+            "desc": "Bundled. 90.1% mAP@50 on 200 test images, 8 cameras per 4-core CPU"},
            {"key": "accurate", "title": "Accurate (YOLO26m)", "path": str(MODEL_ACCURATE), "compatible": ppe,
             "desc": "Bundled. 92.0% mAP@50 on 200 test images, 4 cameras per 4-core CPU"}]
     here = Path(eng.cfg.model).resolve()

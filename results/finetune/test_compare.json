@@ -1,0 +1,69 @@
+{
+ "what": "Final check of the fine-tuned model: one run on the 200 test images, class by class, with 95% intervals.",
+ "test_images": 200,
+ "before": "installed default (YOLO26s INT8)",
+ "after": "fine-tuned with Maryland forklifts (INT8), /home/user/work/train/gentle_best.pt",
+ "ap50": {
+  "person": {
+   "before": 0.968,
+   "after": 0.9684,
+   "labelled": 481,
+   "change_interval_95": [
+    -0.0051,
+    0.0062
+   ],
+   "verdict": "within noise"
+  },
+  "helmet": {
+   "before": 0.878,
+   "after": 0.8739,
+   "labelled": 294,
+   "change_interval_95": [
+    -0.0125,
+    0.0027
+   ],
+   "verdict": "within noise"
+  },
+  "vest": {
+   "before": 0.9265,
+   "after": 0.9374,
+   "labelled": 340,
+   "change_interval_95": [
+    0.0,
+    0.0244
+   ],
+   "verdict": "better"
+  },
+  "forklift": {
+   "before": 0.8216,
+   "after": 0.8258,
+   "labelled": 73,
+   "change_interval_95": [
+    -0.0268,
+    0.0293
+   ],
+   "verdict": "within noise"
+  }
+ },
+ "map50": {
+  "before": 0.8985,
+  "after": 0.9014,
+  "change_interval_95": [
+   -0.0053,
+   0.0103
+  ],
+  "verdict": "within noise"
+ },
+ "map50_95": {
+  "before": 0.7081,
+  "after": 0.713
+ },
+ "cpu_ms_per_image_int8": {
+  "installed": 37.9,
+  "new": 35.6
+ },
+ "export_seconds": 41.1,
+ "new_model": "/home/user/work/train/gentle_best_int8_openvino_model/",
+ "clearly_worse": [],
+ "replace_by_rule": true
+}

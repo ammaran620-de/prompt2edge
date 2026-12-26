@@ -3,7 +3,10 @@
 The PyTorch file of the 89.8% model (YOLO26s, trained 12 Dec 2026) is not kept in the repo. Its full-precision ONNX
 copy is (docs/demo/weights/safety_fast.onnx), with every layer named. That copy has each batch norm folded into the
 convolution before it, so the rebuild puts the folded weights in the convolution and sets each batch norm to pass
-values through with the folded bias. The one-to-one head, which ONNX export leaves out, starts as a copy of the
+values through with the folded bias. That is exact for inference but not for training, where a batch norm uses the
+statistics of each batch. So `--calib` then measures, on training images, the mean and variance that reach each batch
+norm, and sets it to the same output with those statistics (scale = standard deviation, shift = folded bias + mean):
+exact in inference and close to it in training. The one-to-one head, which ONNX export leaves out, starts as a copy of the
 exported head. A check folds the rebuilt model again and compares it with the ONNX weights.
 
     python scripts/rebuild_weights.py --onnx docs/demo/weights/safety_fast.onnx --out work/rebuilt/default_rebuilt.pt
@@ -22,11 +25,50 @@ import torch
 from onnx import numpy_helper
 
 
+def calibrate(model, folder: str, n: int) -> dict:
+    """Record the input statistics of every batch norm with the network exactly as folded, then re-express each one."""
+    import cv2
+    from ultralytics.data.augment import LetterBox
+    bns = [m for m in model.modules() if isinstance(m, torch.nn.BatchNorm2d)]
+    sums = {id(m): [0.0, 0.0, 0] for m in bns}
+
+    def hook(mod, inp, _out):
+        x = inp[0].detach().double()
+        s = sums[id(mod)]
+        s[0] = s[0] + x.sum((0, 2, 3))
+        s[1] = s[1] + (x * x).sum((0, 2, 3))
+        s[2] += x.shape[0] * x.shape[2] * x.shape[3]
+
+    hs = [m.register_forward_hook(hook) for m in bns]
+    model.eval()
+    paths = sorted(Path(folder).glob("*.jpg"))[:n]
+    lb = LetterBox((640, 640), auto=False)
+    with torch.no_grad():
+        for i in range(0, len(paths), 16):
+            batch = [lb(image=cv2.imread(str(p)))[:, :, ::-1].transpose(2, 0, 1) / 255.0 for p in paths[i:i + 16]]
+            model(torch.from_numpy(np.ascontiguousarray(np.stack(batch))).float())
+    for h in hs:
+        h.remove()
+    for m in bns:
+        s0, s1, k = sums[id(m)]
+        mean = (s0 / k).float()
+        var = (s1 / k).float() - mean * mean
+        var = var.clamp(min=1e-6)
+        bias = m.bias.data.clone()
+        m.running_mean.copy_(mean)
+        m.running_var.copy_(var)
+        m.weight.data.copy_(torch.sqrt(var + m.eps))
+        m.bias.data.copy_(bias + mean)
+    return {"images": len(paths), "batch_norms": len(bns)}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--onnx", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--cfg", default="yolo26s.yaml")
+    ap.add_argument("--calib", help="folder of training images for the batch norm statistics")
+    ap.add_argument("--calib-images", type=int, default=256)
     a = ap.parse_args(argv)
     from ultralytics.nn.tasks import DetectionModel
     m = onnx.load(a.onnx)
@@ -60,6 +102,7 @@ def main(argv=None) -> int:
     model.load_state_dict({**sd, **new}, strict=True)
     model.names = names
     model.args = {"imgsz": 640, "task": "detect"}
+    calib = calibrate(model, a.calib, a.calib_images) if a.calib else None
     # check: fold again and compare with the ONNX weights
     check = copy.deepcopy(model).eval().fuse(verbose=False).state_dict()
     diff = max(float((check[k] - W[k]).abs().max()) for k in W)
@@ -69,7 +112,7 @@ def main(argv=None) -> int:
                 "train_args": {"imgsz": 640, "data": "rebuilt"}}, out)
     rep = {"onnx": a.onnx, "layers_from_onnx": len(W), "batch_norm_unfolded": folded, "copied_as_is": direct,
            "left_at_start_values": missing[:20], "left_count": len(missing), "max_abs_difference_after_refold": diff,
-           "names": names, "out": str(out)}
+           "names": names, "calibration": calib, "out": str(out)}
     print(json.dumps(rep, indent=1))
     return 0
 

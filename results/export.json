@@ -186,7 +186,7 @@
           "ap50_95": 0.5754
         }
       },
-      "model": "edge_human openvino_int8",
+      "model": "edge_human openvino_int8 before maryland",
       "images": 200,
       "ms_per_image": 35.7,
       "export_seconds": 29.0,
@@ -384,6 +384,35 @@
       "export_seconds": 31.8,
       "size_mb": 21.46,
       "path": "/root/work/train/edge_human_m/weights/best_int8_openvino_model/"
+    },
+    {
+      "map50": 0.9014,
+      "map50_95": 0.713,
+      "per_class": {
+        "person": {
+          "gt": 481,
+          "ap50": 0.9684
+        },
+        "helmet": {
+          "gt": 294,
+          "ap50": 0.8739
+        },
+        "vest": {
+          "gt": 340,
+          "ap50": 0.9374
+        },
+        "forklift": {
+          "gt": 73,
+          "ap50": 0.8258
+        }
+      },
+      "model": "edge_human openvino_int8",
+      "images": 200,
+      "ms_per_image": 35.6,
+      "size_mb": 9.69,
+      "path": "p2e/assets/model",
+      "source": "results/finetune/test_compare.json",
+      "note": "fine-tuned with the University of Maryland forklift yard frames (CC BY 4.0)"
     }
   ],
   "hardware": {
