@@ -1,0 +1,414 @@
+{
+ "what": "Teacher boxes the source never labelled: every hard hat and vest, and people or forklifts with no box",
+ "teacher": "yoloe-26x-seg.pt",
+ "conf": {
+  "person": 0.5,
+  "helmet": 0.3,
+  "vest": 0.3,
+  "forklift": 0.3
+ },
+ "found": {
+  "person": 25,
+  "vest": 3,
+  "helmet": 5,
+  "forklift": 3
+ },
+ "boxes": [
+  {
+   "image": "forklift__1DUOU2W1RCVI_jpg.rf.834c5eacbff2f12b18bd7c666ef7d218.jpg",
+   "class": "person",
+   "score": 0.623,
+   "box": [
+    437,
+    312,
+    451,
+    344
+   ]
+  },
+  {
+   "image": "forklift__1DUOU2W1RCVI_jpg.rf.834c5eacbff2f12b18bd7c666ef7d218.jpg",
+   "class": "person",
+   "score": 0.581,
+   "box": [
+    616,
+    330,
+    631,
+    373
+   ]
+  },
+  {
+   "image": "forklift__1IY60E8WI66F_jpg.rf.d0436c04b7e98e77d907f98b62339ed6.jpg",
+   "class": "vest",
+   "score": 0.685,
+   "box": [
+    320,
+    144,
+    424,
+    327
+   ]
+  },
+  {
+   "image": "forklift__1IY60E8WI66F_jpg.rf.d0436c04b7e98e77d907f98b62339ed6.jpg",
+   "class": "helmet",
+   "score": 0.314,
+   "box": [
+    354,
+    86,
+    419,
+    143
+   ]
+  },
+  {
+   "image": "forklift__1V6ZQK9T48OP_jpg.rf.21e287769300a9a273fbf4e810cadee6.jpg",
+   "class": "person",
+   "score": 0.672,
+   "box": [
+    109,
+    224,
+    141,
+    336
+   ]
+  },
+  {
+   "image": "forklift__2JXIC0X5D240_jpg.rf.e8ab797b68f2a83072398a0db4a0a99a.jpg",
+   "class": "helmet",
+   "score": 0.768,
+   "box": [
+    7,
+    30,
+    21,
+    39
+   ]
+  },
+  {
+   "image": "forklift__6FW39Q68WR1F_jpg.rf.55f64f0ea377a6ad4e24cd9a7d367738.jpg",
+   "class": "vest",
+   "score": 0.43,
+   "box": [
+    162,
+    172,
+    255,
+    314
+   ]
+  },
+  {
+   "image": "forklift__A1VPFOL50SNO_jpg.rf.e350de6314c893e7ac73330a7dabdf35.jpg",
+   "class": "person",
+   "score": 0.779,
+   "box": [
+    478,
+    218,
+    500,
+    311
+   ]
+  },
+  {
+   "image": "forklift__AOJABFLL5ZMF_jpg.rf.eefb86279f7c81180ae9d15f201e5d25.jpg",
+   "class": "helmet",
+   "score": 0.37,
+   "box": [
+    389,
+    40,
+    415,
+    57
+   ]
+  },
+  {
+   "image": "forklift__AZBJKOXZQ49X_jpg.rf.12a1af6e7e34383305fc877348b1d747.jpg",
+   "class": "forklift",
+   "score": 0.743,
+   "box": [
+    18,
+    175,
+    72,
+    270
+   ]
+  },
+  {
+   "image": "forklift__AZBJKOXZQ49X_jpg.rf.12a1af6e7e34383305fc877348b1d747.jpg",
+   "class": "person",
+   "score": 0.576,
+   "box": [
+    0,
+    191,
+    9,
+    218
+   ]
+  },
+  {
+   "image": "forklift__DBJKWHEXGQ1B_jpg.rf.b34f62a900b65f571d9082eef3c14af6.jpg",
+   "class": "person",
+   "score": 0.568,
+   "box": [
+    48,
+    179,
+    74,
+    247
+   ]
+  },
+  {
+   "image": "forklift__DBJKWHEXGQ1B_jpg.rf.b34f62a900b65f571d9082eef3c14af6.jpg",
+   "class": "helmet",
+   "score": 0.386,
+   "box": [
+    321,
+    95,
+    364,
+    119
+   ]
+  },
+  {
+   "image": "forklift__ESOPR4IXWXEE_jpg.rf.5ed295e9a4ec04dafe886a9f90060467.jpg",
+   "class": "person",
+   "score": 0.835,
+   "box": [
+    0,
+    293,
+    19,
+    458
+   ]
+  },
+  {
+   "image": "forklift__FNCTCUQBB2YK_jpg.rf.4f314aa2a24b7fa5d0617a50514a5aee.jpg",
+   "class": "helmet",
+   "score": 0.449,
+   "box": [
+    114,
+    21,
+    168,
+    62
+   ]
+  },
+  {
+   "image": "forklift__GER9Y0HATREU_jpg.rf.a1fb41438d5b270f2c3231d9bf0b4952.jpg",
+   "class": "person",
+   "score": 0.805,
+   "box": [
+    242,
+    148,
+    263,
+    179
+   ]
+  },
+  {
+   "image": "forklift__HB26LJVN57G8_jpg.rf.58c97f233dc7da97a6645788c7857cc1.jpg",
+   "class": "person",
+   "score": 0.586,
+   "box": [
+    134,
+    150,
+    140,
+    178
+   ]
+  },
+  {
+   "image": "forklift__HYU3I5172K0I_jpg.rf.e95df8aaf283548aed65a21506d72a5d.jpg",
+   "class": "person",
+   "score": 0.872,
+   "box": [
+    448,
+    312,
+    488,
+    423
+   ]
+  },
+  {
+   "image": "forklift__JTCM1X8BZSN2_jpg.rf.bed84c76e6fc7957db3a4136a2ea7114.jpg",
+   "class": "person",
+   "score": 0.758,
+   "box": [
+    111,
+    176,
+    188,
+    237
+   ]
+  },
+  {
+   "image": "forklift__JVI8NV97S5EF_jpg.rf.f3e81ec86d26d03e4b4adc8b573b463b.jpg",
+   "class": "person",
+   "score": 0.78,
+   "box": [
+    307,
+    52,
+    387,
+    256
+   ]
+  },
+  {
+   "image": "forklift__KDX23LXHAQVK_jpg.rf.48e5134149e0774486f5cf31414b2e8d.jpg",
+   "class": "person",
+   "score": 0.543,
+   "box": [
+    485,
+    190,
+    500,
+    374
+   ]
+  },
+  {
+   "image": "forklift__L526YX85VKAI_jpg.rf.f9247e7e6c7cad81e48f2b9f8ba41105.jpg",
+   "class": "person",
+   "score": 0.701,
+   "box": [
+    322,
+    159,
+    344,
+    179
+   ]
+  },
+  {
+   "image": "forklift__LLVHRVP03DHH_jpg.rf.d7f8bb6031f702905d00dee0a8d349c9.jpg",
+   "class": "vest",
+   "score": 0.368,
+   "box": [
+    329,
+    97,
+    353,
+    134
+   ]
+  },
+  {
+   "image": "forklift__ME0I4GI2F986_jpg.rf.e378acce6c3fc1d74c2fe1acbcb495b9.jpg",
+   "class": "forklift",
+   "score": 0.325,
+   "box": [
+    0,
+    1,
+    63,
+    272
+   ]
+  },
+  {
+   "image": "forklift__NWY6NE0QBQTD_jpg.rf.6f4a93363f77876399c07240061cd1dd.jpg",
+   "class": "person",
+   "score": 0.539,
+   "box": [
+    81,
+    180,
+    96,
+    226
+   ]
+  },
+  {
+   "image": "forklift__R1QHGQDSQ6R0_jpg.rf.dc89c5aeb80f81cd2e00cfd1f2c2707f.jpg",
+   "class": "person",
+   "score": 0.649,
+   "box": [
+    201,
+    65,
+    282,
+    154
+   ]
+  },
+  {
+   "image": "forklift__TIXFXMK7GTGU_jpg.rf.8e8b0b0d029bc11d87582cd1f11ebd60.jpg",
+   "class": "person",
+   "score": 0.845,
+   "box": [
+    483,
+    173,
+    500,
+    231
+   ]
+  },
+  {
+   "image": "forklift__TIXFXMK7GTGU_jpg.rf.8e8b0b0d029bc11d87582cd1f11ebd60.jpg",
+   "class": "person",
+   "score": 0.844,
+   "box": [
+    464,
+    178,
+    482,
+    231
+   ]
+  },
+  {
+   "image": "forklift__U7LEQ7JP4PBE_jpg.rf.1ca10fd8b53dabf372769a3feb0891ce.jpg",
+   "class": "person",
+   "score": 0.853,
+   "box": [
+    51,
+    68,
+    85,
+    146
+   ]
+  },
+  {
+   "image": "forklift__URH4HHQBTXAX_jpg.rf.4fe0ee283f93b9c0e56e61e310b023e2.jpg",
+   "class": "person",
+   "score": 0.761,
+   "box": [
+    127,
+    111,
+    140,
+    139
+   ]
+  },
+  {
+   "image": "forklift__VL70S53JI8ZM_jpg.rf.60d8f42954f5cca69581736f82ea5de9.jpg",
+   "class": "person",
+   "score": 0.673,
+   "box": [
+    114,
+    94,
+    143,
+    216
+   ]
+  },
+  {
+   "image": "forklift__X7LY4HTFT2XE_jpg.rf.b171bec13657347f0bd0af194cd38960.jpg",
+   "class": "forklift",
+   "score": 0.304,
+   "box": [
+    0,
+    328,
+    59,
+    473
+   ]
+  },
+  {
+   "image": "forklift__XJ884TROR3EL_jpg.rf.804d5442e37da6fb6d45f2fe55e13784.jpg",
+   "class": "person",
+   "score": 0.558,
+   "box": [
+    431,
+    282,
+    442,
+    308
+   ]
+  },
+  {
+   "image": "forklift__Y4Y4IQOWJ9NM_jpg.rf.95aa4806f0a767b0ab8561493d4221c0.jpg",
+   "class": "person",
+   "score": 0.841,
+   "box": [
+    135,
+    140,
+    153,
+    185
+   ]
+  },
+  {
+   "image": "forklift__Y4Y4IQOWJ9NM_jpg.rf.95aa4806f0a767b0ab8561493d4221c0.jpg",
+   "class": "person",
+   "score": 0.827,
+   "box": [
+    201,
+    135,
+    216,
+    182
+   ]
+  },
+  {
+   "image": "forklift__YEA2G9OZQ3FB_jpg.rf.d6a4da1fe5f8a62e3f276a807afac085.jpg",
+   "class": "person",
+   "score": 0.712,
+   "box": [
+    106,
+    64,
+    149,
+    146
+   ]
+  }
+ ]
+}

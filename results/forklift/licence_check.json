@@ -1,0 +1,11 @@
+{
+ "what": "Licence check of the forklift photos sent on 26 Dec 2026 (keremberke/forklift-object-detection, 421 photos)",
+ "card_says": "CC BY 4.0, exported from a Roboflow project (forklift-dsitv, Mohamed Traore, 2022); the card text was pasted by the project owner, the page could not be opened from this machine",
+ "annotations_file_says": "licenses: CC BY 4.0 (Roboflow export, 3 Apr 2022)",
+ "seen_by_eye": "a sample of 24 photos (work/fk_sample.jpg): general web photos of many kinds (stock-style shots, a model posing on car wheels, a train yard, an airport). Photo forklift__P84CZ2MLASEZ carries a photographer's copyright mark in its corner",
+ "image_sizes": "mostly 500x375 and 375x500, typical of photos gathered from photo-sharing sites",
+ "concern": "CC BY 4.0 given by the uploader covers only what the uploader owns. Photos taken by other people keep their own copyright, so commercial use of a model trained on them is not clearly allowed",
+ "label_quality_in_sample": "some boxes are wrong for this project: a woman posing on car wheels labelled forklift, a telehandler with a concrete mixer labelled forklift, a steering wheel close-up labelled forklift",
+ "duplicates": "none with the test set, the training data or inside the set (results/forklift/dupes.json)",
+ "decision": "not added to training until the owner decides"
+}

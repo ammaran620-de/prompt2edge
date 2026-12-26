@@ -1,0 +1,8 @@
+{
+ "images": 421,
+ "dropped_as_duplicates": 0,
+ "boxes": {
+  "forklift": 458,
+  "person": 415
+ }
+}

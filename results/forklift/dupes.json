@@ -1,0 +1,8 @@
+{
+ "what": "Near-duplicate pairs between the forklift photos and the rest (difference hash)",
+ "max_distance": 6,
+ "new_images": 421,
+ "pairs": 0,
+ "by_kind": {},
+ "list": []
+}
