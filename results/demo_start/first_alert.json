@@ -1,0 +1,45 @@
+{
+  "what": "When the start card's recorded clip first shows an alert, for a first-time visitor",
+  "kind": "calculation from file sizes and the clip itself, not a timing on a device",
+  "clip": "docs/demo/media/recorded.mp4",
+  "clip_bytes": 490156,
+  "first_alert_in_clip_s": 2.2,
+  "bytes_before_first_alert": {
+    "page_files": {
+      "docs/demo/index.html": 47593,
+      "docs/demo/ort/ort.webgpu.min.js": 70811,
+      "docs/demo/core.js": 10440,
+      "docs/demo/media/recorded.jpg": 58713
+    },
+    "clip_up_to_alert": 88566,
+    "total": 276123
+  },
+  "assumes": "the clip autoplays once its first frame arrives and downloads faster than it plays; no time for the browser itself to start",
+  "estimates": [
+    {
+      "network": "good home or office line",
+      "mbps": 20.0,
+      "round_trip_ms": 30,
+      "clip_starts_s": 0.2,
+      "first_alert_shows_s": 2.4
+    },
+    {
+      "network": "typical 4G phone",
+      "mbps": 9.0,
+      "round_trip_ms": 60,
+      "clip_starts_s": 0.4,
+      "first_alert_shows_s": 2.6
+    },
+    {
+      "network": "weak phone signal",
+      "mbps": 1.6,
+      "round_trip_ms": 150,
+      "clip_starts_s": 1.5,
+      "first_alert_shows_s": 3.7
+    }
+  ],
+  "before": {
+    "rev": "7646482",
+    "first_alert_in_clip_s": 4.67
+  }
+}

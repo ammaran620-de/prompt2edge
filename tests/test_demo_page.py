@@ -168,3 +168,28 @@ console.log(JSON.stringify({json.dumps(cases)}.map(([b, z]) => P2E.inZone(b, z, 
 """
     assert run_js(tmp_path, code) == expected
     assert True in expected and False in expected
+
+
+def test_recorded_clip_shows_an_alert_within_three_seconds():
+    """The start card's clip must show a real alert fast: a client may give the page only seconds."""
+    pytest.importorskip("cv2")
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from demo_start import first_alert_in_clip
+    assert first_alert_in_clip(DEMO / "media" / "recorded.mp4") <= 3.0
+    saved = json.loads((ROOT / "results" / "demo_start" / "first_alert.json").read_text())
+    assert saved["clip_bytes"] == (DEMO / "media" / "recorded.mp4").stat().st_size  # the result file is for this clip
+
+
+def test_page_load_does_not_reload_and_restart_the_clip():
+    # the one reload for CPU threads happens only after "Run it live", then the live start carries on by itself
+    assert PAGE.count("location.reload()") == 1
+    body = PAGE[PAGE.index("async function isolateThenReload"):]
+    assert body.index("location.reload()") < body.index("\n}")
+    assert "$('go').onclick = async () => { $('go').disabled = true; if (await isolateThenReload(active)) return;" in PAGE
+    assert "if (sessionStorage.getItem('p2e-golive'))" in PAGE
+
+
+def test_start_card_puts_the_button_right_under_the_clip():
+    card = PAGE[PAGE.index("<div id=start>"):PAGE.index("<div id=lb>")]
+    assert card.index("recvid") < card.index("<p class=lead>") < card.index("<button id=go>") < card.index("<p class=small>")

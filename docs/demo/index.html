@@ -47,6 +47,7 @@ td img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:
 .bars div{display:grid;grid-template-columns:90px 1fr 60px;gap:10px;align-items:center;margin:8px 0}.bars i{height:10px;border-radius:5px;background:var(--line);display:block}.bars i b{display:block;height:100%;border-radius:5px}
 p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font-size:14px}a{color:var(--text)}
 #start{position:fixed;inset:0;z-index:9;background:#1c1b19f5;display:grid;place-items:center;padding:24px}
+#start p.lead{color:var(--text);font-size:17px;margin:4px 0 14px}#start p.small{font-size:13px;margin:10px 0 0}
 #start{overflow:auto;align-items:start}#start>div{max-width:760px;width:100%;text-align:center;margin:auto}#start h2{font-size:30px;margin:0 0 10px}#start p{color:var(--mute)}
 .rec{position:relative;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:16/9;margin:6px 0 10px}.rec video{width:100%;height:100%;display:block;object-fit:contain}
 .recbadge{position:absolute;left:12px;top:12px;background:#000c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font:700 14px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
@@ -55,7 +56,7 @@ p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font
 #go{margin-top:14px;background:var(--text);color:var(--bg);border:0;border-radius:12px;padding:14px 28px;font:700 18px system-ui,sans-serif;cursor:pointer}
 #go:disabled{opacity:.6;cursor:wait}#lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:10;cursor:zoom-out}#lb img{max-width:94vw;max-height:88vh;border-radius:8px}
 @media(max-width:1100px){.wall{grid-template-columns:1fr}}
-@media(max-width:700px){#start{padding:14px}#start h2{font-size:23px}#go{width:100%}.pill{white-space:normal}.grid{grid-template-columns:1fr}header{padding:12px 16px}nav,main{padding-left:16px;padding-right:16px}#clock{font-size:17px}.kpi b{font-size:28px}}
+@media(max-width:700px){#start{padding:10px}#start h2{font-size:21px;margin-bottom:6px}#start p.lead{font-size:15px}.rec{margin:4px -4px 8px}#go{width:100%}.pill{white-space:normal}.grid{grid-template-columns:1fr}header{padding:12px 16px}nav,main{padding-left:16px;padding-right:16px}#clock{font-size:17px}.kpi b{font-size:28px}}
 </style></head><body>
 <header><h1>Prompt2Edge</h1><div class=seg id=seg><button data-s=safety class=on>Site safety</button><button data-s=wildlife>Wildlife cameras</button></div>
 <span class="pill ok" id=p-cams>4 of 4 cameras online</span><span class="pill warn">Browser demo</span><select id=msel style="background:#262421;color:#f2ead8;border:1px solid #3e3a34;border-radius:8px;padding:4px 8px;font-size:14px"><option value=accurate>Accurate model (YOLO26m)</option><option value=fast>Fast model (YOLO26s)</option></select><span class=pill id=p-model></span><span id=clock></span></header>
@@ -79,8 +80,9 @@ p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font
 </main>
 <div id=start><div><h2>Prompt2Edge, site safety alerts on a normal computer</h2>
 <div class=rec><video id=recvid src="media/recorded.mp4" poster="media/recorded.jpg" autoplay muted loop playsinline preload=auto aria-label="Recorded run: restricted-area alerts on a site camera"></video><span class=recbadge>Recorded</span></div>
-<p>This is a recorded run of the system on a sample site video, the restricted-area alert at a gate camera. Press the button to run the same detection live on this device instead. The first time it downloads the model and the runtime (<span id=dlsize>about 67 MB</span>); later visits use the saved copy.</p>
+<p class=lead>A recorded run on a sample warehouse camera: a worker steps into a marked bay and the alert follows.</p>
 <button id=go>Run it live on this device</button>
+<p class=small>Runs the same detection on your device. The first time it downloads <span id=dlsize>about 67 MB</span>; later visits use the saved copy.</p>
 <div id=prog hidden><div class=bar><i></i></div><p id=progtxt></p></div>
 <button id=retry hidden>Try the download again</button><p id=status></p></div></div>
 <div id=lb><img alt=""></div>
@@ -93,12 +95,11 @@ window.addEventListener('error', e => P2E_LOG.push('page error: ' + e.message + 
 window.addEventListener('unhandledrejection', e => P2E_LOG.push('rejection: ' + (e.reason && (e.reason.stack || e.reason))));
 // Several CPU threads need cross-origin isolation; a small service worker adds the headers, then the page reloads once.
 // The same worker keeps the models and the runtime in the browser's cache, so a second visit starts without downloading.
-if ('serviceWorker' in navigator) {
-  const reg = navigator.serviceWorker.register('sw.js');
-  if (!window.crossOriginIsolated && !sessionStorage.getItem('p2e-coi')) {
-    sessionStorage.setItem('p2e-coi', '1');
-    reg.then(() => navigator.serviceWorker.ready).then(() => location.reload()).catch(() => {});
-  }
+// The one reload waits for the live button, so the recorded clip on the start card is never cut short.
+const SW_READY = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).catch(() => null) : Promise.resolve(null);
+async function isolateThenReload(key) {
+  if (window.crossOriginIsolated || sessionStorage.getItem('p2e-coi') || !(await SW_READY)) return false;
+  sessionStorage.setItem('p2e-coi', '1'); sessionStorage.setItem('p2e-golive', key); location.reload(); return true;
 }
 </script>
 <script src="ort/ort.webgpu.min.js"></script>
@@ -481,7 +482,9 @@ async function startLive(S) {
   }
 }
 function buildGridPause(S) { S.cams.forEach(x => x.el && x.el.classList.toggle('paused', !!S.focus && x.id != S.focus)); }
-$('go').onclick = async () => { await pickModel(); startLive(SYSTEMS[active]); };
+$('go').onclick = async () => { $('go').disabled = true; if (await isolateThenReload(active)) return; await pickModel(); startLive(SYSTEMS[active]); };
+// After the one reload for more CPU threads, carry on with the live start that was asked for.
+if (sessionStorage.getItem('p2e-golive')) { sessionStorage.removeItem('p2e-golive'); pickModel().then(() => startLive(SYSTEMS[active])).catch(() => {}); }
 $('retry').onclick = () => startLive(SYSTEMS[active]);
 // The wildlife model is only downloaded when someone opens that tab with the demo running live.
 $('seg').addEventListener('click', () => setTimeout(() => {

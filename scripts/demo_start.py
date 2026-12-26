@@ -12,6 +12,12 @@ Two ways to check it:
       times when the recorded clip plays, presses "Run it live on this device" and times the
       first live check. Writes results/demo_start/browser_<label>.json.
 
+  python scripts/demo_start.py first-alert
+      Finds when the recorded clip on the start card first shows an alert (the red ALERT tag),
+      counts the bytes needed to reach that moment and works out, for a few network speeds, how
+      many seconds after opening the page the alert shows. These are calculations, not timings
+      on a device. Writes results/demo_start/first_alert.json.
+
 "Useful" means: a moving picture of the system at work. On the old page that was the first
 live detection after pressing Start. On the new page it is the recorded clip.
 """
@@ -101,6 +107,65 @@ def browser_report(url: str, label: str, timeout_s: float) -> dict:
     return rep
 
 
+CLIP = "docs/demo/media/recorded.mp4"
+FIRST_LOAD = PAGE + ["docs/demo/media/recorded.jpg"]
+# Network speeds for the estimate: (name, megabits per second, round trip in ms).
+NETWORKS = [("good home or office line", 20.0, 30), ("typical 4G phone", 9.0, 60), ("weak phone signal", 1.6, 150)]
+TAG_BOX = (0.80, 0.0, 1.0, 0.12)  # top-right corner of the clip, where the ALERT / WATCHING tag sits
+
+
+def first_alert_in_clip(path: Path) -> float:
+    import cv2
+    import numpy as np
+    cap = cv2.VideoCapture(str(path))
+    fps, i = cap.get(cv2.CAP_PROP_FPS), 0
+    while True:
+        ok, f = cap.read()
+        if not ok:
+            raise SystemExit(f"no ALERT tag found in {path}")
+        h, w = f.shape[:2]
+        x1, y1, x2, y2 = (int(TAG_BOX[0] * w), int(TAG_BOX[1] * h), int(TAG_BOX[2] * w), int(TAG_BOX[3] * h))
+        b, g, r = [f[y1:y2, x1:x2, k].astype(int) for k in range(3)]
+        if np.mean((r > 180) & (g < 120) & (b < 130)) > 0.15:  # the red tag fills part of the corner
+            return round(i / fps, 2)
+        i += 1
+
+
+def first_alert_report(old_rev: str | None = None) -> dict:
+    clip = ROOT / CLIP
+    t = first_alert_in_clip(clip)
+    before = None
+    if old_rev:
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            old = Path(d) / "old.mp4"
+            old.write_bytes(subprocess.run(["git", "-C", str(ROOT), "show", f"{old_rev}:{CLIP}"], capture_output=True,
+                                           check=True).stdout)
+            before = {"rev": old_rev, "first_alert_in_clip_s": first_alert_in_clip(old)}
+    pk = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts_time,pos,size",
+                         "-of", "csv=p=0", str(clip)], capture_output=True, text=True, check=True).stdout.split()
+    rows = [tuple(float(v) for v in line.split(",")) for line in pk if line.count(",") == 2]
+    video_to_alert = int(max(pos + size for pts, size, pos in rows if pts <= t + 1e-6))
+    video_first_frame = int(min(pos + size for pts, size, pos in rows))
+    page = {f: (ROOT / f).stat().st_size for f in FIRST_LOAD}
+    startup_bytes = sum(page.values()) + video_first_frame
+    est = []
+    for name, mbps, rtt in NETWORKS:
+        bps = mbps * 1e6 / 8
+        startup = 3 * rtt / 1000 + startup_bytes / bps  # connect, page, scripts and poster, start of the clip
+        alert_at = max(startup + t, 2 * rtt / 1000 + (sum(page.values()) + video_to_alert) / bps)
+        est.append({"network": name, "mbps": mbps, "round_trip_ms": rtt, "clip_starts_s": round(startup, 1),
+                    "first_alert_shows_s": round(alert_at, 1)})
+    return {"what": "When the start card's recorded clip first shows an alert, for a first-time visitor",
+            "kind": "calculation from file sizes and the clip itself, not a timing on a device",
+            "clip": CLIP, "clip_bytes": clip.stat().st_size, "first_alert_in_clip_s": t,
+            "bytes_before_first_alert": {"page_files": page, "clip_up_to_alert": video_to_alert,
+                                         "total": sum(page.values()) + video_to_alert},
+            "assumes": "the clip autoplays once its first frame arrives and downloads faster than it plays; "
+                       "no time for the browser itself to start",
+            "estimates": est, "before": before}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -110,10 +175,14 @@ def main(argv=None) -> int:
     w.add_argument("--url", required=True)
     w.add_argument("--label", default="after")
     w.add_argument("--timeout", type=float, default=300)
+    fa = sub.add_parser("first-alert")
+    fa.add_argument("--old", help="git revision whose clip to compare with")
     args = ap.parse_args(argv)
     OUT.mkdir(parents=True, exist_ok=True)
     if args.cmd == "bytes":
         rep, out = bytes_report(args.old), OUT / "bytes.json"
+    elif args.cmd == "first-alert":
+        rep, out = first_alert_report(args.old), OUT / "first_alert.json"
     else:
         rep, out = browser_report(args.url, args.label, args.timeout), OUT / f"browser_{args.label}.json"
     out.write_text(json.dumps(rep, indent=2) + "\n")

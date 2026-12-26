@@ -92,10 +92,10 @@ look on.
 
 | Camera and zone | People | Entries caught | False alarms | Time to alert |
 |---|---|---|---|---|
-| Gate: the bay behind the hazard tape | 6, of whom 3 step in | 3 of 3 | 0 | 0.5 to 0.9 s |
+| Gate: the bay behind the hazard tape | 6, of whom 3 step in | 3 of 3 | 0 | 0.1 to 0.7 s |
 | Entry hall: floor by the right window | 7, of whom 3 step in | 0 of 3 | 0 | none |
 
-The accurate model gives the same counts. In the gate clip one worker stood for 10 s with his feet just outside
+The accurate model gives the same counts. A person cut off by the bottom of the frame is judged by the lowest part of their visible body, so with the accurate model one alert came 0.3 s before the hand-counted step in, within the 1 s the count allows. In the gate clip one worker stood for 10 s with his feet just outside
 the tape and raised nothing. The hall misses have the same cause as above: the person detector does not find the
 people in dark clothes filmed from above. Without the second look the hall gets 1 of 3, because the zoomed pass
 did not find that person again at the required confidence.

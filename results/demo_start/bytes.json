@@ -30,28 +30,28 @@
     "useful_after": "page load, recorded clip plays (no click)",
     "path": {
       "files": {
-        "docs/demo/index.html": 46894,
+        "docs/demo/index.html": 47593,
         "docs/demo/ort/ort.webgpu.min.js": 70811,
-        "docs/demo/core.js": 9684,
-        "docs/demo/media/recorded.jpg": 38021,
-        "docs/demo/media/recorded.mp4": 488860
+        "docs/demo/core.js": 10440,
+        "docs/demo/media/recorded.jpg": 58713,
+        "docs/demo/media/recorded.mp4": 490156
       },
-      "bytes": 654270,
-      "MB": 0.62,
+      "bytes": 677713,
+      "MB": 0.65,
       "video_bytes_needed_to_start": "the clip is faststart, so playback starts before the whole 0.5 MB arrives"
     },
     "to_first_live_check": {
       "files": {
-        "docs/demo/index.html": 46894,
+        "docs/demo/index.html": 47593,
         "docs/demo/ort/ort.webgpu.min.js": 70811,
-        "docs/demo/core.js": 9684,
-        "docs/demo/media/recorded.jpg": 38021,
-        "docs/demo/media/recorded.mp4": 488860,
+        "docs/demo/core.js": 10440,
+        "docs/demo/media/recorded.jpg": 58713,
+        "docs/demo/media/recorded.mp4": 490156,
         "docs/demo/ort/ort-wasm-simd-threaded.asyncify.wasm": 28747738,
         "docs/demo/weights/safety_fast.onnx": 38160598
       },
-      "bytes": 67562606,
-      "MB": 64.43
+      "bytes": 67586049,
+      "MB": 64.46
     }
   },
   "note": "Byte counts only. Time depends on the connection and the device; measure it with the browser command."
