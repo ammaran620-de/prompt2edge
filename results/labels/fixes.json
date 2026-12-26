@@ -1,19 +1,86 @@
 {
  "what": "Label fixes decided by eye on 26 Dec 2026, from the missing-label scan (work/label_sheets), the validation false alarms (work/fa_sheets) and the near-duplicate check. Applied by scripts/label_fixes.py; the 200 test images are not touched.",
  "add": [
-  {"image": "train__ultralytics-ppe-nov2026-341.jpg", "class": "forklift", "box": [976, 402, 1150, 787], "why": "warehouse forklift behind a worker, not labelled (scan flag 14)"},
-  {"image": "train__source-0f1bcf865e6c2db6ebdc47be3bb206b7.jpg", "class": "person", "box": [510, 554, 547, 629], "why": "small far worker, not labelled (scan flag 0)"},
-  {"image": "train__ultralytics-ppe-nov2026-001.jpg", "class": "person", "box": [850, 547, 1024, 861], "why": "second worker partly behind the first, not labelled (scan flag 6)"},
-  {"image": "train__ultralytics-ppe-nov2026-115.jpg", "class": "person", "box": [308, 70, 468, 228], "why": "driver inside a cab, not labelled (scan flag 8)"},
-  {"image": "train__source-473c9faf0e4f5803ad615ecc681b2a2e.jpg", "class": "helmet", "box": [1127, 273, 1150, 295], "why": "grey hard hat, not labelled (validation false alarm tile 2)"}
+  {
+   "image": "train__ultralytics-ppe-nov2026-341.jpg",
+   "class": "forklift",
+   "box": [
+    976,
+    402,
+    1150,
+    787
+   ],
+   "why": "warehouse forklift behind a worker, not labelled (scan flag 14)"
+  },
+  {
+   "image": "train__source-0f1bcf865e6c2db6ebdc47be3bb206b7.jpg",
+   "class": "person",
+   "box": [
+    510,
+    554,
+    547,
+    629
+   ],
+   "why": "small far worker, not labelled (scan flag 0)"
+  },
+  {
+   "image": "train__ultralytics-ppe-nov2026-001.jpg",
+   "class": "person",
+   "box": [
+    850,
+    547,
+    1024,
+    861
+   ],
+   "why": "second worker partly behind the first, not labelled (scan flag 6)"
+  },
+  {
+   "image": "train__ultralytics-ppe-nov2026-115.jpg",
+   "class": "person",
+   "box": [
+    308,
+    70,
+    468,
+    228
+   ],
+   "why": "driver inside a cab, not labelled (scan flag 8)"
+  },
+  {
+   "image": "train__source-473c9faf0e4f5803ad615ecc681b2a2e.jpg",
+   "class": "helmet",
+   "box": [
+    1127,
+    273,
+    1150,
+    295
+   ],
+   "why": "grey hard hat, not labelled (validation false alarm tile 2)"
+  },
+  {
+   "image": "train__ultralytics-ppe-nov2026-576.jpg",
+   "class": "forklift",
+   "box": [
+    1915,
+    114,
+    2048,
+    318
+   ],
+   "why": "telehandler, not labelled (scan flag 20); the owner decided on 26 Dec 2026 that telehandlers count as forklifts"
+  }
  ],
  "remove_images": [
-  {"image": "train__source-3978abe9cfed5d8a5faa5a98dfe4b00a.jpg", "why": "near-duplicate of test image source-9e10b0409f922546c35b276eb5a5756e (distance 5)"},
-  {"image": "train__source-efc23273c04e007083114c0f217335f0.jpg", "why": "near-duplicate of the same test image (distance 4)"}
+  {
+   "image": "train__source-3978abe9cfed5d8a5faa5a98dfe4b00a.jpg",
+   "why": "near-duplicate of test image source-9e10b0409f922546c35b276eb5a5756e (distance 5)"
+  },
+  {
+   "image": "train__source-efc23273c04e007083114c0f217335f0.jpg",
+   "why": "near-duplicate of the same test image (distance 4)"
+  }
  ],
  "left_as_is": {
   "not a missing label": "crane truck, road roller, excavator parts, pallets, tarp, a boot, glass reflections of workers, a straw hat, protective-suit hoods, a dark utility vest",
-  "unsure, left out": "a dark far figure (scan flag 3), a yellow non-reflective work vest (flag 12)",
-  "class question for you": "telehandlers: one is labelled forklift in the test set, one is unlabelled in training (flag 20). The plan asks which way to go"
- }
+  "unsure, left out": "a dark far figure (scan flag 3), a yellow non-reflective work vest (flag 12)"
+ },
+ "telehandlers": "count as forklifts (owner's decision, 26 Dec 2026), as the test set already labels them"
 }
