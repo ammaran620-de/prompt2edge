@@ -1,0 +1,132 @@
+"""Browser demo start: recorded clip first, live run on request, download progress, retry and caching.
+
+The JavaScript checks run in Node with small stand-ins for the browser; they skip when Node is missing.
+"""
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+DEMO = ROOT / "docs" / "demo"
+PAGE = (DEMO / "index.html").read_text()
+
+
+def node():
+    n = shutil.which("node")
+    if n is None:
+        pytest.skip("node not installed")
+    return n
+
+
+def run_js(tmp_path, code):
+    f = tmp_path / "t.mjs"
+    f.write_text(code)
+    out = subprocess.run([node(), str(f)], capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr
+    return json.loads(out.stdout.strip().splitlines()[-1])
+
+
+def test_demo_scripts_parse(tmp_path):
+    for i, js in enumerate(re.findall(r"<script>(.*?)</script>", PAGE, re.S)):
+        f = tmp_path / f"s{i}.js"
+        f.write_text("(async () => {" + js + "\n})")
+        subprocess.run([node(), "--check", str(f)], check=True)
+    for name in ("sw.js", "core.js"):
+        subprocess.run([node(), "--check", str(DEMO / name)], check=True)
+
+
+def test_start_card_shows_a_labelled_recording_and_a_live_button():
+    assert re.search(r'<video id=recvid src="media/recorded.mp4"[^>]*autoplay[^>]*muted', PAGE)
+    assert "<span class=recbadge>Recorded</span>" in PAGE
+    assert "<button id=go>Run it live on this device</button>" in PAGE
+    assert "<button id=retry hidden>" in PAGE
+    clip = DEMO / "media" / "recorded.mp4"
+    assert clip.stat().st_size < 1_000_000
+    # faststart: the index (moov) comes before the media data, so playback starts early
+    head = clip.read_bytes()[:4096]
+    assert 0 <= head.find(b"moov") < head.find(b"mdat") or b"mdat" not in head
+
+
+def test_nothing_heavy_loads_before_the_live_run():
+    # camera videos wait for the live run, and the old eager wildlife download is gone
+    assert "preload=' + (S.live ? 'auto' : 'none') + '" in PAGE
+    assert "preload=auto></video><canvas" not in PAGE
+    assert "session(SYSTEMS.wildlife" not in PAGE
+
+
+def test_summary_page_has_the_three_buttons_first():
+    brief = (ROOT / "docs" / "brief" / "index.html").read_text()
+    labels = re.findall(r'<a class="btn p" href="[^"]+">([^<]+)</a>', brief)
+    assert labels[:3] == ["Watch the clip", "Try the demo", "Test it on your cameras"]
+    assert "<section id=test>" in brief
+
+
+DOWNLOAD = PAGE[PAGE.index("const SIZES"):PAGE.index("async function session(")]
+
+
+def test_download_shows_mb_and_percent_and_fails_cleanly(tmp_path):
+    code = """
+const els = {}; const $ = id => els[id] || (els[id] = {hidden: true, textContent: '', querySelector: () => ({style: {}})});
+let fail = false;
+globalThis.fetch = async url => {
+  if (fail) return new Response('nope', {status: 404});
+  const n = SIZES[url], chunk = 1 << 20; let sent = 0;
+  return new Response(new ReadableStream({pull(c) { if (sent >= n) return c.close(); const k = Math.min(chunk, n - sent); sent += k; c.enqueue(new Uint8Array(k)); }}));
+};
+SRC
+const seen = [];
+const orig = fetchWithProgress;
+fetchWithProgress = async (u, cb) => orig(u, g => { cb(g); seen.push($('progtxt').textContent); });
+await prepare(['weights/wildlife.onnx'], 'the wildlife model');
+const first = seen[0], last = seen[seen.length - 1], done = $('progtxt').textContent;
+fail = true; let err = '';
+delete bytes['weights/safety_fast.onnx'];
+try { await prepare(['weights/safety_fast.onnx'], 'x'); } catch (e) { err = e.message; }
+console.log(JSON.stringify({first, last, done, err, kept: bytes['weights/wildlife.onnx'].length}));
+""".replace("SRC", DOWNLOAD.replace("async function fetchWithProgress", "var fetchWithProgress = async function"))
+    r = run_js(tmp_path, code)
+    assert r["first"] == "Downloading the wildlife model: 1.0 of 9.3 MB (10%)"
+    assert r["last"] == "Downloading the wildlife model: 9.3 of 9.3 MB (100%)"
+    assert r["done"].startswith("Downloaded 9.3 MB")
+    assert "HTTP 404" in r["err"]
+    assert r["kept"] == 9794736
+
+
+def test_retry_button_appears_after_a_failed_start():
+    body = PAGE[PAGE.index("async function startLive"):PAGE.index("function buildGridPause")]
+    assert "catch (e)" in body and "$('retry').hidden = false" in body
+    assert "$('retry').onclick = () => startLive(" in PAGE
+
+
+def test_service_worker_keeps_models_and_still_isolates(tmp_path):
+    code = """
+const store = new Map(), handlers = {}; let fetched = [];
+globalThis.self = {location: {origin: 'https://x.test'}, skipWaiting() {}, clients: {claim: async () => {}},
+  addEventListener: (t, f) => handlers[t] = f};
+const deleted = [];
+globalThis.caches = {open: async () => ({match: async u => store.get(u)?.clone(), put: async (u, r) => store.set(u, r)}),
+  keys: async () => ['p2e-models-v0', 'p2e-models-v1', 'other'], delete: async k => deleted.push(k)};
+globalThis.fetch = async r => { fetched.push(r.url); return new Response('data', {status: 200}); };
+await import(process.argv[2] || 'SW');
+async function get(url, headers = {}) {
+  let p; handlers.fetch({request: new Request(url, {headers}), respondWith: x => p = x}); return p;
+}
+const a = await get('https://x.test/prompt2edge/demo/weights/safety_fast.onnx');
+await new Promise(r => setTimeout(r, 10));
+const b = await get('https://x.test/prompt2edge/demo/weights/safety_fast.onnx');
+const n1 = fetched.length;
+await get('https://x.test/prompt2edge/demo/media/gate.mp4'); await get('https://x.test/prompt2edge/demo/media/gate.mp4');
+await get('https://x.test/prompt2edge/demo/weights/wildlife.onnx', {range: 'bytes=0-9'});
+let w; handlers.activate({waitUntil: x => w = x}); await w;
+console.log(JSON.stringify({modelFetches: n1, total: fetched.length, coep: b.headers.get('cross-origin-embedder-policy'),
+  coop: a.headers.get('cross-origin-opener-policy'), body: await b.text(), deleted}));
+""".replace("'SW'", json.dumps((DEMO / "sw.js").as_uri()))
+    r = run_js(tmp_path, code)
+    assert r["modelFetches"] == 1          # second visit served from the saved copy
+    assert r["total"] == 4                 # videos and range requests are never saved
+    assert r["coep"] == "require-corp" and r["coop"] == "same-origin" and r["body"] == "data"
+    assert r["deleted"] == ["p2e-models-v0"]

@@ -12,8 +12,9 @@ rules (5 of 8 checks); its own counts, measured the same way, are on the summary
 One-page summary for firms (results and how to test it on your own cameras): **https://ammaran620-de.github.io/prompt2edge/brief/**
 
 Live demo, running in your browser with the toggle between both systems: **https://ammaran620-de.github.io/prompt2edge/demo/**
-(the models run on your device in full precision, so the first start downloads about 90 MB; a laptop with a recent
-browser uses its graphics card, a phone runs slower but checks every frame the same way).
+(it opens on a short recorded clip, labelled "Recorded". "Run it live on this device" then downloads the runtime
+and the site safety model, 67 MB on a computer without graphics acceleration or 110 MB with it, and shows progress. The models are kept
+after the first visit, so the next start skips the download. The wildlife model, 10 MB, loads only when you open that tab).
 
 Project page: **https://ammaran620-de.github.io/prompt2edge/**
 

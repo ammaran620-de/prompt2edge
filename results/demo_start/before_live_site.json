@@ -1,0 +1,13 @@
+{
+  "what": "Start time of the old browser demo (main, commit 67f6595) on the live site",
+  "url": "https://ammaran620-de.github.io/prompt2edge/demo/",
+  "measured_at": "2026-12-26 12:18 +0500",
+  "method": "By hand, in a cloud browser with one CPU thread and no graphics acceleration. The browser's cache state was not known. Times are read from the page clock and the browser's action log, to the second. scripts/demo_start.py browser repeats the same steps automatically.",
+  "page_loaded": "12:18:33",
+  "useful_on_load": "nothing: a dimmed screen with one button, Start the demo",
+  "start_pressed": "12:18:40",
+  "first_live_detection": "12:19:05",
+  "seconds_from_start_to_first_detection": 25,
+  "model_picked": "fast",
+  "ms_per_frame_shown": 931
+}

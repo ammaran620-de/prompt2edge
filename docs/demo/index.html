@@ -47,11 +47,15 @@ td img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:
 .bars div{display:grid;grid-template-columns:90px 1fr 60px;gap:10px;align-items:center;margin:8px 0}.bars i{height:10px;border-radius:5px;background:var(--line);display:block}.bars i b{display:block;height:100%;border-radius:5px}
 p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font-size:14px}a{color:var(--text)}
 #start{position:fixed;inset:0;z-index:9;background:#1c1b19f5;display:grid;place-items:center;padding:24px}
-#start div{max-width:560px;text-align:center}#start h2{font-size:30px;margin:0 0 10px}#start p{color:var(--mute)}
+#start{overflow:auto;align-items:start}#start>div{max-width:760px;width:100%;text-align:center;margin:auto}#start h2{font-size:30px;margin:0 0 10px}#start p{color:var(--mute)}
+.rec{position:relative;border-radius:10px;overflow:hidden;background:#000;aspect-ratio:16/9;margin:6px 0 10px}.rec video{width:100%;height:100%;display:block;object-fit:contain}
+.recbadge{position:absolute;left:12px;top:12px;background:#000c;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font:700 14px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+#prog{margin:14px auto 0;max-width:460px}#prog .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}#prog .bar i{display:block;height:100%;width:0;background:var(--text);transition:width .2s}
+#prog p{margin:8px 0 0;color:var(--text);font-variant-numeric:tabular-nums}#retry{margin-top:10px;background:none;color:var(--text);border:1px solid var(--text);border-radius:12px;padding:10px 22px;font:600 16px system-ui,sans-serif;cursor:pointer}
 #go{margin-top:14px;background:var(--text);color:var(--bg);border:0;border-radius:12px;padding:14px 28px;font:700 18px system-ui,sans-serif;cursor:pointer}
 #go:disabled{opacity:.6;cursor:wait}#lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:10;cursor:zoom-out}#lb img{max-width:94vw;max-height:88vh;border-radius:8px}
 @media(max-width:1100px){.wall{grid-template-columns:1fr}}
-@media(max-width:700px){.pill{white-space:normal}.grid{grid-template-columns:1fr}header{padding:12px 16px}nav,main{padding-left:16px;padding-right:16px}#clock{font-size:17px}.kpi b{font-size:28px}}
+@media(max-width:700px){#start{padding:14px}#start h2{font-size:23px}#go{width:100%}.pill{white-space:normal}.grid{grid-template-columns:1fr}header{padding:12px 16px}nav,main{padding-left:16px;padding-right:16px}#clock{font-size:17px}.kpi b{font-size:28px}}
 </style></head><body>
 <header><h1>Prompt2Edge</h1><div class=seg id=seg><button data-s=safety class=on>Site safety</button><button data-s=wildlife>Wildlife cameras</button></div>
 <span class="pill ok" id=p-cams>4 of 4 cameras online</span><span class="pill warn">Browser demo</span><select id=msel style="background:#262421;color:#f2ead8;border:1px solid #3e3a34;border-radius:8px;padding:4px 8px;font-size:14px"><option value=accurate>Accurate model (YOLO26m)</option><option value=fast>Fast model (YOLO26s)</option></select><span class=pill id=p-model></span><span id=clock></span></header>
@@ -73,9 +77,12 @@ p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font
 <p class=m>Times are shown in <span id=tzname></span>; add <code>?tz=Europe/London</code> (or any zone) to the address to change it. Code and the installable system: <a href="https://github.com/ammaran620-de/prompt2edge">github.com/ammaran620-de/prompt2edge</a>. ONNX Runtime Web is MIT licensed (Microsoft).</p>
 </div></section>
 </main>
-<div id=start><div><h2>Prompt2Edge, live in your browser</h2>
-<p>Two camera systems behind one toggle: site safety (hard hats, vests, forklifts) and wildlife cameras. The detection runs on this device with full-precision models, so the first start downloads about 90 MB. Accuracy comes first: on a slow device the cameras play slower, but no frame the system should check is skipped.</p>
-<button id=go>Start the demo</button><p id=status></p></div></div>
+<div id=start><div><h2>Prompt2Edge, site safety alerts on a normal computer</h2>
+<div class=rec><video id=recvid src="media/recorded.mp4" poster="media/recorded.jpg" autoplay muted loop playsinline preload=auto aria-label="Recorded run: restricted-area alerts on a site camera"></video><span class=recbadge>Recorded</span></div>
+<p>This is a recorded run of the system on a sample site video, the restricted-area alert at a gate camera. Press the button to run the same detection live on this device instead. The first time it downloads the model and the runtime (<span id=dlsize>about 67 MB</span>); later visits use the saved copy.</p>
+<button id=go>Run it live on this device</button>
+<div id=prog hidden><div class=bar><i></i></div><p id=progtxt></p></div>
+<button id=retry hidden>Try the download again</button><p id=status></p></div></div>
 <div id=lb><img alt=""></div>
 <pre id=dbg style="display:none;white-space:pre-wrap;font-size:12px;color:#b8ad99;padding:0 28px 30px"></pre>
 <script>
@@ -85,9 +92,13 @@ window.P2E_LOG = [];
 window.addEventListener('error', e => P2E_LOG.push('page error: ' + e.message + ' ' + (e.filename || '')));
 window.addEventListener('unhandledrejection', e => P2E_LOG.push('rejection: ' + (e.reason && (e.reason.stack || e.reason))));
 // Several CPU threads need cross-origin isolation; a small service worker adds the headers, then the page reloads once.
-if (!window.crossOriginIsolated && 'serviceWorker' in navigator && !sessionStorage.getItem('p2e-coi')) {
-  sessionStorage.setItem('p2e-coi', '1');
-  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => location.reload()).catch(() => {});
+// The same worker keeps the models and the runtime in the browser's cache, so a second visit starts without downloading.
+if ('serviceWorker' in navigator) {
+  const reg = navigator.serviceWorker.register('sw.js');
+  if (!window.crossOriginIsolated && !sessionStorage.getItem('p2e-coi')) {
+    sessionStorage.setItem('p2e-coi', '1');
+    reg.then(() => navigator.serviceWorker.ready).then(() => location.reload()).catch(() => {});
+  }
 }
 </script>
 <script src="ort/ort.webgpu.min.js"></script>
@@ -141,7 +152,7 @@ function buildGrid() {
   for (const c of S.cams) {
     if (!c.el) {
       c.el = document.createElement('div'); c.el.className = 'tile';
-      c.el.innerHTML = '<div class=top><b><i class=dot></i>' + esc(c.name) + '</b><span class=info></span></div><div class="frame idle"><video muted playsinline preload=auto></video><canvas width=640 height=360></canvas><div class=badge></div></div>';
+      c.el.innerHTML = '<div class=top><b><i class=dot></i>' + esc(c.name) + '</b><span class=info></span></div><div class="frame idle"><video muted playsinline preload=' + (S.live ? 'auto' : 'none') + '></video><canvas width=640 height=360></canvas><div class=badge></div></div>';
       c.video = c.el.querySelector('video'); c.video.src = c.src; c.canvas = c.el.querySelector('canvas'); c.frame = c.el.querySelector('.frame');
       c.el.querySelector('.badge').textContent = S.event == 'alert' ? 'Violation' : 'Sighting';
       c.el.style.cursor = 'pointer'; c.el.title = 'Tap to check only this camera';
@@ -197,16 +208,41 @@ async function gpuAgrees(sess, file) {
   if (!ok) console.warn('WebGPU result differs from the CPU reference for ' + name, JSON.stringify(got));
   return ok;
 }
+// Downloads with progress. Sizes are known in advance because a server may compress the file on the way.
+const SIZES = {'ort/ort-wasm-simd-threaded.asyncify.wasm': 28747738, 'weights/safety.onnx': 81715889,
+  'weights/safety_fast.onnx': 38160598, 'weights/wildlife.onnx': 9794736};
+const RUNTIME = 'ort/ort-wasm-simd-threaded.asyncify.wasm', bytes = {};
+const MB = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0);
+async function fetchWithProgress(url, onBytes) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(url + ': HTTP ' + res.status);
+  if (!res.body || !res.body.getReader) { const b = new Uint8Array(await res.arrayBuffer()); onBytes(b.length); return b; }
+  const reader = res.body.getReader(), parts = []; let got = 0;
+  for (;;) { const {done, value} = await reader.read(); if (done) break; parts.push(value); got += value.length; onBytes(got); }
+  const out = new Uint8Array(got); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
+}
+// Fetch every file a start needs (runtime first time only, then the model), showing MB and percent of the whole
+async function prepare(files, what) {
+  const need = files.filter(f => !bytes[f]), total = need.reduce((a, f) => a + (SIZES[f] || 0), 0);
+  if (!need.length) return;
+  $('prog').hidden = false; $('retry').hidden = true;
+  let before = 0;
+  const show = got => { const done = Math.min(total, before + got), pct = total ? Math.floor(100 * done / total) : 0;
+    $('prog').querySelector('i').style.width = pct + '%'; $('progtxt').textContent = 'Downloading ' + what + ': ' + MB(done) + ' of ' + MB(total) + ' MB (' + pct + '%)'; };
+  show(0);
+  for (const f of need) { const b = await fetchWithProgress(f, show); bytes[f] = b; before += b.length; }
+  $('progtxt').textContent = 'Downloaded ' + MB(total) + ' MB. Starting the model on this device…';
+}
 async function session(file) {
   if (!sessions[file]) {
     sessions[file] = (async () => {
       if (await pickBackend() == 'webgpu') {
         try {
-          const s = await ort.InferenceSession.create(file, {executionProviders: ['webgpu'], graphOptimizationLevel: 'all'});
+          const s = await ort.InferenceSession.create(bytes[file] || file, {executionProviders: ['webgpu'], graphOptimizationLevel: 'all'});
           if (await gpuAgrees(s, file)) { s.ep = 'WebGPU'; return s; }
         } catch (e) { console.warn('WebGPU unavailable, using the CPU', e); }
       }
-      const s = await ort.InferenceSession.create(file, {executionProviders: ['wasm'], graphOptimizationLevel: 'all'}); s.ep = 'CPU, ' + ort.env.wasm.numThreads + (ort.env.wasm.numThreads > 1 ? ' threads' : ' thread'); return s;
+      const s = await ort.InferenceSession.create(bytes[file] || file, {executionProviders: ['wasm'], graphOptimizationLevel: 'all'}); s.ep = 'CPU, ' + ort.env.wasm.numThreads + (ort.env.wasm.numThreads > 1 ? ' threads' : ' thread'); return s;
     })().catch(e => { delete sessions[file]; throw e; });
   }
   const s = await sessions[file]; sessions[file].ep = s.ep; return s;
@@ -236,6 +272,7 @@ function seek(v, t) {
 // One check: step this camera's video to its next frame, detect, track, apply the rules, second look, draw.
 async function step() {
   const S = SYSTEMS[active], myGen = gen;
+  if (!S.live) return false; // this system's model is not loaded yet
   const ready = S.cams.filter(c => c.video && c.video.readyState >= 1 && c.video.duration && (!S.focus || c.id == S.focus));
   if (!ready.length) return false;
   const c = ready[S.rr++ % ready.length], v = c.video;
@@ -405,23 +442,52 @@ setInterval(tick, 1000); tick();
 setSystem('safety');
 ort.env.wasm.wasmPaths = new URL('ort/', location.href).href;
 ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)) : 1;
-$('go').onclick = async () => {
-  $('go').disabled = true;
+// Without graphics acceleration the accurate model takes about 3 s a frame on one CPU thread, the fast one under 1 s,
+// so the fast model is the default there. ?model=accurate or the model menu overrides it.
+async function pickModel() {
+  const S = SYSTEMS.safety, asked = new URLSearchParams(location.search).get('model');
+  if (asked && S.models[asked]) S.model = asked;
+  else if (!S.picked && await pickBackend() != 'webgpu') S.model = 'fast';
+  $('msel').value = S.model; modelPill(); renderCard();
+  $('dlsize').textContent = 'about ' + MB(SIZES[RUNTIME] + SIZES[M(S).file]) + ' MB';
+}
+pickModel().catch(() => {});
+// On a device without graphics acceleration every check is slow, so one camera runs live and the others wait.
+function oneCameraIfSlow(S) {
+  if (BACKEND == 'webgpu' || S.focusSet) return;
+  S.focusSet = true; S.focus = S.cams[0].id;
+  S.cams.forEach(x => x.el && x.el.classList.toggle('paused', x.id != S.focus));
+  $('hint').textContent = 'This device has no graphics acceleration, so one camera runs live. Tap another camera to run that one, or tap the live one again to run all four (slower).';
+}
+async function startLive(S) {
+  $('go').disabled = true; $('status').textContent = '';
   try {
-    // Without graphics acceleration the accurate model takes about 3 s a frame on one CPU thread, the fast one under 1 s,
-    // so the fast model is the default there. ?model=accurate or the model menu overrides it.
-    const S = SYSTEMS.safety, asked = new URLSearchParams(location.search).get('model');
-    if (asked && S.models[asked]) S.model = asked;
-    else if (!S.picked && await pickBackend() != 'webgpu') S.model = 'fast';
-    $('msel').value = S.model; modelPill(); renderCard();
-    $('status').textContent = S.model == 'accurate' ? 'Downloading the accurate site safety model (82 MB) and starting it…'
-      : 'This device has no graphics acceleration, so the fast model (38 MB) is used. Downloading and starting it…';
+    await prepare([RUNTIME, M(S).file], S.key == 'safety' ? 'the runtime and the ' + M(S).short.toLowerCase() + ' model' : 'the ' + S.title.toLowerCase() + ' model');
+    if (!ort.env.wasm.wasmBinary) ort.env.wasm.wasmBinary = bytes[RUNTIME]; // reuse the downloaded runtime, no second fetch
     let s = await session(M(S).file);
-    if (!asked && !S.picked && S.model == 'accurate' && !String(s.ep).startsWith('WebGPU')) { S.model = 'fast'; $('msel').value = S.model; modelPill(); renderCard(); s = await session(M(S).file); }
-    started = true;
-    $('start').style.display = 'none';
-    loop();
-    session(M(SYSTEMS.wildlife).file).catch(() => {});
-  } catch (e) { $('status').textContent = 'This browser could not start the model: ' + e.message + (DEBUG ? '\n' + 'gpu ' + !!navigator.gpu + ' isolated ' + self.crossOriginIsolated + ' threads ' + ort.env.wasm.numThreads + '\n' + P2E_LOG.join('\n') : ''); $('status').style.whiteSpace = 'pre-wrap'; $('go').disabled = false; }
-};
+    const asked = new URLSearchParams(location.search).get('model');
+    if (S.key == 'safety' && !asked && !S.picked && S.model == 'accurate' && !String(s.ep).startsWith('WebGPU')) {
+      S.model = 'fast'; $('msel').value = S.model; modelPill(); renderCard(); await prepare([M(S).file], 'the fast model'); s = await session(M(S).file);
+    }
+    // Camera videos wait until now, so they do not compete with the recorded clip and the model download.
+    S.cams.forEach(c => { if (c.video && c.video.preload != 'auto') { c.video.preload = 'auto'; c.video.load(); } });
+    S.live = true; $('start').style.display = 'none'; $('prog').hidden = true; $('recvid').pause();
+    oneCameraIfSlow(S); buildGridPause(S);
+    if (!started) { started = true; loop(); }
+  } catch (e) {
+    $('prog').hidden = true; $('go').disabled = false; $('retry').hidden = false;
+    $('status').textContent = 'The download or start failed: ' + e.message + '. Check the connection and try again.' + (DEBUG ? '\n' + 'gpu ' + !!navigator.gpu + ' isolated ' + self.crossOriginIsolated + ' threads ' + ort.env.wasm.numThreads + '\n' + P2E_LOG.join('\n') : '');
+    $('status').style.whiteSpace = 'pre-wrap';
+  }
+}
+function buildGridPause(S) { S.cams.forEach(x => x.el && x.el.classList.toggle('paused', !!S.focus && x.id != S.focus)); }
+$('go').onclick = async () => { await pickModel(); startLive(SYSTEMS[active]); };
+$('retry').onclick = () => startLive(SYSTEMS[active]);
+// The wildlife model is only downloaded when someone opens that tab with the demo running live.
+$('seg').addEventListener('click', () => setTimeout(() => {
+  const S = SYSTEMS[active];
+  if (started && !S.live) { $('start').style.display = 'grid'; document.querySelector('.rec').style.display = 'none'; document.querySelector('#start h2').textContent = 'Starting the ' + S.title.toLowerCase(); $('go').textContent = 'Run ' + S.title.toLowerCase() + ' live'; $('dlsize').textContent = 'about ' + MB(SIZES[M(S).file]) + ' MB'; startLive(S); }
+  else if (S.live) buildGridPause(S);
+  else if (!started) $('dlsize').textContent = 'about ' + MB(SIZES[RUNTIME] + SIZES[M(S).file]) + ' MB';
+}, 0));
 </script></body></html>

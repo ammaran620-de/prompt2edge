@@ -1,0 +1,58 @@
+{
+  "what": "Bytes a first-time visitor downloads before something useful shows, device without graphics acceleration",
+  "old": {
+    "rev": "main",
+    "useful_after": "press Start, then first live detection",
+    "path": {
+      "files": {
+        "docs/demo/index.html": 39123,
+        "docs/demo/ort/ort.webgpu.min.js": 70811,
+        "docs/demo/core.js": 8009,
+        "docs/demo/ort/ort-wasm-simd-threaded.asyncify.wasm": 28747738,
+        "docs/demo/weights/safety_fast.onnx": 38160598
+      },
+      "bytes": 67026279,
+      "MB": 63.92
+    },
+    "loaded_at_the_same_time": {
+      "files": {
+        "docs/demo/media/gate.mp4": 5971296,
+        "docs/demo/media/hall.mp4": 1691225,
+        "docs/demo/media/corridor.mp4": 5391740,
+        "docs/demo/media/photos.mp4": 9779469
+      },
+      "bytes": 22833730,
+      "MB": 21.78
+    }
+  },
+  "new": {
+    "rev": "working tree",
+    "useful_after": "page load, recorded clip plays (no click)",
+    "path": {
+      "files": {
+        "docs/demo/index.html": 46894,
+        "docs/demo/ort/ort.webgpu.min.js": 70811,
+        "docs/demo/core.js": 9684,
+        "docs/demo/media/recorded.jpg": 38021,
+        "docs/demo/media/recorded.mp4": 488860
+      },
+      "bytes": 654270,
+      "MB": 0.62,
+      "video_bytes_needed_to_start": "the clip is faststart, so playback starts before the whole 0.5 MB arrives"
+    },
+    "to_first_live_check": {
+      "files": {
+        "docs/demo/index.html": 46894,
+        "docs/demo/ort/ort.webgpu.min.js": 70811,
+        "docs/demo/core.js": 9684,
+        "docs/demo/media/recorded.jpg": 38021,
+        "docs/demo/media/recorded.mp4": 488860,
+        "docs/demo/ort/ort-wasm-simd-threaded.asyncify.wasm": 28747738,
+        "docs/demo/weights/safety_fast.onnx": 38160598
+      },
+      "bytes": 67562606,
+      "MB": 64.43
+    }
+  },
+  "note": "Byte counts only. Time depends on the connection and the device; measure it with the browser command."
+}

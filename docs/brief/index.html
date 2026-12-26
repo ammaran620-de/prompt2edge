@@ -9,7 +9,7 @@
 header{background:#0f1115;color:#fff;padding:40px 0 30px}h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:0 0 12px}
 header p{color:#c9ced8;font-size:18px;margin:0 0 18px;max-width:720px}
 .btns{display:flex;gap:10px;flex-wrap:wrap}.btn{display:inline-block;padding:10px 16px;border-radius:8px;font-weight:600;text-decoration:none}
-.btn.p{background:#7be0b5;color:#0f1115}.btn.s{border:1px solid #3a404c;color:#e7e9ee}
+.btn.p{background:#7be0b5;color:#0f1115}header .small{margin:12px 0 0;font-size:14px}header .small a{color:#c9ced8}.btn.s{border:1px solid #3a404c;color:#e7e9ee}
 section{padding:30px 0;border-bottom:1px solid var(--line)}h2{font-size:22px;margin:0 0 12px}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
 th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--bg)}
@@ -19,7 +19,8 @@ img{max-width:100%;border:1px solid var(--line);border-radius:8px}
 <header><div class=wrap>
 <h1>Prompt2Edge in one page</h1>
 <p>Hard hat, vest and forklift alerts from the CCTV cameras a site already has. It runs on an ordinary CPU on site, with no cloud and no GPU, and retrains on a new site's own photos with one command.</p>
-<div class=btns><a class="btn p" href="../demo/">Open the live demo</a><a class="btn s" href="../">Full project page</a><a class="btn s" href="https://github.com/ammaran620-de/prompt2edge">Code</a></div>
+<div class=btns><a class="btn p" href="../demo/media/recorded.mp4">Watch the clip</a><a class="btn p" href="../demo/">Try the demo</a><a class="btn p" href="#test">Test it on your cameras</a></div>
+<p class=small><a href="../">Full project page</a> · <a href="https://github.com/ammaran620-de/prompt2edge">Code</a></p>
 </div></header>
 <main class=wrap>
 
@@ -69,7 +70,7 @@ img{max-width:100%;border:1px solid var(--line);border-radius:8px}
 <p>Most misses are hard hats on workers far from the camera, a few pixels wide. A zoomed second look at each frame raised the test score from 91.7% to 92.7% (hard hats 90.3% to 92.2%), at about five times the work per frame, so it suits the server rather than the browser demo. The labels themselves are clean: a check of all 4,559 training boxes found 6 missing, now added.</p>
 </section>
 
-<section><h2>How a firm can test it on its own cameras</h2>
+<section id=test><h2>How a firm can test it on its own cameras</h2>
 <ol>
 <li>Open the live demo on a laptop: the detection runs on the laptop itself, nothing is uploaded.</li>
 <li>Share 100 to 200 frames from your own cameras, or let the system run in shadow mode on one camera for a few days.</li>
