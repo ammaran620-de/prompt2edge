@@ -1,0 +1,73 @@
+{
+ "what": "Validation scores (the 200 test images are not used)",
+ "val": [
+  "/home/user/work/human_ppe_v2/images/val",
+  "/home/user/work/maryland_gear05/images/val"
+ ],
+ "results": {
+  "/home/user/work/rebuilt/accurate_rebuilt_bn.pt": {
+   "/home/user/work/human_ppe_v2/images/val": {
+    "map50": 0.906,
+    "per_class": {
+     "person": 0.978,
+     "helmet": 0.929,
+     "vest": 0.9283,
+     "forklift": 0.7888
+    },
+    "labelled": {
+     "person": 174,
+     "helmet": 118,
+     "vest": 131,
+     "forklift": 14
+    }
+   },
+   "/home/user/work/maryland_gear05/images/val": {
+    "map50": 0.5154,
+    "per_class": {
+     "person": 0.557,
+     "helmet": 0.601,
+     "vest": 0.1278,
+     "forklift": 0.7757
+    },
+    "labelled": {
+     "person": 84,
+     "helmet": 84,
+     "vest": 84,
+     "forklift": 84
+    }
+   }
+  },
+  "/home/user/work/train/ft_m_gentle/weights/best.pt": {
+   "/home/user/work/human_ppe_v2/images/val": {
+    "map50": 0.9117,
+    "per_class": {
+     "person": 0.9752,
+     "helmet": 0.9394,
+     "vest": 0.9454,
+     "forklift": 0.7866
+    },
+    "labelled": {
+     "person": 174,
+     "helmet": 118,
+     "vest": 131,
+     "forklift": 14
+    }
+   },
+   "/home/user/work/maryland_gear05/images/val": {
+    "map50": 0.9678,
+    "per_class": {
+     "person": 0.997,
+     "helmet": 0.8846,
+     "vest": 0.9994,
+     "forklift": 0.9903
+    },
+    "labelled": {
+     "person": 84,
+     "helmet": 84,
+     "vest": 84,
+     "forklift": 84
+    }
+   }
+  }
+ }
+}

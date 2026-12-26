@@ -1,0 +1,41 @@
+{
+ "what": "Validation scores (the 200 test images are not used)",
+ "val": [
+  "/home/user/work/human_ppe_v2/images/val",
+  "/home/user/work/maryland_gear05/images/val"
+ ],
+ "results": {
+  "/home/user/work/train/gentle_best.pt": {
+   "/home/user/work/human_ppe_v2/images/val": {
+    "map50": 0.8929,
+    "per_class": {
+     "person": 0.9697,
+     "helmet": 0.9157,
+     "vest": 0.8758,
+     "forklift": 0.8104
+    },
+    "labelled": {
+     "person": 174,
+     "helmet": 118,
+     "vest": 131,
+     "forklift": 14
+    }
+   },
+   "/home/user/work/maryland_gear05/images/val": {
+    "map50": 0.9636,
+    "per_class": {
+     "person": 0.9716,
+     "helmet": 0.8943,
+     "vest": 0.9996,
+     "forklift": 0.989
+    },
+    "labelled": {
+     "person": 84,
+     "helmet": 84,
+     "vest": 84,
+     "forklift": 84
+    }
+   }
+  }
+ }
+}

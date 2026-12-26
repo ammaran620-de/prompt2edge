@@ -1,0 +1,38 @@
+{
+ "what": "Hard-hat and vest alerts on real yard video frames that no model trained on (the three Maryland validation videos).",
+ "frames_folder": "/home/user/work/maryland_gear05/images/val",
+ "results": {
+  "/tmp/accurate_shipped_openvino_model": {
+   "frames": 85,
+   "person_checks": 32,
+   "false_alarms": {
+    "no_helmet": 20,
+    "no_vest": 28
+   },
+   "quiet_correct": 3,
+   "alerts_on_unlabelled_people": 0,
+   "labelled_people_not_found": 52,
+   "forklift_frames": 84,
+   "forklift_found": 26,
+   "forklift_false_frames": 0,
+   "alerts_total": 48,
+   "share_of_checks_quiet": 0.0938
+  },
+  "/home/user/work/train/m_gentle_best_int8_openvino_model": {
+   "frames": 85,
+   "person_checks": 71,
+   "false_alarms": {
+    "no_helmet": 6,
+    "no_vest": 1
+   },
+   "quiet_correct": 65,
+   "alerts_on_unlabelled_people": 0,
+   "labelled_people_not_found": 13,
+   "forklift_frames": 84,
+   "forklift_found": 83,
+   "forklift_false_frames": 1,
+   "alerts_total": 7,
+   "share_of_checks_quiet": 0.9155
+  }
+ }
+}

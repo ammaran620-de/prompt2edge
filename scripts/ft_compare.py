@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from p2e.assets import MODEL  # noqa: E402
+from p2e.assets import MODEL, MODEL_ACCURATE  # noqa: E402
 from p2e.config import load_spec  # noqa: E402
 from p2e.datasets import CONSTRUCTION_PPE_MAP  # noqa: E402
 from p2e.evaluate import evaluate, yolo_predictor  # noqa: E402
@@ -39,6 +39,8 @@ def main(argv=None) -> int:
     ap.add_argument("--calib", required=True)
     ap.add_argument("--test", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--baseline", choices=["default", "accurate"], default="default",
+                    help="which shipped model to compare against")
     a = ap.parse_args(argv)
     from ultralytics import YOLO, settings
     settings.update({"sync": False})
@@ -47,7 +49,7 @@ def main(argv=None) -> int:
     new_path = YOLO(a.best).export(format="openvino", int8=True, data=a.calib, fraction=1.0, imgsz=640)
     export_s = time.perf_counter() - t
     installed = Path(tempfile.mkdtemp()) / "installed_openvino_model"
-    shutil.copytree(MODEL, installed)
+    shutil.copytree(MODEL if a.baseline == "default" else MODEL_ACCURATE, installed)
     imgs = list_images(a.test)
     old_p, new_p = yolo_predictor(str(installed)), yolo_predictor(new_path)
     g, pa = dc.run(old_p, imgs, CONSTRUCTION_PPE_MAP, names)
@@ -59,7 +61,7 @@ def main(argv=None) -> int:
     clearly_worse = [c for c in names if ci[c]["verdict"] == "worse"]
     keep = mb["map50"] > ma["map50"] and not clearly_worse
     rep = {"what": __doc__.strip().splitlines()[0], "test_images": len(imgs),
-           "before": "installed default (YOLO26s INT8)", "after": f"fine-tuned with Maryland forklifts (INT8), {a.best}",
+           "before": f"installed {a.baseline} model (INT8)", "after": f"fine-tuned with Maryland forklifts (INT8), {a.best}",
            "ap50": {c: {"before": ma["per_class"][c]["ap50"], "after": mb["per_class"][c]["ap50"],
                         "labelled": ma["per_class"][c]["gt"], "change_interval_95": ci[c]["interval_95"],
                         "verdict": ci[c]["verdict"]} for c in names},

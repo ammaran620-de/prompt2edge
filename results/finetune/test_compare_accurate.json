@@ -1,0 +1,69 @@
+{
+ "what": "Final check of the fine-tuned model: one run on the 200 test images, class by class, with 95% intervals.",
+ "test_images": 200,
+ "before": "installed accurate model (INT8)",
+ "after": "fine-tuned with Maryland forklifts (INT8), /home/user/work/train/m_gentle_best.pt",
+ "ap50": {
+  "person": {
+   "before": 0.9768,
+   "after": 0.9791,
+   "labelled": 481,
+   "change_interval_95": [
+    -0.003,
+    0.008
+   ],
+   "verdict": "within noise"
+  },
+  "helmet": {
+   "before": 0.9044,
+   "after": 0.9092,
+   "labelled": 294,
+   "change_interval_95": [
+    -0.0104,
+    0.0217
+   ],
+   "verdict": "within noise"
+  },
+  "vest": {
+   "before": 0.9527,
+   "after": 0.9485,
+   "labelled": 340,
+   "change_interval_95": [
+    -0.0109,
+    0.0002
+   ],
+   "verdict": "within noise"
+  },
+  "forklift": {
+   "before": 0.8446,
+   "after": 0.8039,
+   "labelled": 73,
+   "change_interval_95": [
+    -0.0964,
+    0.0035
+   ],
+   "verdict": "within noise"
+  }
+ },
+ "map50": {
+  "before": 0.9196,
+  "after": 0.9102,
+  "change_interval_95": [
+   -0.0238,
+   0.0028
+  ],
+  "verdict": "within noise"
+ },
+ "map50_95": {
+  "before": 0.7288,
+  "after": 0.7362
+ },
+ "cpu_ms_per_image_int8": {
+  "installed": 46.5,
+  "new": 47.5
+ },
+ "export_seconds": 67.3,
+ "new_model": "/home/user/work/train/m_gentle_best_int8_openvino_model/",
+ "clearly_worse": [],
+ "replace_by_rule": false
+}
