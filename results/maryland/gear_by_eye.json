@@ -1,0 +1,6 @@
+{
+ "what": "Eye check of the hard hats and vests added to the Maryland signallers (work/gear_sheets05/gear_0000.jpg, the first 96 people), 26 Dec 2026",
+ "seen": "every one of the 96 people wears a white hard hat and a red vest; every added box sits on the hat or the vest; a few vest boxes take in an arm",
+ "missing_after_lower_score_bar": "84 of 472 people had no hat found and 52 no vest; their frames are dropped (results/maryland/complete.json) so every kept frame has all four classes labelled",
+ "red_vests": "counted as vests (the owner did not object on 26 Dec 2026)"
+}

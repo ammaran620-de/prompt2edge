@@ -1,0 +1,25 @@
+{
+ "what": "Frames dropped because a person in them lacks a hard hat or vest label, or is not labelled at all",
+ "dropped": {
+  "train": 111,
+  "val": 40
+ },
+ "frames_left": {
+  "train": 422,
+  "val": 85
+ },
+ "boxes_left": {
+  "train": {
+   "person": 268,
+   "forklift": 421,
+   "vest": 268,
+   "helmet": 268
+  },
+  "val": {
+   "forklift": 84,
+   "person": 84,
+   "vest": 84,
+   "helmet": 84
+  }
+ }
+}

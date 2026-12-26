@@ -1,0 +1,42 @@
+{
+ "what": "Validation scores (the 200 test images are not used)",
+ "val": [
+  "/home/user/work/human_ppe_v2/images/val"
+ ],
+ "results": {
+  "installed": {
+   "/home/user/work/human_ppe_v2/images/val": {
+    "map50": 0.8964,
+    "per_class": {
+     "person": 0.9665,
+     "helmet": 0.9058,
+     "vest": 0.9046,
+     "forklift": 0.8087
+    },
+    "labelled": {
+     "person": 174,
+     "helmet": 118,
+     "vest": 131,
+     "forklift": 14
+    }
+   }
+  },
+  "/home/user/work/rebuilt/default_rebuilt.pt": {
+   "/home/user/work/human_ppe_v2/images/val": {
+    "map50": 0.8987,
+    "per_class": {
+     "person": 0.9665,
+     "helmet": 0.9143,
+     "vest": 0.9008,
+     "forklift": 0.8133
+    },
+    "labelled": {
+     "person": 174,
+     "helmet": 118,
+     "vest": 131,
+     "forklift": 14
+    }
+   }
+  }
+ }
+}

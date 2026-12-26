@@ -1,0 +1,5995 @@
+{
+ "what": "Hard hats and vests added to the Maryland signallers by the teacher, from enlarged person crops",
+ "teacher": "yoloe-26x-seg.pt",
+ "min_score": 0.05,
+ "people": 472,
+ "added": {
+  "helmet": 388,
+  "vest": 420
+ },
+ "people_without_hat": 84,
+ "people_without_vest": 52,
+ "rows": [
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-0_jpg.rf.28a7c01d4cf3dd958077c9fa7c6bdfb2",
+   "person": [
+    177,
+    296,
+    246,
+    538
+   ],
+   "added": {
+    "helmet": 0.648,
+    "vest": 0.178
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-10_jpg.rf.0a52bb99d75c329569e57c99b1064371",
+   "person": [
+    476,
+    163,
+    524,
+    333
+   ],
+   "added": {
+    "vest": 0.766,
+    "helmet": 0.601
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-11_jpg.rf.1b132f159d5eca4a0c11c47fa1723a08",
+   "person": [
+    478,
+    164,
+    530,
+    355
+   ],
+   "added": {
+    "helmet": 0.599,
+    "vest": 0.105
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-12_jpg.rf.2668bc550f750034621c5b049f448135",
+   "person": [
+    137,
+    194,
+    191,
+    360
+   ],
+   "added": {
+    "helmet": 0.158,
+    "vest": 0.109
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-13_jpg.rf.7a03902372825bc782d10a807bad834f",
+   "person": [
+    129,
+    202,
+    187,
+    382
+   ],
+   "added": {
+    "helmet": 0.779,
+    "vest": 0.225
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-14_jpg.rf.5d251927c5a3d7ff3d32e3f4f79cbff2",
+   "person": [
+    493,
+    231,
+    555,
+    415
+   ],
+   "added": {
+    "helmet": 0.271
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-15_jpg.rf.499efa4c6b757b7b780fe916e99a5ef8",
+   "person": [
+    109,
+    239,
+    173,
+    423
+   ],
+   "added": {
+    "helmet": 0.339
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-16_jpg.rf.763fee03fa0ad8687fb53bfd88c50069",
+   "person": [
+    445,
+    257,
+    519,
+    429
+   ],
+   "added": {
+    "helmet": 0.257,
+    "vest": 0.239
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-17_jpg.rf.d2551ee6cb607f53e3f1bf7cb325d5d7",
+   "person": [
+    199,
+    232,
+    260,
+    414
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-18_jpg.rf.62e8b2ed96df57a30c564bc380d785be",
+   "person": [
+    255,
+    234,
+    311,
+    407
+   ],
+   "added": {
+    "helmet": 0.523,
+    "vest": 0.471
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-19_jpg.rf.b0df811aba535f95ab8f7041a386b42f",
+   "person": [
+    275,
+    201,
+    331,
+    359
+   ],
+   "added": {
+    "helmet": 0.694,
+    "vest": 0.206
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-1_jpg.rf.589b9e07739e4f3e28bb4e2cba32d363",
+   "person": [
+    204,
+    288,
+    269,
+    504
+   ],
+   "added": {
+    "vest": 0.346,
+    "helmet": 0.281
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-20_jpg.rf.46744accbd9f2038cfe4c69197391795",
+   "person": [
+    291,
+    192,
+    332,
+    348
+   ],
+   "added": {
+    "vest": 0.514,
+    "helmet": 0.142
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-21_jpg.rf.0bf53099580e816249eee2dff7731f1d",
+   "person": [
+    326,
+    241,
+    370,
+    398
+   ],
+   "added": {
+    "vest": 0.256,
+    "helmet": 0.19
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-22_jpg.rf.1c133cc563fc1ba52aba187eb9afaaa2",
+   "person": [
+    211,
+    275,
+    251,
+    425
+   ],
+   "added": {
+    "helmet": 0.052
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-23_jpg.rf.0d7d03d474018585ad4729a3e4628659",
+   "person": [
+    443,
+    289,
+    477,
+    439
+   ],
+   "added": {
+    "vest": 0.393,
+    "helmet": 0.228
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-24_jpg.rf.b3eb8b9d6f8e6895071e8df950cb045d",
+   "person": [
+    451,
+    285,
+    491,
+    443
+   ],
+   "added": {
+    "helmet": 0.519,
+    "vest": 0.244
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-25_jpg.rf.5b05c80641a12947fc695c8a680b7c3c",
+   "person": [
+    151,
+    254,
+    203,
+    394
+   ],
+   "added": {
+    "helmet": 0.503,
+    "vest": 0.394
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-26_jpg.rf.74f55d29b7932522d64dd9b27253c8d1",
+   "person": [
+    462,
+    233,
+    518,
+    377
+   ],
+   "added": {
+    "vest": 0.618,
+    "helmet": 0.463
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-27_jpg.rf.dfd7090d62b1d44bda1e19192228ed55",
+   "person": [
+    498,
+    218,
+    552,
+    356
+   ],
+   "added": {
+    "helmet": 0.372,
+    "vest": 0.09
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-28_jpg.rf.78a02289c0a99d8fc6cc20e78b219a10",
+   "person": [
+    506,
+    192,
+    558,
+    332
+   ],
+   "added": {
+    "helmet": 0.593,
+    "vest": 0.339
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-29_jpg.rf.63b7cb132b74bdce3b763b22eff26243",
+   "person": [
+    78,
+    168,
+    117,
+    296
+   ],
+   "added": {
+    "helmet": 0.431,
+    "vest": 0.257
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-2_jpg.rf.969cc09929c75a5eb626097d026f594b",
+   "person": [
+    138,
+    261,
+    214,
+    475
+   ],
+   "added": {
+    "helmet": 0.255,
+    "vest": 0.232
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-30_jpg.rf.26afb26b4bcadf35e70457110badc759",
+   "person": [
+    107,
+    162,
+    142,
+    281
+   ],
+   "added": {
+    "vest": 0.666,
+    "helmet": 0.548
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-31_jpg.rf.ce1f0dd67567b96794e415f4c6f00b4e",
+   "person": [
+    137,
+    251,
+    173,
+    356
+   ],
+   "added": {
+    "vest": 0.539,
+    "helmet": 0.481
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-32_jpg.rf.61cc1c5840de34c78a6f3ef13018eabf",
+   "person": [
+    187,
+    290,
+    212,
+    393
+   ],
+   "added": {
+    "vest": 0.822,
+    "helmet": 0.534
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-33_jpg.rf.bb4a625025fd2498af88ed20cbe8d07e",
+   "person": [
+    393,
+    291,
+    423,
+    383
+   ],
+   "added": {
+    "vest": 0.403,
+    "helmet": 0.249
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-34_jpg.rf.89047940a43b2229629e14410e4a6dae",
+   "person": [
+    384,
+    273,
+    412,
+    383
+   ],
+   "added": {
+    "helmet": 0.311,
+    "vest": 0.136
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-35_jpg.rf.09b31970be66e6dcbc613e1911a1488d",
+   "person": [
+    366,
+    278,
+    400,
+    389
+   ],
+   "added": {
+    "helmet": 0.258
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-36_jpg.rf.f01bf77bf547e27afe817d3a14b1291c",
+   "person": [
+    255,
+    275,
+    283,
+    384
+   ],
+   "added": {
+    "helmet": 0.092
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-37_jpg.rf.48d73865414993216e0b051884feb3dc",
+   "person": [
+    256,
+    281,
+    284,
+    386
+   ],
+   "added": {
+    "helmet": 0.317,
+    "vest": 0.313
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-38_jpg.rf.d337eb0b43c6554d0d65591ef0782154",
+   "person": [
+    253,
+    260,
+    283,
+    373
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-39_jpg.rf.9d9be7e2487fa633787570d87151c4d3",
+   "person": [
+    319,
+    254,
+    345,
+    361
+   ],
+   "added": {
+    "vest": 0.084
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-3_jpg.rf.eb3ccd4a300bb8afa853469c8d33682a",
+   "person": [
+    126,
+    254,
+    186,
+    473
+   ],
+   "added": {
+    "helmet": 0.42,
+    "vest": 0.269
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-4_jpg.rf.b101a11f1383e7d6dfffa3f23a361bb4",
+   "person": [
+    466,
+    266,
+    519,
+    470
+   ],
+   "added": {
+    "helmet": 0.3,
+    "vest": 0.227
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-5_jpg.rf.21de9473fd3b20cd523da13fa7ede58e",
+   "person": [
+    505,
+    244,
+    577,
+    453
+   ],
+   "added": {
+    "helmet": 0.464,
+    "vest": 0.162
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-6_jpg.rf.bdb195f6fe8f886697f7d6d935252c86",
+   "person": [
+    530,
+    236,
+    599,
+    430
+   ],
+   "added": {
+    "helmet": 0.458,
+    "vest": 0.099
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-7_jpg.rf.d29594f4a9db11b8daaaa875a59e3919",
+   "person": [
+    71,
+    228,
+    129,
+    402
+   ],
+   "added": {
+    "helmet": 0.682,
+    "vest": 0.133
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-8_jpg.rf.e8764ecd89de32b831e0d5bc282a18ca",
+   "person": [
+    52,
+    215,
+    106,
+    399
+   ],
+   "added": {
+    "helmet": 0.5,
+    "vest": 0.149
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_N-50_003_-_MP4-9_jpg.rf.abd3f5cc797d0d822dbd5eb63f51fc08",
+   "person": [
+    69,
+    169,
+    126,
+    393
+   ],
+   "added": {
+    "vest": 0.761
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-0_jpg.rf.4b1fda861ae9c80fb98dc3886f35cefe",
+   "person": [
+    86,
+    260,
+    113,
+    415
+   ],
+   "added": {
+    "helmet": 0.57,
+    "vest": 0.395
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-10_jpg.rf.d85639d3ee2f67737d128bb52ccf31a1",
+   "person": [
+    90,
+    276,
+    128,
+    466
+   ],
+   "added": {
+    "vest": 0.529,
+    "helmet": 0.32
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-11_jpg.rf.a3ff0f5ca376973e797b0cdcfd75dead",
+   "person": [
+    84,
+    271,
+    138,
+    464
+   ],
+   "added": {
+    "helmet": 0.497,
+    "vest": 0.446
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-12_jpg.rf.4b7ad41c043d1b571caddf32c048cd10",
+   "person": [
+    481,
+    265,
+    519,
+    465
+   ],
+   "added": {
+    "vest": 0.507,
+    "helmet": 0.066
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-13_jpg.rf.51489f65bbbd1632a4d8c2f8b36c34f3",
+   "person": [
+    113,
+    271,
+    168,
+    469
+   ],
+   "added": {
+    "vest": 0.65,
+    "helmet": 0.233
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-14_jpg.rf.41adad23456aacc67c2da0f04ae2148f",
+   "person": [
+    469,
+    272,
+    509,
+    470
+   ],
+   "added": {
+    "helmet": 0.339,
+    "vest": 0.083
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-15_jpg.rf.7126cf0e0e31b9a818152913f1252fb2",
+   "person": [
+    462,
+    274,
+    500,
+    474
+   ],
+   "added": {
+    "helmet": 0.423,
+    "vest": 0.079
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-16_jpg.rf.57a05092a762a44cb097cd924e0b9eb2",
+   "person": [
+    462,
+    274,
+    521,
+    483
+   ],
+   "added": {
+    "helmet": 0.386,
+    "vest": 0.27
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-17_jpg.rf.fd81af8e2a78e7d534734a82a59624be",
+   "person": [
+    125,
+    279,
+    183,
+    483
+   ],
+   "added": {
+    "vest": 0.071
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-18_jpg.rf.b2710ff03d9d3a3e45a772ed9b8e8d9b",
+   "person": [
+    147,
+    271,
+    189,
+    483
+   ],
+   "added": {
+    "helmet": 0.398,
+    "vest": 0.165
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-19_jpg.rf.30cdf4938c86c51722e4b7c2da074f0c",
+   "person": [
+    149,
+    280,
+    190,
+    486
+   ],
+   "added": {
+    "vest": 0.11
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-1_jpg.rf.6ebf0947d6ce2a2cce59f0162ae54d81",
+   "person": [
+    523,
+    258,
+    557,
+    417
+   ],
+   "added": {
+    "vest": 0.227,
+    "helmet": 0.139
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-20_jpg.rf.961c937ebe9c19a3c1648abd3bf59ba4",
+   "person": [
+    445,
+    280,
+    481,
+    466
+   ],
+   "added": {
+    "helmet": 0.17,
+    "vest": 0.16
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-21_jpg.rf.33780e140a1ac6f694ada86b24f31e68",
+   "person": [
+    147,
+    280,
+    194,
+    456
+   ],
+   "added": {
+    "helmet": 0.453,
+    "vest": 0.131
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-22_jpg.rf.b65e356327946d8e4b17e8d32f7c16f3",
+   "person": [
+    120,
+    286,
+    171,
+    454
+   ],
+   "added": {
+    "helmet": 0.346,
+    "vest": 0.31
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-23_jpg.rf.4c6cdd8136a2d1a9308a7f55c2ce900b",
+   "person": [
+    496,
+    279,
+    530,
+    453
+   ],
+   "added": {
+    "vest": 0.209,
+    "helmet": 0.108
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-24_jpg.rf.d4aca420d008fc504d3f06984866d2b1",
+   "person": [
+    482,
+    278,
+    526,
+    446
+   ],
+   "added": {
+    "helmet": 0.069
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-25_jpg.rf.5efc0f9da67c33242427075b797f579f",
+   "person": [
+    123,
+    268,
+    154,
+    436
+   ],
+   "added": {
+    "helmet": 0.412,
+    "vest": 0.23
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-26_jpg.rf.7e132524bedcb8cfe2680e386791743d",
+   "person": [
+    115,
+    265,
+    143,
+    431
+   ],
+   "added": {
+    "helmet": 0.311,
+    "vest": 0.058
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-27_jpg.rf.04d5197cb6ffed48b9aa09f990734776",
+   "person": [
+    41,
+    270,
+    99,
+    424
+   ],
+   "added": {
+    "helmet": 0.305,
+    "vest": 0.076
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-28_jpg.rf.4811852710850c568e3585939e8ced2d",
+   "person": [
+    54,
+    258,
+    102,
+    408
+   ],
+   "added": {
+    "vest": 0.289,
+    "helmet": 0.125
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-29_jpg.rf.65aa3888c05ddeddc9437327e6e2d053",
+   "person": [
+    49,
+    256,
+    88,
+    399
+   ],
+   "added": {
+    "vest": 0.275,
+    "helmet": 0.065
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-2_jpg.rf.0a566dd580bdc0d2ea68440aea362572",
+   "person": [
+    67,
+    259,
+    108,
+    418
+   ],
+   "added": {
+    "vest": 0.465,
+    "helmet": 0.389
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-30_jpg.rf.cdaa328e460e25363532dcb4dda90d0b",
+   "person": [
+    554,
+    253,
+    598,
+    390
+   ],
+   "added": {
+    "vest": 0.088,
+    "helmet": 0.056
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-31_jpg.rf.94fb1035726be7f24da440c25ff172cc",
+   "person": [
+    561,
+    250,
+    603,
+    386
+   ],
+   "added": {
+    "vest": 0.502,
+    "helmet": 0.28
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-32_jpg.rf.8ec63a9877d7b93aa41d4a2041b845ae",
+   "person": [
+    56,
+    244,
+    88,
+    377
+   ],
+   "added": {
+    "helmet": 0.517,
+    "vest": 0.447
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-33_jpg.rf.69ae3a7ded89ff7fff92beaa0d060b3d",
+   "person": [
+    560,
+    245,
+    584,
+    371
+   ],
+   "added": {
+    "helmet": 0.102
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-34_jpg.rf.45cbfba6d2771710a4d649a76322abd5",
+   "person": [
+    558,
+    242,
+    588,
+    362
+   ],
+   "added": {
+    "vest": 0.755,
+    "helmet": 0.156
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-35_jpg.rf.05835f25ee84c16a079dfa45b4e59f7c",
+   "person": [
+    61,
+    237,
+    90,
+    355
+   ],
+   "added": {
+    "helmet": 0.63,
+    "vest": 0.209
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-36_jpg.rf.491bb3d90be26a6ee2f38d742e929ccd",
+   "person": [
+    66,
+    239,
+    94,
+    353
+   ],
+   "added": {
+    "helmet": 0.446,
+    "vest": 0.06
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-37_jpg.rf.c81c517138d58c6dd11ad4ab39aecad2",
+   "person": [
+    541,
+    258,
+    568,
+    362
+   ],
+   "added": {
+    "vest": 0.053
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-38_jpg.rf.e0af7de2c7af062f6ff981b49715a542",
+   "person": [
+    82,
+    262,
+    104,
+    367
+   ],
+   "added": {
+    "helmet": 0.054
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-39_jpg.rf.70509598d76b44cb43a2b1488c97c95a",
+   "person": [
+    97,
+    256,
+    123,
+    364
+   ],
+   "added": {
+    "helmet": 0.774,
+    "vest": 0.308
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-3_jpg.rf.82704516b3fdfd4b495ad46415a11058",
+   "person": [
+    79,
+    261,
+    103,
+    426
+   ],
+   "added": {
+    "vest": 0.302,
+    "helmet": 0.102
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-40_jpg.rf.5918954a744f2a99cb32bd381e14dd10",
+   "person": [
+    519,
+    255,
+    539,
+    373
+   ],
+   "added": {
+    "helmet": 0.396,
+    "vest": 0.12
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-41_jpg.rf.50e5a52bc185af812498c3ad96195b86",
+   "person": [
+    111,
+    244,
+    142,
+    378
+   ],
+   "added": {
+    "vest": 0.075,
+    "helmet": 0.051
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-42_jpg.rf.40a557f25e735214fa6bc8256f841b2e",
+   "person": [
+    111,
+    245,
+    137,
+    381
+   ],
+   "added": {
+    "helmet": 0.083,
+    "vest": 0.073
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-43_jpg.rf.eee82b27bcad2a15b20232f997501e00",
+   "person": [
+    119,
+    255,
+    142,
+    381
+   ],
+   "added": {
+    "vest": 0.161,
+    "helmet": 0.064
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-44_jpg.rf.6c500f1ea38f21e5626f8d5eea7b0c40",
+   "person": [
+    136,
+    254,
+    162,
+    392
+   ],
+   "added": {
+    "helmet": 0.071
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-45_jpg.rf.3ae384215524187b9d43b1f903d3ded0",
+   "person": [
+    481,
+    254,
+    505,
+    396
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-46_jpg.rf.5205cb257a8460d46f5c19cf4a1e3bbc",
+   "person": [
+    450,
+    267,
+    478,
+    395
+   ],
+   "added": {
+    "vest": 0.227
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-47_jpg.rf.7f699c3331c2f3f743a9c2908c4c363b",
+   "person": [
+    183,
+    262,
+    210,
+    395
+   ],
+   "added": {
+    "vest": 0.181,
+    "helmet": 0.124
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-48_jpg.rf.0a30824b053e09fabbddb620915470b2",
+   "person": [
+    402,
+    263,
+    426,
+    393
+   ],
+   "added": {
+    "vest": 0.068
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-49_jpg.rf.c03b62671290d423bb5459e939db886c",
+   "person": [
+    410,
+    272,
+    452,
+    402
+   ],
+   "added": {
+    "vest": 0.538,
+    "helmet": 0.225
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-4_jpg.rf.dc313322bba857a2239e00df8f88f449",
+   "person": [
+    67,
+    267,
+    97,
+    429
+   ],
+   "added": {
+    "helmet": 0.463,
+    "vest": 0.165
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-50_jpg.rf.02e93b07bafa0e4590f571f586bf8207",
+   "person": [
+    187,
+    269,
+    233,
+    402
+   ],
+   "added": {
+    "vest": 0.234,
+    "helmet": 0.054
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-5_jpg.rf.ab2c6b2857073c4560bcd61301fbe5eb",
+   "person": [
+    56,
+    262,
+    104,
+    430
+   ],
+   "added": {
+    "vest": 0.244,
+    "helmet": 0.129
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-6_jpg.rf.4c9eaf7e56aa26e983699d5321e5bf6d",
+   "person": [
+    52,
+    265,
+    98,
+    441
+   ],
+   "added": {
+    "helmet": 0.713,
+    "vest": 0.198
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-7_jpg.rf.f0f3224b22fef841696ebd052058a0df",
+   "person": [
+    533,
+    268,
+    569,
+    443
+   ],
+   "added": {
+    "helmet": 0.505
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-8_jpg.rf.4a8d3c92b5549f5822406f318a4e0fe6",
+   "person": [
+    72,
+    266,
+    111,
+    443
+   ],
+   "added": {
+    "helmet": 0.442,
+    "vest": 0.24
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_008-_MP4-9_jpg.rf.9a9a364980a8afd1b918ae888c68cf73",
+   "person": [
+    79,
+    267,
+    115,
+    439
+   ],
+   "added": {
+    "helmet": 0.654,
+    "vest": 0.146
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-0_jpg.rf.191b606b3ad3bf436f68aef047144ef9",
+   "person": [
+    136,
+    216,
+    169,
+    361
+   ],
+   "added": {
+    "vest": 0.051
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-10_jpg.rf.9efe6facaf61e71986db0704a9613ee7",
+   "person": [
+    421,
+    250,
+    469,
+    414
+   ],
+   "added": {
+    "vest": 0.692,
+    "helmet": 0.246
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-11_jpg.rf.340c7bdcb49efa1e169917a22e38d849",
+   "person": [
+    406,
+    253,
+    452,
+    411
+   ],
+   "added": {
+    "helmet": 0.19,
+    "vest": 0.133
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-12_jpg.rf.6850234e681832dfd54c6e39965de00e",
+   "person": [
+    385,
+    258,
+    419,
+    423
+   ],
+   "added": {
+    "vest": 0.207
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-13_jpg.rf.22ca579666680f235115a4dc689be693",
+   "person": [
+    372,
+    262,
+    408,
+    425
+   ],
+   "added": {
+    "vest": 0.399
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-14_jpg.rf.5972beac0f4852fa073ef69433a60aac",
+   "person": [
+    235,
+    269,
+    267,
+    443
+   ],
+   "added": {
+    "vest": 0.541
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-15_jpg.rf.403e1340190c52088001617b3fee6f62",
+   "person": [
+    385,
+    275,
+    423,
+    450
+   ],
+   "added": {
+    "vest": 0.175,
+    "helmet": 0.13
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-16_jpg.rf.2f6052a170e5121596f228fa013c177a",
+   "person": [
+    196,
+    265,
+    236,
+    445
+   ],
+   "added": {
+    "vest": 0.302,
+    "helmet": 0.06
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-17_jpg.rf.e6306707cac95836b8236d4647211cf0",
+   "person": [
+    413,
+    236,
+    450,
+    405
+   ],
+   "added": {
+    "vest": 0.366,
+    "helmet": 0.086
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-18_jpg.rf.f56c9ee006d49b594ae6f05d648b0f54",
+   "person": [
+    422,
+    214,
+    462,
+    381
+   ],
+   "added": {
+    "vest": 0.058
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-19_jpg.rf.07ae9076a6e01ad2d6a8d294f863cba6",
+   "person": [
+    421,
+    205,
+    465,
+    369
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-1_jpg.rf.82b5409e4ca72ddca4f706261521efa3",
+   "person": [
+    472,
+    213,
+    500,
+    349
+   ],
+   "added": {
+    "vest": 0.64,
+    "helmet": 0.095
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-20_jpg.rf.5c94b01857baade7325bd16d49fbb9ec",
+   "person": [
+    119,
+    210,
+    170,
+    360
+   ],
+   "added": {
+    "vest": 0.817,
+    "helmet": 0.448
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-21_jpg.rf.a984446e80fa0c6e717713e8d71700be",
+   "person": [
+    96,
+    213,
+    150,
+    370
+   ],
+   "added": {
+    "vest": 0.625,
+    "helmet": 0.201
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-22_jpg.rf.789434593424c52f7f833669cee29d76",
+   "person": [
+    502,
+    224,
+    544,
+    384
+   ],
+   "added": {
+    "vest": 0.711
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-23_jpg.rf.348e4ee6ecba7af9119bcc917e44cf92",
+   "person": [
+    87,
+    241,
+    129,
+    391
+   ],
+   "added": {
+    "vest": 0.317
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-24_jpg.rf.22d1fd0bfc859ec234e35432f158183a",
+   "person": [
+    534,
+    244,
+    579,
+    393
+   ],
+   "added": {
+    "helmet": 0.352,
+    "vest": 0.344
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-25_jpg.rf.39eb5de07583f3beb2b531a8992a1ce3",
+   "person": [
+    532,
+    241,
+    572,
+    385
+   ],
+   "added": {
+    "helmet": 0.344,
+    "vest": 0.329
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-26_jpg.rf.53872647521186f004bebc03ff9411fc",
+   "person": [
+    525,
+    242,
+    563,
+    371
+   ],
+   "added": {
+    "vest": 0.421,
+    "helmet": 0.169
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-27_jpg.rf.be4d8fb8cea9c4778dbeb475226a5225",
+   "person": [
+    526,
+    235,
+    579,
+    368
+   ],
+   "added": {
+    "vest": 0.565,
+    "helmet": 0.066
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-28_jpg.rf.dffba32f2cafa62371caf54bbacb4f7a",
+   "person": [
+    517,
+    221,
+    557,
+    347
+   ],
+   "added": {
+    "vest": 0.19,
+    "helmet": 0.184
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-29_jpg.rf.be6af6f77bf411e3ce6c2ce32daa26f0",
+   "person": [
+    79,
+    212,
+    127,
+    329
+   ],
+   "added": {
+    "vest": 0.281
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-2_jpg.rf.5ea17c2fa7aa024d822dddbbea76f877",
+   "person": [
+    477,
+    214,
+    521,
+    356
+   ],
+   "added": {
+    "vest": 0.903,
+    "helmet": 0.266
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-30_jpg.rf.c31c6f8edfde78a64367492eef16ed79",
+   "person": [
+    80,
+    197,
+    132,
+    313
+   ],
+   "added": {
+    "vest": 0.1
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-31_jpg.rf.7a052e5e2841d049202683488236a53d",
+   "person": [
+    506,
+    189,
+    530,
+    302
+   ],
+   "added": {
+    "vest": 0.384
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-32_jpg.rf.2eb31f1fc17a3c13a2206cbee907905d",
+   "person": [
+    102,
+    172,
+    134,
+    288
+   ],
+   "added": {
+    "vest": 0.203
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-33_jpg.rf.c895e998a25f7a0694b4c12500b795a5",
+   "person": [
+    111,
+    163,
+    143,
+    275
+   ],
+   "added": {
+    "vest": 0.11
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-34_jpg.rf.1e5a8eaeb929462ede6c1ed230ca998b",
+   "person": [
+    119,
+    170,
+    149,
+    298
+   ],
+   "added": {
+    "vest": 0.55
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-35_jpg.rf.709b208dcd9cc22c8bc619dbe6893a6b",
+   "person": [
+    111,
+    187,
+    141,
+    293
+   ],
+   "added": {
+    "vest": 0.283
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-36_jpg.rf.5c2caf72e0236f6447226c2f61cd7fa8",
+   "person": [
+    105,
+    189,
+    147,
+    295
+   ],
+   "added": {
+    "vest": 0.548
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-37_jpg.rf.2cc8ab68a7a7a37376659a6c6784469f",
+   "person": [
+    467,
+    195,
+    489,
+    299
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-38_jpg.rf.b37dc008f9bf38c0d859d27bdd7adc3a",
+   "person": [
+    179,
+    205,
+    205,
+    319
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-39_jpg.rf.c60e23371f0777b0db7e4a5d97653170",
+   "person": [
+    436,
+    214,
+    468,
+    326
+   ],
+   "added": {
+    "vest": 0.35,
+    "helmet": 0.055
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-3_jpg.rf.6cc261f2678343ef71f5fb1de14e4546",
+   "person": [
+    133,
+    226,
+    177,
+    359
+   ],
+   "added": {
+    "vest": 0.905,
+    "helmet": 0.323
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-40_jpg.rf.16ebe6bfe856d4055040786a6168c0ec",
+   "person": [
+    175,
+    226,
+    199,
+    348
+   ],
+   "added": {
+    "vest": 0.137
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-41_jpg.rf.5c9288437402917e5a77072a40d8da26",
+   "person": [
+    434,
+    229,
+    468,
+    357
+   ],
+   "added": {
+    "vest": 0.199
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-42_jpg.rf.4ff33863a55adcefd3e0206d050885b4",
+   "person": [
+    196,
+    224,
+    222,
+    360
+   ],
+   "added": {
+    "vest": 0.365
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-43_jpg.rf.1c4b2b99b539ec3c7b63d16868dfeda7",
+   "person": [
+    195,
+    225,
+    227,
+    362
+   ],
+   "added": {
+    "vest": 0.094,
+    "helmet": 0.082
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-44_jpg.rf.d2b19f2a0bdf00423bb706f8b7cfadf5",
+   "person": [
+    177,
+    224,
+    208,
+    378
+   ],
+   "added": {
+    "vest": 0.709,
+    "helmet": 0.07
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-45_jpg.rf.1c1184dd36fccbf2a99513ab7a0ce935",
+   "person": [
+    207,
+    224,
+    233,
+    381
+   ],
+   "added": {
+    "vest": 0.251,
+    "helmet": 0.055
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-46_jpg.rf.70643a2c29f1a3eb0186b2f76a1c998c",
+   "person": [
+    229,
+    221,
+    267,
+    375
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-4_jpg.rf.8d9fc3992d35aef2a8e65b1611f94b26",
+   "person": [
+    151,
+    232,
+    183,
+    375
+   ],
+   "added": {
+    "helmet": 0.668,
+    "vest": 0.291
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-5_jpg.rf.4368102935dbafaf83361b1845a64f7e",
+   "person": [
+    482,
+    247,
+    548,
+    396
+   ],
+   "added": {
+    "helmet": 0.425,
+    "vest": 0.057
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-6_jpg.rf.b810b4b5a6ef6072e6d7c38e59c04bb2",
+   "person": [
+    115,
+    263,
+    161,
+    413
+   ],
+   "added": {
+    "vest": 0.646
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-7_jpg.rf.c372c7144399d86505b568df74b0e805",
+   "person": [
+    470,
+    263,
+    519,
+    429
+   ],
+   "added": {
+    "vest": 0.487
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-8_jpg.rf.0a18e6c318ac959adeb63730cce856e4",
+   "person": [
+    146,
+    266,
+    184,
+    438
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E01_Y-49_009-_MP4-9_jpg.rf.85f38aac7db3d5bcb2b64293e26fae42",
+   "person": [
+    175,
+    258,
+    213,
+    422
+   ],
+   "added": {
+    "vest": 0.127
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-0_jpg.rf.1d0696d4d623438650e4b27f3e87fc5d",
+   "person": [
+    109,
+    136,
+    153,
+    314
+   ],
+   "added": {
+    "helmet": 0.679,
+    "vest": 0.062
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-10_jpg.rf.c9794bba418a07c163b323c2438cc28b",
+   "person": [
+    219,
+    189,
+    275,
+    375
+   ],
+   "added": {
+    "vest": 0.667,
+    "helmet": 0.289
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-11_jpg.rf.68f27f3a0d8bdca2aae8b0552982c78e",
+   "person": [
+    358,
+    163,
+    404,
+    327
+   ],
+   "added": {
+    "vest": 0.806,
+    "helmet": 0.424
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-12_jpg.rf.93b171ad692f7d3ef9a6f416892de0aa",
+   "person": [
+    242,
+    160,
+    278,
+    324
+   ],
+   "added": {
+    "helmet": 0.241,
+    "vest": 0.207
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-13_jpg.rf.284a5bf0e36855ef5aa49990142dd402",
+   "person": [
+    219,
+    204,
+    249,
+    362
+   ],
+   "added": {
+    "vest": 0.149,
+    "helmet": 0.064
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-14_jpg.rf.6e63acc7441faf4e0b6a46fb49ba437b",
+   "person": [
+    166,
+    231,
+    203,
+    383
+   ],
+   "added": {
+    "vest": 0.299,
+    "helmet": 0.268
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-15_jpg.rf.4b9336a634819d6a8cfecee508f5f1b3",
+   "person": [
+    478,
+    259,
+    522,
+    415
+   ],
+   "added": {
+    "vest": 0.785,
+    "helmet": 0.302
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-16_jpg.rf.e5448a815dd8754b7baf55acf35ca6d2",
+   "person": [
+    459,
+    258,
+    505,
+    406
+   ],
+   "added": {
+    "helmet": 0.268
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-17_jpg.rf.b86e6d077d3cb2f80bf9f91ab6daa5d0",
+   "person": [
+    99,
+    252,
+    145,
+    398
+   ],
+   "added": {
+    "vest": 0.203,
+    "helmet": 0.147
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-18_jpg.rf.a434a87a0662899f927cd69516049bf5",
+   "person": [
+    79,
+    253,
+    129,
+    395
+   ],
+   "added": {
+    "helmet": 0.331,
+    "vest": 0.266
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-19_jpg.rf.3e5a077af97fc9fe9774a5dddc8bd03b",
+   "person": [
+    452,
+    231,
+    482,
+    357
+   ],
+   "added": {
+    "helmet": 0.608,
+    "vest": 0.435
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-1_jpg.rf.6bf4c64607a3714cfadd7dfdec727d81",
+   "person": [
+    491,
+    139,
+    553,
+    300
+   ],
+   "added": {
+    "helmet": 0.441,
+    "vest": 0.256
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-20_jpg.rf.8890cab48cc78aeeabf71d6dac5d22aa",
+   "person": [
+    127,
+    216,
+    167,
+    348
+   ],
+   "added": {
+    "helmet": 0.518,
+    "vest": 0.434
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-21_jpg.rf.9a14f6d86178549e137112ff17b38319",
+   "person": [
+    79,
+    206,
+    125,
+    337
+   ],
+   "added": {
+    "helmet": 0.812,
+    "vest": 0.641
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-22_jpg.rf.f631bee7c5a5982430002cce7d8e73dc",
+   "person": [
+    80,
+    185,
+    122,
+    308
+   ],
+   "added": {
+    "helmet": 0.531
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-23_jpg.rf.9e2a8bf848f4282a470c22d75930a9ea",
+   "person": [
+    136,
+    140,
+    167,
+    284
+   ],
+   "added": {
+    "helmet": 0.179
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-24_jpg.rf.c9d9dee7a0503a9bf40bfa6cb937add8",
+   "person": [
+    431,
+    161,
+    460,
+    276
+   ],
+   "added": {
+    "helmet": 0.297,
+    "vest": 0.183
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-25_jpg.rf.90ac7819ba553a8048c5e14f73cac9fd",
+   "person": [
+    192,
+    171,
+    230,
+    287
+   ],
+   "added": {
+    "vest": 0.624,
+    "helmet": 0.55
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-26_jpg.rf.e14a5e59a86198d54c56dbbb019be4a7",
+   "person": [
+    215,
+    180,
+    239,
+    294
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-27_jpg.rf.b4a2ea82ae9f32f392c603f333ca4086",
+   "person": [
+    180,
+    201,
+    216,
+    315
+   ],
+   "added": {
+    "helmet": 0.239,
+    "vest": 0.072
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-28_jpg.rf.58cc992af9e0c18466980fd173bbaf28",
+   "person": [
+    399,
+    192,
+    429,
+    300
+   ],
+   "added": {
+    "vest": 0.06
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-29_jpg.rf.a20fa131c27f9887629c0bc7bb742b80",
+   "person": [
+    234,
+    188,
+    258,
+    308
+   ],
+   "added": {
+    "vest": 0.482,
+    "helmet": 0.266
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-2_jpg.rf.6244710f47a9f5f8fe5e3ea784fe8805",
+   "person": [
+    133,
+    134,
+    185,
+    296
+   ],
+   "added": {
+    "vest": 0.753,
+    "helmet": 0.254
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-30_jpg.rf.413bf6b0612f17fb9a673515be15123d",
+   "person": [
+    411,
+    192,
+    435,
+    310
+   ],
+   "added": {
+    "vest": 0.619,
+    "helmet": 0.44
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-31_jpg.rf.d3ae14498ca43e5cca5b64b5832c77ef",
+   "person": [
+    223,
+    198,
+    251,
+    312
+   ],
+   "added": {
+    "helmet": 0.154,
+    "vest": 0.089
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-32_jpg.rf.a6af9582bae80e0f09d621b7e78ca4c5",
+   "person": [
+    246,
+    167,
+    284,
+    296
+   ],
+   "added": {
+    "helmet": 0.559,
+    "vest": 0.319
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-33_jpg.rf.fa9380a6e9df1a10441a59eae21b021d",
+   "person": [
+    335,
+    138,
+    366,
+    258
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-34_jpg.rf.e1f9af455d996f5bf2b0b328dcea533a",
+   "person": [
+    254,
+    179,
+    278,
+    292
+   ],
+   "added": {
+    "vest": 0.413,
+    "helmet": 0.261
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-35_jpg.rf.31fa284e1bddae65c95a3ee4af48eaa8",
+   "person": [
+    426,
+    260,
+    447,
+    368
+   ],
+   "added": {
+    "vest": 0.616,
+    "helmet": 0.061
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-36_jpg.rf.715af92667958c548fdd5ae0861cbda2",
+   "person": [
+    152,
+    326,
+    182,
+    430
+   ],
+   "added": {
+    "helmet": 0.453,
+    "vest": 0.143
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-37_jpg.rf.cd401c480f4647e9689cc42e7098971e",
+   "person": [
+    426,
+    358,
+    454,
+    464
+   ],
+   "added": {
+    "vest": 0.118,
+    "helmet": 0.065
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-38_jpg.rf.453a72e330019645f20cd675b20510f9",
+   "person": [
+    171,
+    361,
+    203,
+    465
+   ],
+   "added": {
+    "helmet": 0.278,
+    "vest": 0.065
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-39_jpg.rf.5fc61e62cbeb5a3f3f3fb16e8a4a4c72",
+   "person": [
+    461,
+    352,
+    493,
+    456
+   ],
+   "added": {
+    "helmet": 0.512,
+    "vest": 0.385
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-3_jpg.rf.6cf6261cea13840384bed8c072e610ac",
+   "person": [
+    411,
+    121,
+    448,
+    288
+   ],
+   "added": {
+    "vest": 0.691,
+    "helmet": 0.26
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-40_jpg.rf.cf9211e8063ec472641bcdba441a2f10",
+   "person": [
+    468,
+    352,
+    496,
+    449
+   ],
+   "added": {
+    "vest": 0.478,
+    "helmet": 0.311
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-41_jpg.rf.12e05dad3307ff7f0b177e4b540056c8",
+   "person": [
+    147,
+    323,
+    175,
+    418
+   ],
+   "added": {
+    "helmet": 0.583,
+    "vest": 0.342
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-42_jpg.rf.2ca2ff0f4b23984d013532306ef11885",
+   "person": [
+    444,
+    265,
+    476,
+    361
+   ],
+   "added": {
+    "helmet": 0.604,
+    "vest": 0.49
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-43_jpg.rf.4fd9d5258ae4e40c78e58dc4b72d7a56",
+   "person": [
+    471,
+    257,
+    497,
+    357
+   ],
+   "added": {
+    "helmet": 0.275,
+    "vest": 0.052
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-44_jpg.rf.48669cbdf61f19e3a6bf6ec52fde51b2",
+   "person": [
+    506,
+    269,
+    540,
+    373
+   ],
+   "added": {
+    "vest": 0.815,
+    "helmet": 0.526
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-4_jpg.rf.b097e1718fc8714a365998a3be0e5a6d",
+   "person": [
+    150,
+    142,
+    192,
+    304
+   ],
+   "added": {
+    "vest": 0.772,
+    "helmet": 0.165
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-5_jpg.rf.05e11bb9fd1fad2d1084139bd1868cf9",
+   "person": [
+    472,
+    173,
+    519,
+    337
+   ],
+   "added": {
+    "helmet": 0.592,
+    "vest": 0.587
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-6_jpg.rf.2fc8b0f4ad1788110204f62382e69e79",
+   "person": [
+    448,
+    205,
+    498,
+    375
+   ],
+   "added": {
+    "vest": 0.946,
+    "helmet": 0.727
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-7_jpg.rf.9e2727b761fb6d81eb2672c70b680d43",
+   "person": [
+    414,
+    218,
+    455,
+    374
+   ],
+   "added": {
+    "helmet": 0.719,
+    "vest": 0.131
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-8_jpg.rf.d00aeaffeb81e789318efd4d587b264d",
+   "person": [
+    179,
+    186,
+    221,
+    388
+   ],
+   "added": {
+    "vest": 0.246,
+    "helmet": 0.082
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_009_-_MP4-9_jpg.rf.fee84678577689c0036771fafd98384b",
+   "person": [
+    178,
+    198,
+    236,
+    390
+   ],
+   "added": {
+    "helmet": 0.681,
+    "vest": 0.094
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-0_jpg.rf.41177bda91aa46fa1945a6d0dfc8f8e3",
+   "person": [
+    446,
+    224,
+    473,
+    376
+   ],
+   "added": {
+    "helmet": 0.596,
+    "vest": 0.331
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-10_jpg.rf.7167528a59a8ca42d06bdc661df6b36f",
+   "person": [
+    478,
+    254,
+    550,
+    474
+   ],
+   "added": {
+    "helmet": 0.418,
+    "vest": 0.273
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-11_jpg.rf.7258c12611aed5e8a160592eacb4ca9d",
+   "person": [
+    465,
+    257,
+    547,
+    483
+   ],
+   "added": {
+    "vest": 0.1
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-12_jpg.rf.763898e7078379027dbf836cd8b9563d",
+   "person": [
+    74,
+    260,
+    160,
+    488
+   ],
+   "added": {
+    "vest": 0.09
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-13_jpg.rf.d0038ecc2992d1a44e2a8576759ba558",
+   "person": [
+    469,
+    264,
+    550,
+    467
+   ],
+   "added": {
+    "helmet": 0.288,
+    "vest": 0.126
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-14_jpg.rf.90107dcf4513cc4c09b8f13ecd4f7373",
+   "person": [
+    480,
+    276,
+    518,
+    469
+   ],
+   "added": {
+    "helmet": 0.405,
+    "vest": 0.21
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-15_jpg.rf.2b334904126c6a341a767f22d4cbcc29",
+   "person": [
+    492,
+    267,
+    528,
+    453
+   ],
+   "added": {
+    "helmet": 0.499,
+    "vest": 0.393
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-16_jpg.rf.195396a2dcab50fccf8e851c146879cf",
+   "person": [
+    496,
+    269,
+    538,
+    455
+   ],
+   "added": {
+    "helmet": 0.551,
+    "vest": 0.18
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-17_jpg.rf.5e2e626b59f6ace593d4bc073be465bc",
+   "person": [
+    94,
+    264,
+    134,
+    446
+   ],
+   "added": {
+    "helmet": 0.487,
+    "vest": 0.461
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-18_jpg.rf.90faa383c01d3602408731128dc33463",
+   "person": [
+    494,
+    251,
+    534,
+    431
+   ],
+   "added": {
+    "vest": 0.306,
+    "helmet": 0.074
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-19_jpg.rf.f07613d8fbb15cb3d71438b16d9e43cc",
+   "person": [
+    500,
+    264,
+    532,
+    420
+   ],
+   "added": {
+    "vest": 0.291
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-1_jpg.rf.5e513ace026f52a850934c67b57d7ccd",
+   "person": [
+    436,
+    226,
+    486,
+    380
+   ],
+   "added": {
+    "helmet": 0.361,
+    "vest": 0.111
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-20_jpg.rf.e04f9f74d0a100550eb3ea9a48334261",
+   "person": [
+    118,
+    251,
+    157,
+    403
+   ],
+   "added": {
+    "vest": 0.174,
+    "helmet": 0.16
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-22_jpg.rf.0b4646d9a13ac2d58f74bdb420d9d80f",
+   "person": [
+    461,
+    230,
+    495,
+    366
+   ],
+   "added": {
+    "helmet": 0.331,
+    "vest": 0.073
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-23_jpg.rf.6e23d92c73b5013866ecbb5c306c3991",
+   "person": [
+    475,
+    235,
+    495,
+    368
+   ],
+   "added": {
+    "vest": 0.418,
+    "helmet": 0.062
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-25_jpg.rf.60c831160b002280c14131349a859f43",
+   "person": [
+    404,
+    220,
+    426,
+    335
+   ],
+   "added": {
+    "vest": 0.227
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-26_jpg.rf.8016d8c0c2d5bb113f6d8ce52a7c9036",
+   "person": [
+    389,
+    356,
+    417,
+    467
+   ],
+   "added": {
+    "vest": 0.135
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-27_jpg.rf.000606f995455d791adb702eb1f1e509",
+   "person": [
+    444,
+    359,
+    467,
+    471
+   ],
+   "added": {
+    "helmet": 0.167,
+    "vest": 0.131
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-28_jpg.rf.ea83521c610b9d96745bd4474864ed37",
+   "person": [
+    453,
+    358,
+    479,
+    467
+   ],
+   "added": {
+    "helmet": 0.663,
+    "vest": 0.16
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-2_jpg.rf.83a84a50019c2ce14796702948a1a64f",
+   "person": [
+    468,
+    226,
+    520,
+    398
+   ],
+   "added": {
+    "helmet": 0.243
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-30_jpg.rf.72024aac7dba3d778d9379ffd0b77ad2",
+   "person": [
+    170,
+    366,
+    202,
+    492
+   ],
+   "added": {
+    "vest": 0.537,
+    "helmet": 0.19
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-31_jpg.rf.3a38f6d0a5a1280a22a887d7522dc2b1",
+   "person": [
+    460,
+    369,
+    502,
+    491
+   ],
+   "added": {
+    "vest": 0.438,
+    "helmet": 0.14
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-32_jpg.rf.3ec9849c5c79080f124e71b23792e06f",
+   "person": [
+    145,
+    367,
+    190,
+    504
+   ],
+   "added": {
+    "vest": 0.521,
+    "helmet": 0.174
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-34_jpg.rf.0757ee13ac6a7040441a7e3c9493aa5c",
+   "person": [
+    423,
+    373,
+    463,
+    513
+   ],
+   "added": {
+    "vest": 0.256,
+    "helmet": 0.164
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-35_jpg.rf.dee57f1a0a16b895095045bf30995c46",
+   "person": [
+    183,
+    379,
+    219,
+    524
+   ],
+   "added": {
+    "vest": 0.23,
+    "helmet": 0.052
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-37_jpg.rf.5a38ef581bf7f410807f3c8caec8137b",
+   "person": [
+    197,
+    378,
+    243,
+    522
+   ],
+   "added": {
+    "helmet": 0.052
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-3_jpg.rf.8ad502f8a7af401cd8fb02017b02f202",
+   "person": [
+    121,
+    232,
+    169,
+    426
+   ],
+   "added": {
+    "helmet": 0.358,
+    "vest": 0.151
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-4_jpg.rf.91d17db39f11bf8f9f305767d5ef57ce",
+   "person": [
+    100,
+    233,
+    160,
+    413
+   ],
+   "added": {
+    "vest": 0.623,
+    "helmet": 0.12
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-5_jpg.rf.c83c492d0a0ccf5d161f672b5faa339f",
+   "person": [
+    83,
+    247,
+    142,
+    425
+   ],
+   "added": {
+    "helmet": 0.646,
+    "vest": 0.126
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-6_jpg.rf.2cd4035ca7f4382f43716ef49decbb4a",
+   "person": [
+    84,
+    242,
+    152,
+    444
+   ],
+   "added": {
+    "helmet": 0.153,
+    "vest": 0.099
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-7_jpg.rf.8bcb8d6f1b64c746bd4db02da3c7ff57",
+   "person": [
+    493,
+    260,
+    545,
+    451
+   ],
+   "added": {
+    "helmet": 0.648,
+    "vest": 0.281
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-8_jpg.rf.bae7169713728e09b548cbf30e17cf38",
+   "person": [
+    502,
+    252,
+    566,
+    466
+   ],
+   "added": {
+    "helmet": 0.523,
+    "vest": 0.122
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_N-50_008_-__MP4-9_jpg.rf.045b2e274e88a46d3f6db54e35963031",
+   "person": [
+    488,
+    267,
+    550,
+    467
+   ],
+   "added": {
+    "vest": 0.503,
+    "helmet": 0.107
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-0_jpg.rf.135ad5553692b43fb91dc0058be4ab17",
+   "person": [
+    418,
+    77,
+    453,
+    224
+   ],
+   "added": {
+    "helmet": 0.363,
+    "vest": 0.27
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-10_jpg.rf.55d9f7dfef5bad3c579b9b7bbb4e7346",
+   "person": [
+    406,
+    257,
+    476,
+    485
+   ],
+   "added": {
+    "helmet": 0.744,
+    "vest": 0.13
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-11_jpg.rf.bbfa97d531973bf774499a33660cd9ac",
+   "person": [
+    211,
+    282,
+    292,
+    505
+   ],
+   "added": {
+    "helmet": 0.836,
+    "vest": 0.079
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-12_jpg.rf.42f51cbe00168bf1e5f2acaa925fb294",
+   "person": [
+    210,
+    281,
+    282,
+    511
+   ],
+   "added": {
+    "helmet": 0.365,
+    "vest": 0.208
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-13_jpg.rf.9818d3999adfead0256b74c239d8a3d9",
+   "person": [
+    249,
+    241,
+    323,
+    444
+   ],
+   "added": {
+    "helmet": 0.587,
+    "vest": 0.198
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-14_jpg.rf.53bec9693e3b5a7bf65c5e7e1e59cfbc",
+   "person": [
+    219,
+    240,
+    263,
+    424
+   ],
+   "added": {
+    "helmet": 0.352,
+    "vest": 0.274
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-15_jpg.rf.360277451ea527ab3d92b9ded392f63a",
+   "person": [
+    169,
+    281,
+    217,
+    467
+   ],
+   "added": {
+    "vest": 0.779,
+    "helmet": 0.233
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-16_jpg.rf.6a69ec5db1173a29785952140f97950c",
+   "person": [
+    435,
+    314,
+    489,
+    487
+   ],
+   "added": {
+    "vest": 0.536,
+    "helmet": 0.095
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-17_jpg.rf.b67d909deb900207382f6bf9658affcd",
+   "person": [
+    109,
+    319,
+    151,
+    496
+   ],
+   "added": {
+    "helmet": 0.814,
+    "vest": 0.616
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-18_jpg.rf.4339962796a7ab922cc238fe6eb0963e",
+   "person": [
+    152,
+    276,
+    200,
+    442
+   ],
+   "added": {
+    "vest": 0.758,
+    "helmet": 0.294
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-19_jpg.rf.21d5ae0434558f7d157c19267e43e3f5",
+   "person": [
+    113,
+    279,
+    160,
+    430
+   ],
+   "added": {
+    "vest": 0.234
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-1_jpg.rf.793976249260c7de6cf8b37a3135a2a3",
+   "person": [
+    184,
+    66,
+    221,
+    212
+   ],
+   "added": {
+    "helmet": 0.579,
+    "vest": 0.196
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-20_jpg.rf.8e2c80c69af2df7c48c6ea6e165ddf6a",
+   "person": [
+    87,
+    254,
+    137,
+    408
+   ],
+   "added": {
+    "helmet": 0.071
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-21_jpg.rf.15b343927886ac0fec077518b35255cc",
+   "person": [
+    92,
+    229,
+    138,
+    381
+   ],
+   "added": {
+    "helmet": 0.073
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-22_jpg.rf.a347ac9f8b729fee8b11f2ac396e7d58",
+   "person": [
+    140,
+    209,
+    172,
+    341
+   ],
+   "added": {
+    "vest": 0.259,
+    "helmet": 0.13
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-23_jpg.rf.072722e65067945815706c1b0debfa5b",
+   "person": [
+    147,
+    183,
+    187,
+    317
+   ],
+   "added": {
+    "helmet": 0.142
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-24_jpg.rf.7c13087ddc1ba2ad7f2f9697cfc2d3e1",
+   "person": [
+    469,
+    191,
+    491,
+    307
+   ],
+   "added": {
+    "vest": 0.328,
+    "helmet": 0.148
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-25_jpg.rf.1b2df81a98c00bfc2cac8543f1694d15",
+   "person": [
+    168,
+    177,
+    198,
+    281
+   ],
+   "added": {
+    "vest": 0.579,
+    "helmet": 0.119
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-26_jpg.rf.934771c2cb02acab13a42ccc0d46abe8",
+   "person": [
+    226,
+    172,
+    247,
+    266
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-27_jpg.rf.8a03a583d1c78f66b1964f5c115ec7b5",
+   "person": [
+    241,
+    175,
+    267,
+    280
+   ],
+   "added": {
+    "vest": 0.261,
+    "helmet": 0.236
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-28_jpg.rf.093c7d005fd8ad9ce37d63a1acfdaec2",
+   "person": [
+    438,
+    190,
+    474,
+    305
+   ],
+   "added": {
+    "vest": 0.11
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-29_jpg.rf.d8680d8ff5ba0261339cc2fea61f0cb9",
+   "person": [
+    431,
+    187,
+    461,
+    315
+   ],
+   "added": {
+    "helmet": 0.083
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-2_jpg.rf.7628c42ceafab31aaea94fce08538b2d",
+   "person": [
+    461,
+    146,
+    505,
+    292
+   ],
+   "added": {
+    "helmet": 0.277,
+    "vest": 0.192
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-30_jpg.rf.76e537c311ffcb2e6433f3cbcfcba9b2",
+   "person": [
+    208,
+    210,
+    245,
+    326
+   ],
+   "added": {
+    "vest": 0.361
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-31_jpg.rf.cae007d6495907d0205c9c837e4e271a",
+   "person": [
+    423,
+    211,
+    459,
+    336
+   ],
+   "added": {
+    "vest": 0.287,
+    "helmet": 0.059
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-32_jpg.rf.b95187f4f57f8ca30c41bba4e89bf8b6",
+   "person": [
+    206,
+    222,
+    237,
+    364
+   ],
+   "added": {
+    "helmet": 0.607,
+    "vest": 0.242
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-33_jpg.rf.396222e01915303a79dc5c3247e3e520",
+   "person": [
+    178,
+    236,
+    214,
+    391
+   ],
+   "added": {
+    "helmet": 0.484,
+    "vest": 0.086
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-34_jpg.rf.fd583d80b12b892e34556b6ddbfc9fd4",
+   "person": [
+    429,
+    244,
+    455,
+    395
+   ],
+   "added": {
+    "vest": 0.495
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-35_jpg.rf.1251bcef11d176f4fe9fb8cbdf755efa",
+   "person": [
+    367,
+    235,
+    424,
+    385
+   ],
+   "added": {
+    "helmet": 0.381,
+    "vest": 0.271
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-3_jpg.rf.99b49363eda27714fb9748fdb8bdd452",
+   "person": [
+    122,
+    192,
+    154,
+    359
+   ],
+   "added": {
+    "vest": 0.112,
+    "helmet": 0.069
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-4_jpg.rf.23edda7272f539c7df87cddea6fb9b6f",
+   "person": [
+    120,
+    204,
+    157,
+    363
+   ],
+   "added": {
+    "helmet": 0.227
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-5_jpg.rf.08cd94d59b070bb77145a9819f349f3f",
+   "person": [
+    470,
+    216,
+    529,
+    370
+   ],
+   "added": {
+    "helmet": 0.242
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-6_jpg.rf.9ea6d575c7bc694de3b57477fc1af38c",
+   "person": [
+    149,
+    208,
+    194,
+    388
+   ],
+   "added": {
+    "vest": 0.247
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-7_jpg.rf.8b2627f08182c56a19d350e729c1e6ef",
+   "person": [
+    99,
+    220,
+    165,
+    412
+   ],
+   "added": {
+    "vest": 0.066,
+    "helmet": 0.051
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-8_jpg.rf.7883831f3264a319b51827819a01c54e",
+   "person": [
+    151,
+    239,
+    211,
+    430
+   ],
+   "added": {
+    "helmet": 0.212,
+    "vest": 0.098
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_003_-_MP4-9_jpg.rf.59ccfef697e129a6431c0b80d799fb0f",
+   "person": [
+    425,
+    241,
+    481,
+    447
+   ],
+   "added": {
+    "vest": 0.523,
+    "helmet": 0.105
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-0_jpg.rf.86e9ded021e2802d8e065b7a11e80c29",
+   "person": [
+    479,
+    192,
+    523,
+    351
+   ],
+   "added": {
+    "helmet": 0.585,
+    "vest": 0.108
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-10_jpg.rf.34096250ed5d10f861b83ef6615e5fb9",
+   "person": [
+    459,
+    213,
+    513,
+    421
+   ],
+   "added": {
+    "vest": 0.265,
+    "helmet": 0.078
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-11_jpg.rf.93f82cccdd702cfcecf47b23ffdc6bf0",
+   "person": [
+    449,
+    216,
+    497,
+    422
+   ],
+   "added": {
+    "vest": 0.142
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-12_jpg.rf.24169d6276cb3eb9fa887373147a1a66",
+   "person": [
+    453,
+    217,
+    496,
+    407
+   ],
+   "added": {
+    "vest": 0.653,
+    "helmet": 0.085
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-13_jpg.rf.04aa52b90e06f3ea9ad5e3e0f2faec55",
+   "person": [
+    126,
+    217,
+    182,
+    395
+   ],
+   "added": {
+    "helmet": 0.499,
+    "vest": 0.246
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-14_jpg.rf.a4a9ed04f992ca194d6a4c2e86379391",
+   "person": [
+    103,
+    211,
+    161,
+    395
+   ],
+   "added": {
+    "helmet": 0.609,
+    "vest": 0.302
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-15_jpg.rf.77b04e51faad37b2db235d15d9918ef6",
+   "person": [
+    102,
+    215,
+    141,
+    397
+   ],
+   "added": {
+    "helmet": 0.334,
+    "vest": 0.281
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-16_jpg.rf.560ff2fc13a75f6cc940234e5111c77b",
+   "person": [
+    117,
+    223,
+    156,
+    389
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-17_jpg.rf.a3f0f987ecd9f2fa344bb9db266674e0",
+   "person": [
+    86,
+    222,
+    122,
+    379
+   ],
+   "added": {
+    "helmet": 0.119,
+    "vest": 0.083
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-18_jpg.rf.1994f42cd0fc499794142ed552d1c396",
+   "person": [
+    514,
+    209,
+    550,
+    367
+   ],
+   "added": {
+    "helmet": 0.226,
+    "vest": 0.183
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-19_jpg.rf.68f0499f635aa901349087129a0843ba",
+   "person": [
+    513,
+    212,
+    550,
+    355
+   ],
+   "added": {
+    "vest": 0.262,
+    "helmet": 0.191
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-1_jpg.rf.14c374acd14d3cad6fec91b4b6dce3ab",
+   "person": [
+    128,
+    203,
+    159,
+    360
+   ],
+   "added": {
+    "helmet": 0.308,
+    "vest": 0.142
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-20_jpg.rf.20f2edb794e6886e7020843aff551b24",
+   "person": [
+    511,
+    199,
+    547,
+    338
+   ],
+   "added": {
+    "helmet": 0.188,
+    "vest": 0.065
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-21_jpg.rf.cd11791f8765d483cc88c9069e39dffc",
+   "person": [
+    490,
+    197,
+    524,
+    335
+   ],
+   "added": {
+    "helmet": 0.342,
+    "vest": 0.228
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-22_jpg.rf.55b708626ea669e3d9d2ff30f6c021a9",
+   "person": [
+    122,
+    191,
+    146,
+    315
+   ],
+   "added": {
+    "vest": 0.163
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-23_jpg.rf.5188a16c65b8174389371763c84a4806",
+   "person": [
+    529,
+    268,
+    553,
+    402
+   ],
+   "added": {
+    "helmet": 0.17,
+    "vest": 0.149
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-24_jpg.rf.5b266e242b72ac9c0c3d7dfe58068dd5",
+   "person": [
+    51,
+    277,
+    78,
+    399
+   ],
+   "added": {
+    "vest": 0.623,
+    "helmet": 0.363
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-26_jpg.rf.2659e34ea1adb7c3bb5e555b2caa6ede",
+   "person": [
+    120,
+    276,
+    153,
+    412
+   ],
+   "added": {
+    "helmet": 0.299,
+    "vest": 0.127
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-27_jpg.rf.db1c7cc5020f70fa77592dc090388505",
+   "person": [
+    473,
+    280,
+    502,
+    416
+   ],
+   "added": {
+    "vest": 0.693,
+    "helmet": 0.183
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-28_jpg.rf.e264e602924f1bd51ab613b9daf92899",
+   "person": [
+    109,
+    279,
+    147,
+    423
+   ],
+   "added": {
+    "helmet": 0.437,
+    "vest": 0.349
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-29_jpg.rf.397ec04897ca9228c65ad586864beda9",
+   "person": [
+    449,
+    279,
+    481,
+    431
+   ],
+   "added": {
+    "helmet": 0.109,
+    "vest": 0.054
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-2_jpg.rf.2e9298fdb92509e7ecabaaa1ae481ee8",
+   "person": [
+    119,
+    205,
+    146,
+    373
+   ],
+   "added": {
+    "helmet": 0.48,
+    "vest": 0.188
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-30_jpg.rf.36e2b788a190d762ecac2d838e50edc1",
+   "person": [
+    156,
+    283,
+    187,
+    428
+   ],
+   "added": {
+    "helmet": 0.402,
+    "vest": 0.073
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-31_jpg.rf.22af94936b214f64df7e21ad1080a361",
+   "person": [
+    134,
+    279,
+    166,
+    433
+   ],
+   "added": {
+    "helmet": 0.769,
+    "vest": 0.223
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-32_jpg.rf.318417d2ddc88d3f5b69f23251392d2c",
+   "person": [
+    470,
+    283,
+    510,
+    442
+   ],
+   "added": {
+    "helmet": 0.563,
+    "vest": 0.293
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-33_jpg.rf.1060ef03fbee31f08959ffbe9e92e788",
+   "person": [
+    476,
+    287,
+    514,
+    441
+   ],
+   "added": {
+    "helmet": 0.765,
+    "vest": 0.103
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-34_jpg.rf.6a67fb3b1384a74cda837c9b195c2735",
+   "person": [
+    446,
+    277,
+    482,
+    428
+   ],
+   "added": {
+    "helmet": 0.734,
+    "vest": 0.276
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-35_jpg.rf.a86759232565fb7a0464b18539d9b289",
+   "person": [
+    453,
+    279,
+    485,
+    418
+   ],
+   "added": {
+    "vest": 0.729,
+    "helmet": 0.315
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-36_jpg.rf.ad7c780cf97b6aef7c1ce8cbfe1380ac",
+   "person": [
+    447,
+    271,
+    480,
+    409
+   ],
+   "added": {
+    "vest": 0.345,
+    "helmet": 0.068
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-37_jpg.rf.3a2288b66dc40aac8726dad9d45bf01d",
+   "person": [
+    151,
+    277,
+    182,
+    409
+   ],
+   "added": {
+    "vest": 0.563,
+    "helmet": 0.087
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-3_jpg.rf.90bbac17cc5b057e32c2064c815c1ca9",
+   "person": [
+    527,
+    210,
+    559,
+    380
+   ],
+   "added": {
+    "vest": 0.286,
+    "helmet": 0.237
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-4_jpg.rf.3d440235e5a677e5b8494079b4ca0da1",
+   "person": [
+    537,
+    266,
+    573,
+    398
+   ],
+   "added": {
+    "helmet": 0.413,
+    "vest": 0.271
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-5_jpg.rf.2d3499b19a9b867199624de8fdbc1b77",
+   "person": [
+    523,
+    217,
+    567,
+    399
+   ],
+   "added": {
+    "vest": 0.288,
+    "helmet": 0.069
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-6_jpg.rf.2e4067d9a0ceef63d4ccaaf06699ef81",
+   "person": [
+    83,
+    219,
+    119,
+    408
+   ],
+   "added": {
+    "helmet": 0.42
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-7_jpg.rf.b83705630d9404b3502f086f8309a2bc",
+   "person": [
+    95,
+    215,
+    133,
+    414
+   ],
+   "added": {
+    "vest": 0.714,
+    "helmet": 0.681
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-8_jpg.rf.f48844609cf243fe558d0fd1cb67e5b9",
+   "person": [
+    479,
+    222,
+    523,
+    416
+   ],
+   "added": {
+    "helmet": 0.719,
+    "vest": 0.128
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-49_011_-_MP4-9_jpg.rf.5a75d67294f6585ab4f450b792ce8f86",
+   "person": [
+    459,
+    223,
+    493,
+    419
+   ],
+   "added": {
+    "vest": 0.859,
+    "helmet": 0.847
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-0_jpg.rf.aac815693693ed6a0b7a811f81ed1899",
+   "person": [
+    102,
+    277,
+    135,
+    477
+   ],
+   "added": {
+    "helmet": 0.221
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-10_jpg.rf.bc21bc5862ae0354a6fa5dca9572252f",
+   "person": [
+    471,
+    247,
+    573,
+    516
+   ],
+   "added": {
+    "vest": 0.215,
+    "helmet": 0.117
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-11_jpg.rf.2fc25cb676083b56a624306aac135ccc",
+   "person": [
+    129,
+    192,
+    201,
+    528
+   ],
+   "added": {
+    "vest": 0.127,
+    "helmet": 0.115
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-12_jpg.rf.e35747d92b8b5e20b1d820261abd39f0",
+   "person": [
+    145,
+    269,
+    235,
+    505
+   ],
+   "added": {
+    "helmet": 0.712,
+    "vest": 0.225
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-13_jpg.rf.b103f0272eda7f5d7b6075a8aefe7a31",
+   "person": [
+    419,
+    281,
+    473,
+    497
+   ],
+   "added": {
+    "helmet": 0.731,
+    "vest": 0.187
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-14_jpg.rf.5471465777b930dafccbdd98cc6df346",
+   "person": [
+    408,
+    278,
+    474,
+    488
+   ],
+   "added": {
+    "helmet": 0.258,
+    "vest": 0.106
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-15_jpg.rf.2c3f9ae9e3530fa3befec0ab8cdc926c",
+   "person": [
+    442,
+    301,
+    510,
+    487
+   ],
+   "added": {
+    "helmet": 0.459,
+    "vest": 0.175
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-16_jpg.rf.0ccde110f786358af16940673f3728eb",
+   "person": [
+    158,
+    299,
+    200,
+    479
+   ],
+   "added": {
+    "helmet": 0.394
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-17_jpg.rf.a2148bdebdc55839a6a27b246ce6f739",
+   "person": [
+    129,
+    287,
+    193,
+    467
+   ],
+   "added": {
+    "helmet": 0.172,
+    "vest": 0.059
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-18_jpg.rf.eacd2cdf3d351cfc9197eb5224bdfa97",
+   "person": [
+    449,
+    277,
+    492,
+    465
+   ],
+   "added": {
+    "helmet": 0.44,
+    "vest": 0.271
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-19_jpg.rf.1dad1528bdec91445d31ba94b21d6f98",
+   "person": [
+    416,
+    293,
+    453,
+    452
+   ],
+   "added": {
+    "helmet": 0.388,
+    "vest": 0.174
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-1_jpg.rf.599cc4a116f43acc56ac52c74cbaa5f8",
+   "person": [
+    148,
+    284,
+    180,
+    480
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-20_jpg.rf.bae7ebe3fba2060fc47c8448e6572195",
+   "person": [
+    436,
+    274,
+    472,
+    455
+   ],
+   "added": {
+    "helmet": 0.16
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-21_jpg.rf.8c6a0ae7ff407388cd7bfe9682ad4160",
+   "person": [
+    412,
+    302,
+    440,
+    451
+   ],
+   "added": {
+    "vest": 0.182,
+    "helmet": 0.113
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-22_jpg.rf.08b1a353ef20422eb5c978bae44b4215",
+   "person": [
+    418,
+    302,
+    446,
+    440
+   ],
+   "added": {
+    "vest": 0.428,
+    "helmet": 0.224
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-24_jpg.rf.07b0516d77757adbb6074c7572e22725",
+   "person": [
+    439,
+    305,
+    486,
+    443
+   ],
+   "added": {
+    "helmet": 0.644,
+    "vest": 0.133
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-25_jpg.rf.4e09e889e396b9c3730074fb28fa7835",
+   "person": [
+    159,
+    305,
+    209,
+    448
+   ],
+   "added": {
+    "vest": 0.285,
+    "helmet": 0.174
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-26_jpg.rf.e648685045bdb61f34c83594654a1393",
+   "person": [
+    195,
+    308,
+    233,
+    450
+   ],
+   "added": {
+    "vest": 0.35,
+    "helmet": 0.263
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-27_jpg.rf.62c2b195a353ff7eda0e7ce3e3859f17",
+   "person": [
+    396,
+    284,
+    436,
+    461
+   ],
+   "added": {
+    "vest": 0.185,
+    "helmet": 0.165
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-28_jpg.rf.0856d0a38315d6ed315a469b0abd017b",
+   "person": [
+    413,
+    302,
+    452,
+    466
+   ],
+   "added": {
+    "helmet": 0.458,
+    "vest": 0.14
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-29_jpg.rf.27571fa8eba5d42d6c9a9f6b91d8d6a5",
+   "person": [
+    177,
+    287,
+    221,
+    459
+   ],
+   "added": {
+    "helmet": 0.23,
+    "vest": 0.069
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-2_jpg.rf.8397e2da31b28cbb1693faeaa050cebd",
+   "person": [
+    65,
+    296,
+    120,
+    486
+   ],
+   "added": {
+    "vest": 0.091,
+    "helmet": 0.072
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-30_jpg.rf.195104e7ecf47f120060c1df738c8e29",
+   "person": [
+    416,
+    311,
+    461,
+    459
+   ],
+   "added": {
+    "vest": 0.188,
+    "helmet": 0.097
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-31_jpg.rf.88915ceea90d1d99297bc57f9a3d7822",
+   "person": [
+    400,
+    299,
+    440,
+    437
+   ],
+   "added": {
+    "vest": 0.278,
+    "helmet": 0.103
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-32_jpg.rf.94a82066507a96a7866bc20ce23cca54",
+   "person": [
+    429,
+    312,
+    473,
+    439
+   ],
+   "added": {
+    "helmet": 0.682,
+    "vest": 0.408
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-33_jpg.rf.d5880a5c2745fe8f63395ff3fd5d95ae",
+   "person": [
+    408,
+    305,
+    442,
+    433
+   ],
+   "added": {
+    "helmet": 0.356,
+    "vest": 0.056
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-34_jpg.rf.e86ce3347e348bbfab5a0e5fc51292b6",
+   "person": [
+    417,
+    308,
+    455,
+    448
+   ],
+   "added": {
+    "vest": 0.36,
+    "helmet": 0.191
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-35_jpg.rf.12d07f379a99b0b2c8d0cfe4ce2c3698",
+   "person": [
+    184,
+    299,
+    215,
+    431
+   ],
+   "added": {
+    "helmet": 0.152,
+    "vest": 0.121
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-36_jpg.rf.712204dda72cf4517e468f3e199e5fbe",
+   "person": [
+    430,
+    305,
+    456,
+    425
+   ],
+   "added": {
+    "vest": 0.081,
+    "helmet": 0.053
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-37_jpg.rf.834519ce86dfacf30e912dce8b6b891c",
+   "person": [
+    390,
+    291,
+    422,
+    407
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-3_jpg.rf.2e0a6945dd5f5e6ab86aa0823696fb83",
+   "person": [
+    520,
+    277,
+    590,
+    492
+   ],
+   "added": {
+    "helmet": 0.35,
+    "vest": 0.187
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-4_jpg.rf.0e7ec1b00bed61dd8487430dc185f996",
+   "person": [
+    509,
+    292,
+    571,
+    485
+   ],
+   "added": {
+    "helmet": 0.378,
+    "vest": 0.053
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-5_jpg.rf.366199395bd60fb417d4be6dd3d4461f",
+   "person": [
+    490,
+    259,
+    538,
+    483
+   ],
+   "added": {
+    "helmet": 0.149,
+    "vest": 0.095
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-6_jpg.rf.8c43334e4d1cf8db1ae95453eda366e4",
+   "person": [
+    478,
+    278,
+    548,
+    488
+   ],
+   "added": {
+    "helmet": 0.391,
+    "vest": 0.068
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-7_jpg.rf.72b9abeb95121b8e5243f11785890c45",
+   "person": [
+    74,
+    269,
+    127,
+    502
+   ],
+   "added": {
+    "helmet": 0.271,
+    "vest": 0.116
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-8_jpg.rf.63aa67a125cb87fa46aa00e75505d1f2",
+   "person": [
+    99,
+    250,
+    153,
+    496
+   ],
+   "added": {
+    "helmet": 0.339
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_004_-_MP4-9_jpg.rf.9ec91b5a3351f8539c8aca77b1f4c8cc",
+   "person": [
+    493,
+    260,
+    561,
+    510
+   ],
+   "added": {
+    "helmet": 0.541
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-0_jpg.rf.6f1de7169cd025e953f4bf3576a4f3e7",
+   "person": [
+    363,
+    240,
+    421,
+    562
+   ],
+   "added": {
+    "vest": 0.293,
+    "helmet": 0.066
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-10_jpg.rf.82aa9f3c257c013ea7ab12a44f919923",
+   "person": [
+    153,
+    228,
+    183,
+    442
+   ],
+   "added": {
+    "vest": 0.126
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-12_jpg.rf.651ad6a089c8fbe10b196e2f6fc63d47",
+   "person": [
+    377,
+    227,
+    423,
+    458
+   ],
+   "added": {
+    "vest": 0.331
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-13_jpg.rf.f1071a4bfb79b5ffaf4e6262f12f8241",
+   "person": [
+    329,
+    262,
+    397,
+    466
+   ],
+   "added": {
+    "vest": 0.532,
+    "helmet": 0.444
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-14_jpg.rf.b120bfe16dc660c3f82697cf739ddca9",
+   "person": [
+    335,
+    242,
+    370,
+    454
+   ],
+   "added": {
+    "vest": 0.292,
+    "helmet": 0.242
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-15_jpg.rf.fc7e8bb9ae14ebb1590843dfd49f4f22",
+   "person": [
+    345,
+    267,
+    401,
+    435
+   ],
+   "added": {
+    "vest": 0.524,
+    "helmet": 0.195
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-18_jpg.rf.593fa5551b9463be10288b5b7167bf6c",
+   "person": [
+    455,
+    236,
+    481,
+    419
+   ],
+   "added": {
+    "helmet": 0.105,
+    "vest": 0.087
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-1_jpg.rf.7eb736c7ff282043c15b745b68c56022",
+   "person": [
+    154,
+    239,
+    202,
+    551
+   ],
+   "added": {
+    "vest": 0.456,
+    "helmet": 0.067
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-20_jpg.rf.fe17a31f1c44dcba665a06dad266f206",
+   "person": [
+    94,
+    228,
+    126,
+    422
+   ],
+   "added": {
+    "helmet": 0.842,
+    "vest": 0.23
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-21_jpg.rf.79c3286220ce54102d7432e7d4de28f2",
+   "person": [
+    516,
+    260,
+    540,
+    403
+   ],
+   "added": {
+    "vest": 0.139,
+    "helmet": 0.108
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-22_jpg.rf.65ed6bdc0c5c2260c2c5a0397744050f",
+   "person": [
+    145,
+    242,
+    181,
+    384
+   ],
+   "added": {
+    "helmet": 0.638,
+    "vest": 0.199
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-23_jpg.rf.8092caee051b7b3b7e31e61cca851f62",
+   "person": [
+    170,
+    231,
+    208,
+    387
+   ],
+   "added": {
+    "vest": 0.096
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-24_jpg.rf.a0c26fc8f9c1b598dc193c2bca8e4f22",
+   "person": [
+    428,
+    255,
+    452,
+    394
+   ],
+   "added": {
+    "helmet": 0.359,
+    "vest": 0.098
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-26_jpg.rf.c6a54ee978312dff98356d3f979437cd",
+   "person": [
+    391,
+    223,
+    419,
+    403
+   ],
+   "added": {
+    "vest": 0.511
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-27_jpg.rf.9774210db70a42ea899097ec03f124b4",
+   "person": [
+    351,
+    268,
+    398,
+    411
+   ],
+   "added": {
+    "helmet": 0.723,
+    "vest": 0.299
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-28_jpg.rf.ad0baa213188f61a1a55196638f344ec",
+   "person": [
+    250,
+    256,
+    304,
+    414
+   ],
+   "added": {
+    "vest": 0.166,
+    "helmet": 0.146
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-29_jpg.rf.256ed9f1fc43a52ad19b06c24b5d27c3",
+   "person": [
+    260,
+    275,
+    293,
+    409
+   ],
+   "added": {
+    "vest": 0.587,
+    "helmet": 0.197
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-2_jpg.rf.97e8234c54ab6fb196d2d336cd4bdaf2",
+   "person": [
+    116,
+    246,
+    162,
+    515
+   ],
+   "added": {
+    "vest": 0.52,
+    "helmet": 0.145
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-30_jpg.rf.c5a1a7f5ace5c364e0fc4ae9f6271f12",
+   "person": [
+    402,
+    263,
+    444,
+    403
+   ],
+   "added": {
+    "helmet": 0.282,
+    "vest": 0.108
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-31_jpg.rf.f4ef7cb939d74263a80a078e19ef1ba2",
+   "person": [
+    207,
+    265,
+    244,
+    391
+   ],
+   "added": {
+    "helmet": 0.701,
+    "vest": 0.626
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-32_jpg.rf.d0f48e88d17543e15c2f767f0f1d3e99",
+   "person": [
+    422,
+    245,
+    458,
+    381
+   ],
+   "added": {
+    "vest": 0.655,
+    "helmet": 0.305
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-33_jpg.rf.3b0b4d211ff2ed64f50acd2d6f6cd73c",
+   "person": [
+    497,
+    263,
+    533,
+    380
+   ],
+   "added": {
+    "helmet": 0.636,
+    "vest": 0.286
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-34_jpg.rf.f3592bcb834618be8570eb1134684348",
+   "person": [
+    468,
+    251,
+    511,
+    363
+   ],
+   "added": {
+    "helmet": 0.72,
+    "vest": 0.51
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-35_jpg.rf.26d3eb15de12ab282860b36a75513842",
+   "person": [
+    463,
+    229,
+    493,
+    365
+   ],
+   "added": {
+    "vest": 0.149
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-36_jpg.rf.0a0bbb14cffac6fcc6a6ce4714f3346c",
+   "person": [
+    125,
+    250,
+    159,
+    361
+   ],
+   "added": {
+    "helmet": 0.431,
+    "vest": 0.427
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-3_jpg.rf.52560505fd11c6b4239a331581eedc0e",
+   "person": [
+    80,
+    265,
+    120,
+    489
+   ],
+   "added": {
+    "helmet": 0.894,
+    "vest": 0.586
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-4_jpg.rf.7cf4589b1868c89c82cade81bcc7a686",
+   "person": [
+    552,
+    233,
+    594,
+    467
+   ],
+   "added": {
+    "helmet": 0.874,
+    "vest": 0.137
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-5_jpg.rf.14b93c914524bee29b6589208d3949ef",
+   "person": [
+    47,
+    226,
+    92,
+    451
+   ],
+   "added": {
+    "helmet": 0.051
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-6_jpg.rf.cdf92016fd17cfce94b4a093128e8143",
+   "person": [
+    564,
+    253,
+    618,
+    434
+   ],
+   "added": {
+    "helmet": 0.908,
+    "vest": 0.38
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-7_jpg.rf.3048112ffb3c830c51179c6eef5c9ceb",
+   "person": [
+    514,
+    219,
+    551,
+    412
+   ],
+   "added": {
+    "vest": 0.594,
+    "helmet": 0.557
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-8_jpg.rf.4642a90759daf7ca4079a23e3965078d",
+   "person": [
+    99,
+    235,
+    140,
+    419
+   ],
+   "added": {
+    "helmet": 0.733,
+    "vest": 0.7
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_008_-_MP4-9_jpg.rf.1b884118a463c714f7f706e7a5cd511a",
+   "person": [
+    495,
+    240,
+    527,
+    429
+   ],
+   "added": {
+    "vest": 0.348,
+    "helmet": 0.085
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-10_jpg.rf.6adbb351200f6ce931b6e8c01d127af4",
+   "person": [
+    481,
+    208,
+    528,
+    371
+   ],
+   "added": {
+    "helmet": 0.693,
+    "vest": 0.124
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-11_jpg.rf.feb4acdeaf1a992d665de3f4d9815713",
+   "person": [
+    509,
+    206,
+    577,
+    364
+   ],
+   "added": {
+    "helmet": 0.396,
+    "vest": 0.26
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-12_jpg.rf.ce11e80f659cd1bf93d20d8a1f187f27",
+   "person": [
+    86,
+    192,
+    132,
+    366
+   ],
+   "added": {
+    "helmet": 0.138
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-13_jpg.rf.6f38451a2ce92d460c0f67fccd53e1d3",
+   "person": [
+    527,
+    195,
+    585,
+    365
+   ],
+   "added": {
+    "vest": 0.426,
+    "helmet": 0.233
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-14_jpg.rf.1d375b10bcfbbec7333ad926506fe20b",
+   "person": [
+    541,
+    199,
+    599,
+    368
+   ],
+   "added": {
+    "helmet": 0.265,
+    "vest": 0.182
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-15_jpg.rf.f7b6e247178bb3e1f732b50480585796",
+   "person": [
+    523,
+    212,
+    559,
+    364
+   ],
+   "added": {
+    "vest": 0.232,
+    "helmet": 0.137
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-16_jpg.rf.23f8916e2c9b3e84756a87695ebd583b",
+   "person": [
+    44,
+    209,
+    98,
+    371
+   ],
+   "added": {
+    "helmet": 0.244,
+    "vest": 0.094
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-17_jpg.rf.1c8904878400bb7d772b84487ba0f90b",
+   "person": [
+    485,
+    206,
+    529,
+    364
+   ],
+   "added": {
+    "vest": 0.885,
+    "helmet": 0.67
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-18_jpg.rf.34fa9b2981742b53ba403dcbcf888840",
+   "person": [
+    419,
+    206,
+    468,
+    356
+   ],
+   "added": {
+    "vest": 0.468,
+    "helmet": 0.225
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-19_jpg.rf.cfe4a86c3c767d504f308dd0bed1829d",
+   "person": [
+    447,
+    224,
+    478,
+    368
+   ],
+   "added": {
+    "vest": 0.212
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-1_jpg.rf.2e78e64206530d150406d86a1738c2ab",
+   "person": [
+    156,
+    238,
+    228,
+    518
+   ],
+   "added": {
+    "vest": 0.125,
+    "helmet": 0.087
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-20_jpg.rf.b4ebe688480abb098e2b2e0e7a07c9b5",
+   "person": [
+    460,
+    226,
+    498,
+    396
+   ],
+   "added": {
+    "helmet": 0.61,
+    "vest": 0.094
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-21_jpg.rf.5966235a00f85382fb15083a9d3f6192",
+   "person": [
+    403,
+    229,
+    449,
+    375
+   ],
+   "added": {
+    "helmet": 0.337,
+    "vest": 0.202
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-22_jpg.rf.da483e8dac442cf5dda282334cb4b129",
+   "person": [
+    427,
+    218,
+    466,
+    374
+   ],
+   "added": {
+    "vest": 0.311
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-23_jpg.rf.cef2883cb6e26ddf079f4cd01fead0be",
+   "person": [
+    173,
+    227,
+    217,
+    381
+   ],
+   "added": {
+    "vest": 0.74,
+    "helmet": 0.464
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-24_jpg.rf.9fac881426539851e76d45bce23adf98",
+   "person": [
+    403,
+    223,
+    440,
+    370
+   ],
+   "added": {
+    "vest": 0.601
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-25_jpg.rf.27f92296f1a31f3c717f7225a07eb5d6",
+   "person": [
+    201,
+    212,
+    243,
+    378
+   ],
+   "added": {
+    "vest": 0.653
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-26_jpg.rf.2d213c3a137c2ec43305e51aac2aa5fb",
+   "person": [
+    207,
+    218,
+    243,
+    384
+   ],
+   "added": {
+    "vest": 0.43,
+    "helmet": 0.115
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-27_jpg.rf.05a9168aae92add646219c04455ad29a",
+   "person": [
+    372,
+    221,
+    406,
+    377
+   ],
+   "added": {
+    "vest": 0.87,
+    "helmet": 0.087
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-28_jpg.rf.51bfd0a2ab3278721a27519e4038f3f2",
+   "person": [
+    233,
+    215,
+    263,
+    383
+   ],
+   "added": {
+    "vest": 0.312,
+    "helmet": 0.15
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-29_jpg.rf.0fb3187d065873147f793078a3d411fa",
+   "person": [
+    233,
+    217,
+    269,
+    391
+   ],
+   "added": {
+    "vest": 0.278
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-2_jpg.rf.81f34c355c4af3751e891118d1c86200",
+   "person": [
+    157,
+    233,
+    211,
+    489
+   ],
+   "added": {
+    "vest": 0.22,
+    "helmet": 0.068
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-30_jpg.rf.da4718177c2c22bada44c408609dfd86",
+   "person": [
+    236,
+    204,
+    273,
+    408
+   ],
+   "added": {
+    "vest": 0.492,
+    "helmet": 0.221
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-31_jpg.rf.9eede23fa901a2ece2d034c08d3b9da8",
+   "person": [
+    253,
+    212,
+    293,
+    395
+   ],
+   "added": {
+    "vest": 0.697,
+    "helmet": 0.338
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-32_jpg.rf.21e48f82050a9486863ad76fefa66629",
+   "person": [
+    237,
+    285,
+    277,
+    461
+   ],
+   "added": {
+    "vest": 0.2,
+    "helmet": 0.092
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-33_jpg.rf.754542fdc7001f7a720214ba59f7a717",
+   "person": [
+    369,
+    278,
+    413,
+    462
+   ],
+   "added": {
+    "vest": 0.534,
+    "helmet": 0.27
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-34_jpg.rf.be83831441a2731cc689b9e1801aee4a",
+   "person": [
+    371,
+    300,
+    408,
+    462
+   ],
+   "added": {
+    "vest": 0.286
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-35_jpg.rf.3f19e5f6645da298279bfcd681c632e6",
+   "person": [
+    382,
+    296,
+    409,
+    449
+   ],
+   "added": {
+    "vest": 0.429,
+    "helmet": 0.159
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-36_jpg.rf.d240efd7fb9dfe77c70f64159e10cc31",
+   "person": [
+    218,
+    299,
+    243,
+    441
+   ],
+   "added": {
+    "vest": 0.349
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-37_jpg.rf.465f94330e0a9c60b437789bd58211c8",
+   "person": [
+    411,
+    296,
+    451,
+    436
+   ],
+   "added": {
+    "vest": 0.339
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-38_jpg.rf.de54313f927e45c32a510c0ce69d9b8a",
+   "person": [
+    422,
+    284,
+    466,
+    427
+   ],
+   "added": {
+    "vest": 0.253,
+    "helmet": 0.174
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-39_jpg.rf.d013272ceb8f3cd613a728cdc94fa13a",
+   "person": [
+    403,
+    281,
+    443,
+    409
+   ],
+   "added": {
+    "vest": 0.468
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-3_jpg.rf.b4fa3a220d1fbf2c9a71a4e169b3395b",
+   "person": [
+    94,
+    223,
+    170,
+    478
+   ],
+   "added": {
+    "vest": 0.878,
+    "helmet": 0.309
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-40_jpg.rf.e4855d5368a23690abc794e03f3fca92",
+   "person": [
+    194,
+    280,
+    234,
+    412
+   ],
+   "added": {
+    "vest": 0.811,
+    "helmet": 0.103
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-41_jpg.rf.9b444ed3d1f7e86f03bf4f31f4cb8bda",
+   "person": [
+    191,
+    280,
+    223,
+    410
+   ],
+   "added": {
+    "vest": 0.358
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-42_jpg.rf.0518c89515cc0c8c262caa2ee56934b9",
+   "person": [
+    452,
+    284,
+    508,
+    420
+   ],
+   "added": {
+    "vest": 0.283,
+    "helmet": 0.065
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-43_jpg.rf.fd7b5be7813790389d75350f862ea829",
+   "person": [
+    417,
+    274,
+    457,
+    403
+   ],
+   "added": {
+    "vest": 0.37
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-44_jpg.rf.436956c19a8d0aa5e3eb859fa1462477",
+   "person": [
+    203,
+    269,
+    239,
+    391
+   ],
+   "added": {
+    "vest": 0.122
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-45_jpg.rf.a145d381133ff2d3315ba78bd568352c",
+   "person": [
+    394,
+    274,
+    420,
+    398
+   ],
+   "added": {
+    "helmet": 0.186,
+    "vest": 0.079
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-46_jpg.rf.a856721518404392a07429b07ec8ce0b",
+   "person": [
+    367,
+    275,
+    407,
+    383
+   ],
+   "added": {
+    "helmet": 0.074,
+    "vest": 0.064
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-47_jpg.rf.15005052ddf9558fe6ac9687ac26bc34",
+   "person": [
+    417,
+    274,
+    449,
+    393
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-48_jpg.rf.9145e176a425c9ca5a7058235bab1b69",
+   "person": [
+    427,
+    263,
+    461,
+    381
+   ],
+   "added": {
+    "vest": 0.424
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-4_jpg.rf.24a46d30e5c5e1e34d2fb1c27ef10ebf",
+   "person": [
+    479,
+    217,
+    523,
+    460
+   ],
+   "added": {
+    "vest": 0.743,
+    "helmet": 0.109
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-5_jpg.rf.430e6a38fda2fc04a634b4cc884f00d2",
+   "person": [
+    101,
+    206,
+    149,
+    436
+   ],
+   "added": {
+    "vest": 0.162
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-6_jpg.rf.10e92700b4678dc79f0bb92897a65efd",
+   "person": [
+    490,
+    214,
+    548,
+    424
+   ],
+   "added": {
+    "helmet": 0.144,
+    "vest": 0.099
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-7_jpg.rf.bd334fc5049cb704a2e066cae1867aa4",
+   "person": [
+    82,
+    219,
+    138,
+    409
+   ],
+   "added": {
+    "helmet": 0.295,
+    "vest": 0.094
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-8_jpg.rf.03f032cc23af748594b70bdabe29041f",
+   "person": [
+    487,
+    204,
+    526,
+    392
+   ],
+   "added": {
+    "helmet": 0.378,
+    "vest": 0.364
+   }
+  },
+  {
+   "image": "umd__H-220927_E01_Y-50_005_-_MP4-9_jpg.rf.a53904bf30ffb7ade8f754edd157a95e",
+   "person": [
+    62,
+    213,
+    108,
+    396
+   ],
+   "added": {
+    "helmet": 0.105,
+    "vest": 0.084
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-0_jpg.rf.8668737b91bfdda0b903cb79ca36527f",
+   "person": [
+    105,
+    191,
+    142,
+    384
+   ],
+   "added": {
+    "vest": 0.178,
+    "helmet": 0.165
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-10_jpg.rf.01645edfba615d575c1e80e65cb281be",
+   "person": [
+    79,
+    241,
+    169,
+    465
+   ],
+   "added": {
+    "helmet": 0.477,
+    "vest": 0.298
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-11_jpg.rf.706b10781aef246c4bb3398d207f19be",
+   "person": [
+    116,
+    239,
+    194,
+    441
+   ],
+   "added": {
+    "helmet": 0.585,
+    "vest": 0.091
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-12_jpg.rf.0a763b9fa11aeffa212820e750a5ba0a",
+   "person": [
+    121,
+    246,
+    199,
+    434
+   ],
+   "added": {
+    "vest": 0.317
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-13_jpg.rf.ffdbaa3bb91e7ec0d1994f1343390dc4",
+   "person": [
+    485,
+    253,
+    537,
+    447
+   ],
+   "added": {
+    "helmet": 0.58,
+    "vest": 0.53
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-14_jpg.rf.e4af1c7edfa9c89a79c4597de95de074",
+   "person": [
+    496,
+    251,
+    542,
+    447
+   ],
+   "added": {
+    "helmet": 0.275,
+    "vest": 0.073
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-15_jpg.rf.7e731a41db323decfb2889147a94b342",
+   "person": [
+    74,
+    256,
+    127,
+    439
+   ],
+   "added": {
+    "helmet": 0.484,
+    "vest": 0.27
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-16_jpg.rf.cc1f1b2c98628f1f697251d5b8be7ac7",
+   "person": [
+    528,
+    243,
+    574,
+    431
+   ],
+   "added": {
+    "vest": 0.355,
+    "helmet": 0.184
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-17_jpg.rf.ed9bdc4176a055819c08dc946c4f9520",
+   "person": [
+    99,
+    237,
+    133,
+    410
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-18_jpg.rf.19d0c7c476c459f5a179579fefc9c9e9",
+   "person": [
+    478,
+    214,
+    521,
+    382
+   ],
+   "added": {
+    "vest": 0.28,
+    "helmet": 0.276
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-1_jpg.rf.69301f745e7336e860d6c0de6ddd76a6",
+   "person": [
+    114,
+    195,
+    154,
+    377
+   ],
+   "added": {
+    "helmet": 0.546
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-20_jpg.rf.7208f5e596723d1913514469fd3e89a6",
+   "person": [
+    426,
+    198,
+    462,
+    352
+   ],
+   "added": {
+    "helmet": 0.726
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-21_jpg.rf.8158b212f40a9b0d9be847f47f70f7e4",
+   "person": [
+    424,
+    191,
+    460,
+    339
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-22_jpg.rf.422ef8c0c1cacb2c21e17fa04417f183",
+   "person": [
+    424,
+    195,
+    470,
+    335
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-23_jpg.rf.737e7b9175cd56453b51f106b1b6f90a",
+   "person": [
+    159,
+    201,
+    197,
+    350
+   ],
+   "added": {
+    "helmet": 0.758,
+    "vest": 0.089
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-24_jpg.rf.37f7fd9d437dcf0eafb2fdf9f8e031f1",
+   "person": [
+    444,
+    209,
+    484,
+    351
+   ],
+   "added": {
+    "helmet": 0.427,
+    "vest": 0.069
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-25_jpg.rf.3d8aed2eeab25c3033dd72258bb35275",
+   "person": [
+    189,
+    207,
+    217,
+    358
+   ],
+   "added": {
+    "helmet": 0.204
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-26_jpg.rf.fb903e529b63e989d4d4ced042b44afa",
+   "person": [
+    178,
+    222,
+    212,
+    367
+   ],
+   "added": {
+    "vest": 0.415,
+    "helmet": 0.201
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-27_jpg.rf.6ab057b3d7456bc51216d98753f27a4c",
+   "person": [
+    188,
+    216,
+    224,
+    376
+   ],
+   "added": {
+    "vest": 0.055
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-28_jpg.rf.217cc894e4053d4dc8a93fbbe083b716",
+   "person": [
+    414,
+    210,
+    450,
+    371
+   ],
+   "added": {
+    "vest": 0.088
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-29_jpg.rf.f2b4f177b7bcb83dd8ccb27a11230e93",
+   "person": [
+    406,
+    207,
+    446,
+    374
+   ],
+   "added": {
+    "vest": 0.393,
+    "helmet": 0.078
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-2_jpg.rf.1d3483248f16c55fff7afb8adb0560b9",
+   "person": [
+    508,
+    212,
+    552,
+    401
+   ],
+   "added": {
+    "vest": 0.466,
+    "helmet": 0.067
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-30_jpg.rf.001732a9ce69169413a944426a6bd436",
+   "person": [
+    423,
+    203,
+    457,
+    394
+   ],
+   "added": {
+    "helmet": 0.118,
+    "vest": 0.111
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-31_jpg.rf.11c74dbdfb90e17e8e2b087a3b0e7214",
+   "person": [
+    426,
+    216,
+    468,
+    382
+   ],
+   "added": {
+    "helmet": 0.264,
+    "vest": 0.06
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-33_jpg.rf.bcc82b278ec721b0812cc0734d502555",
+   "person": [
+    162,
+    229,
+    188,
+    377
+   ],
+   "added": {
+    "helmet": 0.622,
+    "vest": 0.346
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-34_jpg.rf.bf8618402029e92e272de6b502a40d31",
+   "person": [
+    120,
+    219,
+    152,
+    385
+   ],
+   "added": {
+    "vest": 0.117,
+    "helmet": 0.106
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-35_jpg.rf.200edf919a7145a409529a4a4a3173fa",
+   "person": [
+    489,
+    219,
+    517,
+    373
+   ],
+   "added": {
+    "helmet": 0.719,
+    "vest": 0.504
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-36_jpg.rf.374a398505341656d34077677159c3d3",
+   "person": [
+    498,
+    225,
+    526,
+    367
+   ],
+   "added": {
+    "helmet": 0.456,
+    "vest": 0.293
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-37_jpg.rf.0347b8a42493b8374810c1fb1a368544",
+   "person": [
+    481,
+    211,
+    508,
+    353
+   ],
+   "added": {
+    "helmet": 0.211,
+    "vest": 0.116
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-3_jpg.rf.357a4b27ccdbdef189c626eb07866199",
+   "person": [
+    521,
+    221,
+    568,
+    417
+   ],
+   "added": {
+    "helmet": 0.214,
+    "vest": 0.211
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-4_jpg.rf.6296b12bbf2576cbd337c7288f0c9c7d",
+   "person": [
+    549,
+    226,
+    591,
+    433
+   ],
+   "added": {
+    "vest": 0.445,
+    "helmet": 0.366
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-5_jpg.rf.2a38f835fff06ad9bc5870390abab05f",
+   "person": [
+    67,
+    225,
+    113,
+    443
+   ],
+   "added": {
+    "vest": 0.559,
+    "helmet": 0.066
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-6_jpg.rf.12872d7968bca38387f7d9ee48d7ee8e",
+   "person": [
+    519,
+    232,
+    575,
+    451
+   ],
+   "added": {
+    "vest": 0.182,
+    "helmet": 0.155
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-7_jpg.rf.ca62960533c16e9cced340e3174a837d",
+   "person": [
+    83,
+    244,
+    142,
+    451
+   ],
+   "added": {
+    "vest": 0.334,
+    "helmet": 0.164
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-8_jpg.rf.1e8465e075402ed7df5ab6997a1b9832",
+   "person": [
+    483,
+    239,
+    533,
+    453
+   ],
+   "added": {
+    "vest": 0.118
+   }
+  },
+  {
+   "image": "umd__H-220927_E11_Y-50_002_-_MP4-9_jpg.rf.72438f8911a6479a20a49fc894e85e09",
+   "person": [
+    76,
+    234,
+    165,
+    471
+   ],
+   "added": {
+    "vest": 0.687,
+    "helmet": 0.445
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-10_jpg.rf.22ee405c16355bbd3a46ef4f29c3272f",
+   "person": [
+    246,
+    318,
+    314,
+    520
+   ],
+   "added": {
+    "vest": 0.914,
+    "helmet": 0.548
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-12_jpg.rf.0111c8173d7a7ca799bac881cb19c08e",
+   "person": [
+    325,
+    286,
+    363,
+    478
+   ],
+   "added": {
+    "helmet": 0.603,
+    "vest": 0.335
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-13_jpg.rf.31fa9cb6d54f7b85e07a90bd67da10d0",
+   "person": [
+    229,
+    303,
+    273,
+    489
+   ],
+   "added": {
+    "vest": 0.893,
+    "helmet": 0.722
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-14_jpg.rf.f810479ce8ce3f1ab46be77bbfb163f9",
+   "person": [
+    123,
+    312,
+    179,
+    506
+   ],
+   "added": {
+    "vest": 0.665,
+    "helmet": 0.648
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-15_jpg.rf.a0d933699e4e2ce295051dbc2ee5beb4",
+   "person": [
+    486,
+    296,
+    521,
+    486
+   ],
+   "added": {
+    "helmet": 0.086,
+    "vest": 0.053
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-19_jpg.rf.db52c552ab87e754d89cd2eb1248154f",
+   "person": [
+    68,
+    214,
+    105,
+    356
+   ],
+   "added": {
+    "vest": 0.553,
+    "helmet": 0.19
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-1_jpg.rf.3c3af621d4522a59dc0f487bfb28cdc2",
+   "person": [
+    525,
+    202,
+    573,
+    350
+   ],
+   "added": {
+    "helmet": 0.577,
+    "vest": 0.459
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-20_jpg.rf.e2077f8b691a42638ad57c8fcf74b709",
+   "person": [
+    25,
+    182,
+    62,
+    331
+   ],
+   "added": {
+    "vest": 0.44,
+    "helmet": 0.329
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-21_jpg.rf.4472f5e2f0c0c913375bc4e5f0e1b86d",
+   "person": [
+    528,
+    139,
+    564,
+    263
+   ],
+   "added": {
+    "helmet": 0.302,
+    "vest": 0.117
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-22_jpg.rf.ac656d15d57025e889f9e5546dc8c0eb",
+   "person": [
+    498,
+    172,
+    526,
+    292
+   ],
+   "added": {
+    "vest": 0.259,
+    "helmet": 0.145
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-23_jpg.rf.4ef6382fc6a659df3d0c3b9588ca4aff",
+   "person": [
+    485,
+    234,
+    518,
+    360
+   ],
+   "added": {
+    "helmet": 0.42,
+    "vest": 0.133
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-24_jpg.rf.1b09d3a30996f19f930796ce7b859ed7",
+   "person": [
+    183,
+    253,
+    217,
+    381
+   ],
+   "added": {
+    "vest": 0.771,
+    "helmet": 0.568
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-25_jpg.rf.7563d9ee290ac9e4eee7d4e8baf78f5b",
+   "person": [
+    405,
+    252,
+    431,
+    378
+   ],
+   "added": {
+    "helmet": 0.331,
+    "vest": 0.294
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-26_jpg.rf.3399f3ad85a1d2527793f8f92e8af428",
+   "person": [
+    427,
+    252,
+    458,
+    388
+   ],
+   "added": {
+    "helmet": 0.736,
+    "vest": 0.281
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-27_jpg.rf.1a64668716d0d12cfc97be67b6916940",
+   "person": [
+    227,
+    276,
+    265,
+    416
+   ],
+   "added": {
+    "vest": 0.457,
+    "helmet": 0.137
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-28_jpg.rf.1ba400076dad63db0558ddfaa40ba82a",
+   "person": [
+    368,
+    291,
+    411,
+    446
+   ],
+   "added": {
+    "helmet": 0.371,
+    "vest": 0.26
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-29_jpg.rf.88a919843c5e55b1f5d6dd18f4a916eb",
+   "person": [
+    300,
+    299,
+    332,
+    439
+   ],
+   "added": {
+    "vest": 0.546,
+    "helmet": 0.495
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-2_jpg.rf.cd8c51ef76da1a5ecd55806c246b9b49",
+   "person": [
+    145,
+    193,
+    182,
+    335
+   ],
+   "added": {
+    "helmet": 0.505,
+    "vest": 0.416
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-30_jpg.rf.b5a23a2b43545a65f876cee05230bafc",
+   "person": [
+    291,
+    282,
+    329,
+    409
+   ],
+   "added": {
+    "helmet": 0.724,
+    "vest": 0.324
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-31_jpg.rf.b329464ebeea78b9aa060f15af22ae50",
+   "person": [
+    397,
+    310,
+    435,
+    430
+   ],
+   "added": {
+    "vest": 0.827,
+    "helmet": 0.361
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-32_jpg.rf.c2b4bceeac43019dfe8040bce7b16c80",
+   "person": [
+    452,
+    323,
+    480,
+    441
+   ],
+   "added": {
+    "helmet": 0.743,
+    "vest": 0.064
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-33_jpg.rf.26def93e4f9143f61987cd21f08b4b94",
+   "person": [
+    403,
+    362,
+    425,
+    474
+   ],
+   "added": {
+    "vest": 0.225
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-34_jpg.rf.3ace2c6cb8e13d78f357a66567c39b85",
+   "person": [
+    442,
+    346,
+    472,
+    464
+   ],
+   "added": {
+    "helmet": 0.178,
+    "vest": 0.06
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-35_jpg.rf.2b2c1fab9a564478d88a6a51fcd4decc",
+   "person": [
+    489,
+    325,
+    513,
+    434
+   ],
+   "added": {
+    "helmet": 0.12
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-36_jpg.rf.2314437c7ed1e4ab3d406dc9a01ba9fd",
+   "person": [
+    492,
+    287,
+    517,
+    395
+   ],
+   "added": {
+    "vest": 0.587,
+    "helmet": 0.344
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-37_jpg.rf.653d332cc722991d0ca318f0484e9cd8",
+   "person": [
+    478,
+    248,
+    501,
+    352
+   ],
+   "added": {}
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-3_jpg.rf.70ba7e22ae8c83d5fa16d2676b7edbf5",
+   "person": [
+    472,
+    206,
+    502,
+    356
+   ],
+   "added": {
+    "helmet": 0.263,
+    "vest": 0.188
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-4_jpg.rf.b75af398f8ba01150fa25f702972fdb2",
+   "person": [
+    477,
+    211,
+    519,
+    377
+   ],
+   "added": {
+    "vest": 0.493,
+    "helmet": 0.279
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-8_jpg.rf.74fa406eb3272a178820ae8736b299ed",
+   "person": [
+    402,
+    307,
+    486,
+    507
+   ],
+   "added": {
+    "helmet": 0.694,
+    "vest": 0.337
+   }
+  },
+  {
+   "image": "umd__H-220927_E13_N-50_009_-_MP4-9_jpg.rf.e1eb5efb4f2278589d042e293bff2bc9",
+   "person": [
+    383,
+    308,
+    419,
+    516
+   ],
+   "added": {
+    "vest": 0.819,
+    "helmet": 0.608
+   }
+  }
+ ]
+}
