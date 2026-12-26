@@ -7,5 +7,5 @@
  "concern": "CC BY 4.0 given by the uploader covers only what the uploader owns. Photos taken by other people keep their own copyright, so commercial use of a model trained on them is not clearly allowed",
  "label_quality_in_sample": "some boxes are wrong for this project: a woman posing on car wheels labelled forklift, a telehandler with a concrete mixer labelled forklift, a steering wheel close-up labelled forklift",
  "duplicates": "none with the test set, the training data or inside the set (results/forklift/dupes.json)",
- "decision": "not added to training until the owner decides"
+ "decision": "left out of training: the owner chose this on 26 Dec 2026"
 }
