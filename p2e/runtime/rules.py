@@ -156,8 +156,11 @@ class Candidate:
 
 class RuleEngine:
     def __init__(self, spec: DetectorSpec, rules: list[RuleSpec] | None = None,
-                 min_subject_height: float = 0.0) -> None:
+                 min_subject_height: float = 0.0, judge=None) -> None:
+        """`judge(rule, track, tracks, frame_wh)` may decide a frame's vote instead of `violates` (the two-stage
+        check); it returns None to leave the decision to `violates`."""
         self.spec = spec
+        self.judge = judge
         self.min_subject_height = min_subject_height
         self.rules = rules if rules is not None else spec.rules
         self._history: dict[tuple[str, int], deque] = defaultdict(deque)
@@ -178,7 +181,8 @@ class RuleEngine:
                 key = (rule.name, t.track_id)
                 hist = self._history[key]
                 self._seen[key] = now
-                hist.append(violates(rule, self.spec, t, tracks, frame_wh))
+                vote = self.judge(rule, t, tracks, frame_wh) if self.judge else None
+                hist.append(violates(rule, self.spec, t, tracks, frame_wh) if vote is None else bool(vote))
                 while len(hist) > rule.window:
                     hist.popleft()
                 if sum(hist) >= rule.min_frames and now - self._last_alert.get(key, -1e9) >= rule.cooldown_s:

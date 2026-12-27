@@ -35,3 +35,19 @@ def test_violates_uses_each_rule_threshold():
     box = np.array([0, 0, 10, 10], np.float32)
     assert two.violates(None, box, "no_helmet")
     assert not two.violates(None, box, "no_vest")  # no crop, no alert
+
+
+def test_rule_engine_judge_overrides_the_frame_vote():
+    from p2e.config import load_spec
+    from p2e.runtime.rules import RuleEngine
+    from p2e.runtime.tracker import Track
+    from pathlib import Path
+    spec = load_spec(Path(__file__).resolve().parents[1] / "p2e" / "assets" / "ppe.yaml")
+    rules = [r for r in spec.rules if r.name == "no_vest"]
+    person = Track(1, spec.index("person"), np.array([0, 0, 50, 150], np.float32), 0.9)
+    # no vest box at all: the detector-only vote fires; a judge that sees a vest keeps it quiet
+    quiet = RuleEngine(spec, rules, judge=lambda rule, t, ts, wh: False)
+    loud = RuleEngine(spec, rules)
+    fired_q = sum(len(quiet.update([person], (640, 480), now=i * 0.2)) for i in range(10))
+    fired_l = sum(len(loud.update([person], (640, 480), now=i * 0.2)) for i in range(10))
+    assert fired_q == 0 and fired_l == 1

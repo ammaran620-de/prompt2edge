@@ -1,0 +1,695 @@
+{
+ "what": "Alerts on the real videos with tracking and voting: the one-stage check against the two-stage check.",
+ "fps": 5.0,
+ "vote": {
+  "no_helmet": [
+   5,
+   8
+  ],
+  "no_vest": [
+   5,
+   8
+  ]
+ },
+ "settings": {
+  "one_frame_one_stage": {
+   "total": {
+    "alerts": 39,
+    "right": 28,
+    "wrong": 11,
+    "violations": 26,
+    "caught": 24,
+    "alert_precision": 0.7179,
+    "violations_caught_share": 0.9231
+   },
+   "videos": {
+    "worker-zone": {
+     "alerts": 11,
+     "right": 0,
+     "wrong": 11,
+     "log": [
+      {
+       "t": 3.2,
+       "rule": "no_helmet",
+       "track": 5
+      },
+      {
+       "t": 12.6,
+       "rule": "no_helmet",
+       "track": 32
+      },
+      {
+       "t": 12.6,
+       "rule": "no_vest",
+       "track": 32
+      },
+      {
+       "t": 34.4,
+       "rule": "no_helmet",
+       "track": 73
+      },
+      {
+       "t": 34.4,
+       "rule": "no_vest",
+       "track": 73
+      },
+      {
+       "t": 34.8,
+       "rule": "no_helmet",
+       "track": 80
+      },
+      {
+       "t": 40.6,
+       "rule": "no_vest",
+       "track": 80
+      },
+      {
+       "t": 48.4,
+       "rule": "no_helmet",
+       "track": 138
+      },
+      {
+       "t": 51.8,
+       "rule": "no_vest",
+       "track": 138
+      },
+      {
+       "t": 58.4,
+       "rule": "no_helmet",
+       "track": 187
+      },
+      {
+       "t": 58.4,
+       "rule": "no_vest",
+       "track": 187
+      }
+     ]
+    },
+    "people-detection": {
+     "alerts": 14,
+     "right": 14,
+     "wrong": 0,
+     "violations": 14,
+     "caught": 12,
+     "log": [
+      {
+       "t": 5.83,
+       "rule": "no_helmet",
+       "track": 4
+      },
+      {
+       "t": 5.83,
+       "rule": "no_vest",
+       "track": 4
+      },
+      {
+       "t": 16.08,
+       "rule": "no_helmet",
+       "track": 7
+      },
+      {
+       "t": 16.08,
+       "rule": "no_vest",
+       "track": 7
+      },
+      {
+       "t": 17.25,
+       "rule": "no_helmet",
+       "track": 11
+      },
+      {
+       "t": 17.25,
+       "rule": "no_vest",
+       "track": 11
+      },
+      {
+       "t": 19.08,
+       "rule": "no_helmet",
+       "track": 20
+      },
+      {
+       "t": 19.08,
+       "rule": "no_vest",
+       "track": 20
+      },
+      {
+       "t": 29.42,
+       "rule": "no_helmet",
+       "track": 23
+      },
+      {
+       "t": 29.42,
+       "rule": "no_vest",
+       "track": 23
+      },
+      {
+       "t": 30.0,
+       "rule": "no_vest",
+       "track": 24
+      },
+      {
+       "t": 31.25,
+       "rule": "no_helmet",
+       "track": 24
+      },
+      {
+       "t": 44.25,
+       "rule": "no_helmet",
+       "track": 34
+      },
+      {
+       "t": 44.25,
+       "rule": "no_vest",
+       "track": 34
+      }
+     ]
+    },
+    "one-by-one-person-detection": {
+     "alerts": 14,
+     "right": 14,
+     "wrong": 0,
+     "violations": 12,
+     "caught": 12,
+     "log": [
+      {
+       "t": 7.0,
+       "rule": "no_helmet",
+       "track": 1
+      },
+      {
+       "t": 7.0,
+       "rule": "no_vest",
+       "track": 1
+      },
+      {
+       "t": 23.6,
+       "rule": "no_helmet",
+       "track": 6
+      },
+      {
+       "t": 23.6,
+       "rule": "no_vest",
+       "track": 6
+      },
+      {
+       "t": 51.6,
+       "rule": "no_helmet",
+       "track": 11
+      },
+      {
+       "t": 51.6,
+       "rule": "no_vest",
+       "track": 11
+      },
+      {
+       "t": 75.2,
+       "rule": "no_helmet",
+       "track": 15
+      },
+      {
+       "t": 75.2,
+       "rule": "no_vest",
+       "track": 15
+      },
+      {
+       "t": 93.6,
+       "rule": "no_vest",
+       "track": 24
+      },
+      {
+       "t": 93.8,
+       "rule": "no_helmet",
+       "track": 24
+      },
+      {
+       "t": 119.2,
+       "rule": "no_helmet",
+       "track": 26
+      },
+      {
+       "t": 119.2,
+       "rule": "no_vest",
+       "track": 26
+      },
+      {
+       "t": 124.2,
+       "rule": "no_helmet",
+       "track": 28
+      },
+      {
+       "t": 124.2,
+       "rule": "no_vest",
+       "track": 28
+      }
+     ]
+    }
+   },
+   "seconds": 47.3
+  },
+  "one_stage": {
+   "total": {
+    "alerts": 17,
+    "right": 17,
+    "wrong": 0,
+    "violations": 26,
+    "caught": 17,
+    "alert_precision": 1.0,
+    "violations_caught_share": 0.6538
+   },
+   "videos": {
+    "worker-zone": {
+     "alerts": 0,
+     "right": 0,
+     "wrong": 0,
+     "log": []
+    },
+    "people-detection": {
+     "alerts": 7,
+     "right": 7,
+     "wrong": 0,
+     "violations": 14,
+     "caught": 7,
+     "log": [
+      {
+       "t": 16.83,
+       "rule": "no_vest",
+       "track": 7
+      },
+      {
+       "t": 17.83,
+       "rule": "no_helmet",
+       "track": 7
+      },
+      {
+       "t": 18.08,
+       "rule": "no_vest",
+       "track": 11
+      },
+      {
+       "t": 18.42,
+       "rule": "no_helmet",
+       "track": 11
+      },
+      {
+       "t": 30.25,
+       "rule": "no_helmet",
+       "track": 23
+      },
+      {
+       "t": 30.25,
+       "rule": "no_vest",
+       "track": 23
+      },
+      {
+       "t": 30.83,
+       "rule": "no_vest",
+       "track": 24
+      }
+     ]
+    },
+    "one-by-one-person-detection": {
+     "alerts": 10,
+     "right": 10,
+     "wrong": 0,
+     "violations": 12,
+     "caught": 10,
+     "log": [
+      {
+       "t": 7.8,
+       "rule": "no_helmet",
+       "track": 1
+      },
+      {
+       "t": 7.8,
+       "rule": "no_vest",
+       "track": 1
+      },
+      {
+       "t": 24.4,
+       "rule": "no_vest",
+       "track": 6
+      },
+      {
+       "t": 27.8,
+       "rule": "no_helmet",
+       "track": 6
+      },
+      {
+       "t": 52.4,
+       "rule": "no_helmet",
+       "track": 11
+      },
+      {
+       "t": 52.4,
+       "rule": "no_vest",
+       "track": 11
+      },
+      {
+       "t": 76.0,
+       "rule": "no_vest",
+       "track": 15
+      },
+      {
+       "t": 94.4,
+       "rule": "no_vest",
+       "track": 24
+      },
+      {
+       "t": 94.6,
+       "rule": "no_helmet",
+       "track": 24
+      },
+      {
+       "t": 125.0,
+       "rule": "no_vest",
+       "track": 28
+      }
+     ]
+    }
+   },
+   "seconds": 46.1
+  },
+  "one_frame_two_stage": {
+   "total": {
+    "alerts": 29,
+    "right": 27,
+    "wrong": 2,
+    "violations": 26,
+    "caught": 23,
+    "alert_precision": 0.931,
+    "violations_caught_share": 0.8846
+   },
+   "videos": {
+    "worker-zone": {
+     "alerts": 2,
+     "right": 0,
+     "wrong": 2,
+     "log": [
+      {
+       "t": 9.2,
+       "rule": "no_helmet",
+       "track": 5
+      },
+      {
+       "t": 74.4,
+       "rule": "no_helmet",
+       "track": 187
+      }
+     ]
+    },
+    "people-detection": {
+     "alerts": 13,
+     "right": 13,
+     "wrong": 0,
+     "violations": 14,
+     "caught": 11,
+     "log": [
+      {
+       "t": 5.83,
+       "rule": "no_helmet",
+       "track": 4
+      },
+      {
+       "t": 16.08,
+       "rule": "no_helmet",
+       "track": 7
+      },
+      {
+       "t": 16.08,
+       "rule": "no_vest",
+       "track": 7
+      },
+      {
+       "t": 17.25,
+       "rule": "no_helmet",
+       "track": 11
+      },
+      {
+       "t": 17.25,
+       "rule": "no_vest",
+       "track": 11
+      },
+      {
+       "t": 19.08,
+       "rule": "no_helmet",
+       "track": 20
+      },
+      {
+       "t": 19.08,
+       "rule": "no_vest",
+       "track": 20
+      },
+      {
+       "t": 29.42,
+       "rule": "no_helmet",
+       "track": 23
+      },
+      {
+       "t": 29.42,
+       "rule": "no_vest",
+       "track": 23
+      },
+      {
+       "t": 30.0,
+       "rule": "no_vest",
+       "track": 24
+      },
+      {
+       "t": 31.25,
+       "rule": "no_helmet",
+       "track": 24
+      },
+      {
+       "t": 44.25,
+       "rule": "no_helmet",
+       "track": 34
+      },
+      {
+       "t": 44.25,
+       "rule": "no_vest",
+       "track": 34
+      }
+     ]
+    },
+    "one-by-one-person-detection": {
+     "alerts": 14,
+     "right": 14,
+     "wrong": 0,
+     "violations": 12,
+     "caught": 12,
+     "log": [
+      {
+       "t": 7.0,
+       "rule": "no_vest",
+       "track": 1
+      },
+      {
+       "t": 7.2,
+       "rule": "no_helmet",
+       "track": 1
+      },
+      {
+       "t": 23.6,
+       "rule": "no_helmet",
+       "track": 6
+      },
+      {
+       "t": 23.6,
+       "rule": "no_vest",
+       "track": 6
+      },
+      {
+       "t": 51.6,
+       "rule": "no_helmet",
+       "track": 11
+      },
+      {
+       "t": 51.6,
+       "rule": "no_vest",
+       "track": 11
+      },
+      {
+       "t": 75.2,
+       "rule": "no_helmet",
+       "track": 15
+      },
+      {
+       "t": 75.2,
+       "rule": "no_vest",
+       "track": 15
+      },
+      {
+       "t": 93.6,
+       "rule": "no_vest",
+       "track": 24
+      },
+      {
+       "t": 93.8,
+       "rule": "no_helmet",
+       "track": 24
+      },
+      {
+       "t": 119.2,
+       "rule": "no_helmet",
+       "track": 26
+      },
+      {
+       "t": 119.2,
+       "rule": "no_vest",
+       "track": 26
+      },
+      {
+       "t": 124.2,
+       "rule": "no_helmet",
+       "track": 28
+      },
+      {
+       "t": 124.2,
+       "rule": "no_vest",
+       "track": 28
+      }
+     ]
+    }
+   },
+   "seconds": 51.9
+  },
+  "two_stage": {
+   "total": {
+    "alerts": 20,
+    "right": 20,
+    "wrong": 0,
+    "violations": 26,
+    "caught": 20,
+    "alert_precision": 1.0,
+    "violations_caught_share": 0.7692
+   },
+   "videos": {
+    "worker-zone": {
+     "alerts": 0,
+     "right": 0,
+     "wrong": 0,
+     "log": []
+    },
+    "people-detection": {
+     "alerts": 8,
+     "right": 8,
+     "wrong": 0,
+     "violations": 14,
+     "caught": 8,
+     "log": [
+      {
+       "t": 16.83,
+       "rule": "no_vest",
+       "track": 7
+      },
+      {
+       "t": 17.83,
+       "rule": "no_helmet",
+       "track": 7
+      },
+      {
+       "t": 18.08,
+       "rule": "no_vest",
+       "track": 11
+      },
+      {
+       "t": 18.42,
+       "rule": "no_helmet",
+       "track": 11
+      },
+      {
+       "t": 30.25,
+       "rule": "no_helmet",
+       "track": 23
+      },
+      {
+       "t": 30.25,
+       "rule": "no_vest",
+       "track": 23
+      },
+      {
+       "t": 30.83,
+       "rule": "no_vest",
+       "track": 24
+      },
+      {
+       "t": 32.25,
+       "rule": "no_helmet",
+       "track": 24
+      }
+     ]
+    },
+    "one-by-one-person-detection": {
+     "alerts": 12,
+     "right": 12,
+     "wrong": 0,
+     "violations": 12,
+     "caught": 12,
+     "log": [
+      {
+       "t": 7.8,
+       "rule": "no_vest",
+       "track": 1
+      },
+      {
+       "t": 8.0,
+       "rule": "no_helmet",
+       "track": 1
+      },
+      {
+       "t": 24.4,
+       "rule": "no_vest",
+       "track": 6
+      },
+      {
+       "t": 27.8,
+       "rule": "no_helmet",
+       "track": 6
+      },
+      {
+       "t": 52.4,
+       "rule": "no_helmet",
+       "track": 11
+      },
+      {
+       "t": 52.4,
+       "rule": "no_vest",
+       "track": 11
+      },
+      {
+       "t": 76.0,
+       "rule": "no_helmet",
+       "track": 15
+      },
+      {
+       "t": 76.0,
+       "rule": "no_vest",
+       "track": 15
+      },
+      {
+       "t": 94.4,
+       "rule": "no_vest",
+       "track": 24
+      },
+      {
+       "t": 94.6,
+       "rule": "no_helmet",
+       "track": 24
+      },
+      {
+       "t": 125.0,
+       "rule": "no_helmet",
+       "track": 28
+      },
+      {
+       "t": 125.0,
+       "rule": "no_vest",
+       "track": 28
+      }
+     ]
+    }
+   },
+   "seconds": 53.2
+  }
+ }
+}
