@@ -40,6 +40,12 @@ def collect(results: Path) -> dict:
     by = {r["model"].split(" ")[0]: r for r in ev.get("results", [])}
     exp = {r["model"]: r for r in ex.get("results", [])}
     cap = _load(results, "capacity") or {}
+    # the hard hat and vest rules run as a two-stage check since 27 Dec; its test-set score replaces the older one
+    prod_rules = (rules.get("production_model") or {}).get("rules", {})
+    tw = _load(results, "twostage/test") or {}
+    if tw.get("rules"):
+        prod_rules = {r: {"with_verifier": v["two_stage"], "without_verifier": v["one_stage"]} for r, v in tw["rules"].items()}
+    cap = _load(results, "twostage/capacity") or cap
     return {
         "acc": exp.get("edge_human_m openvino_int8", {}),
         "acc_fp32": exp.get("edge_human_m openvino_fp32", {}),
@@ -51,7 +57,9 @@ def collect(results: Path) -> dict:
         "human_pt": by.get("edge_human", {}),
         "auto_pt": by.get("edge_auto", {}),
         "teacher": by.get("teacher", {}),
-        "rules": (rules.get("production_model") or {}).get("rules", {}),
+        "rules": prod_rules,
+        "two_stage": bool(tw.get("rules")),
+        "video_vote": ((_load(results, "twostage/video_vote") or {}).get("settings") or {}).get("two_stage") or {},
         "cap": cap,
         "soak": _load(results, "soak") or {},
         "wall": _load(results, "wall_recording") or {},
@@ -82,6 +90,12 @@ def build_report(results: Path, out: Path) -> Path:
     real_need = sum(c.get("labelled_violations_on_screen", 0) for c in real)
     real_caught = sum(c.get("caught", 0) for c in real)
     gate_false = sum(c.get("wrong", 0) for c in real if "compliant" in str(c.get("kind", "")))
+    vv = d["video_vote"]
+    if vv.get("total"):  # the real clips scored with the two-stage check and the vote (results/twostage/video_vote.json)
+        tot = vv["total"]
+        real_right, real_alerts = tot["right"], tot["alerts"]
+        real_need, real_caught = tot["violations"], tot["caught"]
+        gate_false = (vv.get("videos", {}).get("worker-zone") or {}).get("wrong", gate_false)
 
     acc, acc_cap, acc_rules = d["acc"], d["acc_cap"], d["acc_rules"]
     a_nh = (acc_rules.get("no_helmet") or {}).get("with_verifier", {})
@@ -372,11 +386,18 @@ def update_readme(results: Path, readme: Path) -> None:
     for key, label in [("no_helmet", "No-hard-hat alerts"), ("no_vest", "No-vest alerts")]:
         w = (rules.get(key) or {}).get("with_verifier", {})
         if w:
-            lines.append(f"| {label}, default model | precision {_pct(w.get('precision'))}, recall {_pct(w.get('recall'))} |")
+            how = "default model with the two-stage check" if d.get("two_stage") else "default model"
+            lines.append(f"| {label}, {how} | precision {_pct(w.get('precision'))}, recall {_pct(w.get('recall'))} |")
+    vv = d.get("video_vote") or {}
+    if vv.get("total"):
+        t = vv["total"]
+        lines.append(f"| Hard hat and vest alerts on 3 real videos (hand-counted, 5-of-8-frame vote) | {t['right']} of "
+                     f"{t['alerts']} alerts right, {t['caught']} of {t['violations']} violations caught |")
     if cap:
+        when = cap.get("note") or ("11 Dec, before alert clips; 6 with clips on when rechecked 26 Dec, "
+                                   "results/clips/capacity_with_clips.json")
         lines.append(f"| Cameras per 4-core CPU, default model (5 fps target, 4.5 fps pass mark) | {cap.get('max_cameras_motion_on')} with the "
-                     f"motion gate, {cap.get('max_cameras_motion_off')} with every frame analysed (11 Dec, before alert clips; "
-                     f"6 with clips on when rechecked 26 Dec, results/clips/capacity_with_clips.json) |")
+                     f"motion gate, {cap.get('max_cameras_motion_off')} with every frame analysed ({when}) |")
     if soak:
         lines.append(f"| Soak test | {soak.get('cameras')} cameras, {_num(soak.get('minutes'), 0)} min, memory "
                      f"{_num(soak.get('rss_mb_start'), 0)} to {_num(soak.get('rss_mb_end'), 0)} MB, network camera reconnect "

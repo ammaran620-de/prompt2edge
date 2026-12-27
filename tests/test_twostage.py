@@ -51,3 +51,28 @@ def test_rule_engine_judge_overrides_the_frame_vote():
     fired_q = sum(len(quiet.update([person], (640, 480), now=i * 0.2)) for i in range(10))
     fired_l = sum(len(loud.update([person], (640, 480), now=i * 0.2)) for i in range(10))
     assert fired_q == 0 and fired_l == 1
+
+
+def test_bundled_two_stage_loads_for_ppe_only():
+    from pathlib import Path
+    from p2e.assets import SPEC, ASSETS
+    from p2e.config import load_spec
+    from p2e.runtime.engine import load_two_stage
+    two = load_two_stage(load_spec(SPEC))
+    assert two is not None and set(two.parts) == {"no_helmet", "no_vest"}
+    wild = load_spec(next((ASSETS / "showcase_wildlife").glob("*.yaml")))
+    assert load_two_stage(wild) is None
+
+
+def test_bundled_vote_runs_on_a_frame_and_skips_other_rules():
+    from p2e.assets import SPEC
+    from p2e.config import load_spec
+    from p2e.runtime.engine import load_two_stage
+    from p2e.runtime.tracker import Track
+    spec = load_spec(SPEC)
+    two = load_two_stage(spec)
+    frame = np.full((480, 640, 3), 127, np.uint8)
+    person = Track(1, spec.index("person"), np.array([200, 100, 300, 400], np.float32), 0.9)
+    by = {r.name: r for r in spec.rules}
+    assert two.vote(frame, by["no_vest"], spec, person, [person], (640, 480)) in (True, False)
+    assert two.vote(frame, by["person_near_forklift"], spec, person, [person], (640, 480)) is None

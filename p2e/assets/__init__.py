@@ -1,9 +1,12 @@
 """Files shipped inside the package so `p2e demo` works right after `pip install`.
 
-- model/            default detector: YOLO26s, OpenVINO INT8, trained on the Construction-PPE human labels
+- model/            default detector: YOLO26s, OpenVINO INT8, trained on the Construction-PPE human labels and
+                    fine-tuned with the University of Maryland forklift yard frames
 - ppe.yaml          its spec: classes, thresholds and safety rules
 - model_accurate/   accurate detector: YOLO26m, OpenVINO INT8, same labels (higher accuracy, about half the cameras)
 - ppe_accurate.yaml its spec: same rules, thresholds tuned for that model
+- twostage/        second stage of the hard hat and vest rules: two small classifiers (YOLO26n-cls, OpenVINO) and
+                    their thresholds (twostage.yaml)
 - demo.mp4          Intel IoT DevKit sample clip "worker-zone-detection" (CC BY 4.0), 640x360 15 fps
 """
 from __future__ import annotations
@@ -16,6 +19,7 @@ SPEC = ASSETS / "ppe.yaml"
 MODEL_ACCURATE = ASSETS / "model_accurate"
 SPEC_ACCURATE = ASSETS / "ppe_accurate.yaml"
 DEMO_VIDEO = ASSETS / "demo.mp4"
+TWOSTAGE = ASSETS / "twostage"
 
 
 def resolve(value: str | None, kind: str) -> str:

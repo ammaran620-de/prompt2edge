@@ -32,6 +32,7 @@ from p2e.runtime.rules import RuleEngine, check_polygon
 from p2e.runtime.streams import CameraStream
 from p2e.runtime.tracker import IouTracker
 from p2e.timezones import resolve as resolve_tz
+from p2e.runtime.twostage import RULE_PARTS, TwoStage
 from p2e.runtime.verifier import CropVerifier
 
 log = logging.getLogger("p2e.engine")
@@ -59,6 +60,10 @@ class SiteConfig:
     motion_keepalive_s: float = 2.0
     verify: bool = True
     verify_imgsz: int = 320
+    # Second stage for the hard hat and vest rules: small classifiers look at each person's head and torso
+    # (p2e/runtime/twostage.py). On the real demo clips it caught 20 of 26 violations with no false alerts, against
+    # 17 for the detector check plus the second look (results/twostage/video_vote.json).
+    two_stage: bool = True
     alerts_dir: str = "runs/alerts"
     webhook_url: str | None = None
     shadow: bool = False  # log alerts for review without sending them (new-site acceptance period)
@@ -168,9 +173,26 @@ def load_zones_file(path: str | Path) -> dict[str, dict[str, list[list[float]]]]
     return {str(k): dict(v or {}) for k, v in raw.items()}
 
 
+def load_two_stage(spec: DetectorSpec) -> TwoStage | None:
+    """The bundled hard hat and vest classifiers, for a spec that has those rules; None otherwise or when missing."""
+    from p2e.assets import TWOSTAGE
+    names = set(spec.class_names)
+    if not {"person", "helmet", "vest"} <= names or not any(r.name in RULE_PARTS for r in spec.rules):
+        return None
+    if not (TWOSTAGE / "twostage.yaml").exists():
+        return None
+    try:
+        return TwoStage.bundled(TWOSTAGE)
+    except Exception:  # a broken install falls back to the one-stage check instead of stopping the cameras
+        log.exception("two-stage classifiers could not be loaded; using the detector check only")
+        return None
+
+
 class CameraState:
-    def __init__(self, cam: CameraConfig, spec: DetectorSpec, cfg: SiteConfig) -> None:
+    def __init__(self, cam: CameraConfig, spec: DetectorSpec, cfg: SiteConfig, two_stage=None) -> None:
         self.cfg = cam
+        self.two_stage = two_stage
+        self.frame: np.ndarray | None = None  # the frame being judged, for the two-stage vote
         self.stream = CameraStream(cam.id, cam.source)
         self.gate = MotionGate(keepalive_s=cfg.motion_keepalive_s) if cfg.motion else None
         self.tracker = IouTracker()
@@ -198,7 +220,12 @@ class CameraState:
         for r in rules:
             if r.name in self.cfg.zones:
                 r.params = {**r.params, "polygon": self.cfg.zones[r.name]}
-        self.rules = RuleEngine(self.spec, rules, min_subject_height=self.min_subject_height)
+        judge = None
+        if self.two_stage is not None:
+            def judge(rule, track, tracks, wh, _self=self):
+                two = _self.two_stage
+                return two.vote(_self.frame, rule, _self.spec, track, tracks, wh) if two is not None else None
+        self.rules = RuleEngine(self.spec, rules, min_subject_height=self.min_subject_height, judge=judge)
         self.zone_overlay = [(str(r.params.get("label") or r.name.replace("_", " ")).upper(), r.params["polygon"],
                               r.kind == "zone_presence") for r in rules if r.params.get("polygon")]
         return rules
@@ -245,7 +272,8 @@ class Engine:
                 cam.zones = {**cam.zones, **saved[cam.id]}
         check_cameras(cfg.cameras, self.spec)
         self.sink = AlertSink(cfg.alerts_dir, cfg.webhook_url, shadow=cfg.shadow)
-        self.cameras = {c.id: CameraState(c, self.spec, cfg) for c in cfg.cameras}
+        self.two_stage = load_two_stage(self.spec) if cfg.two_stage else None
+        self.cameras = {c.id: CameraState(c, self.spec, cfg, self.two_stage) for c in cfg.cameras}
         self.clips: dict[str, ClipRecorder] = {}
         if cfg.alert_clips:
             fmt = default_format()
@@ -286,6 +314,9 @@ class Engine:
         det = Detector(model, imgsz=self.cfg.imgsz, conf=min(thresholds))
         ver = CropVerifier(det, spec, crop_imgsz=self.cfg.verify_imgsz, subject_conf=thresholds) if self.cfg.verify else None
         self.detector, self.verifier, self.thresholds = det, ver, thresholds  # picked up by the next batch
+        self.two_stage = load_two_stage(spec) if self.cfg.two_stage else None
+        for cam in self.cameras.values():
+            cam.two_stage = self.two_stage
         self.cfg.model, self.cfg.spec = model, spec_path
         self.inference_ms.clear()
         return {"model": getattr(det, "label", None) or model_label(model), "thresholds": dict(zip(spec.class_names, thresholds))}
@@ -310,7 +341,7 @@ class Engine:
     def status(self) -> dict[str, Any]:
         inf = np.array(self.inference_ms) if self.inference_ms else np.array([0.0])
         return {"uptime_s": round(time.monotonic() - self.started_at, 1) if self.started_at else 0.0,
-                "model": getattr(self.detector, "label", None) or model_label(self.cfg.model), "analysis_fps_target": self.cfg.analysis_fps,
+                "model": getattr(self.detector, "label", None) or model_label(self.cfg.model), "analysis_fps_target": self.cfg.analysis_fps, "two_stage": self.two_stage is not None,
                 "shadow": self.cfg.shadow, "display": self.spec.display, "timezone": resolve_tz(self.cfg.timezone),
                 "rules": [{"name": r.name, "label": r.params.get("label")} for r in self.spec.rules],
                 "batches": self.batches, "inference_ms_p50": round(float(np.percentile(inf, 50)), 1),
@@ -364,9 +395,11 @@ class Engine:
             det = filter_by_class(det, self.thresholds)
             tracks = cam.tracker.update(det.boxes, det.scores, det.classes)
             h, w = pkt.frame.shape[:2]
+            cam.frame = pkt.frame
             for cand in cam.rules.update(tracks, (w, h)):
                 cam.candidates += 1
-                ok = self.verifier.confirm(pkt.frame, cand.rule, cand.track, tracks) if self.verifier else True
+                judged = cam.two_stage is not None and cand.rule.name in RULE_PARTS  # already judged on crops
+                ok = self.verifier.confirm(pkt.frame, cand.rule, cand.track, tracks) if self.verifier and not judged else True
                 if not ok:
                     cam.rules.reject(cand, self.cfg.retry_after_reject_s)
                 if ok:

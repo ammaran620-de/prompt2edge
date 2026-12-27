@@ -1,0 +1,5 @@
+# Second stage of the hard hat and vest rules (p2e/runtime/twostage.py). Thresholds and modes were chosen on the
+# validation photos (results/twostage/val_pick_h160.json) and scored once on the test photos (results/twostage/test.json).
+# mode: two = the classifier decides alone; both = the classifier and the detector's item check must both say missing.
+no_helmet: {model: helmet, threshold: 0.2, mode: both}
+no_vest: {model: vest, threshold: 0.45, mode: two}

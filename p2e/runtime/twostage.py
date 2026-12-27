@@ -72,11 +72,38 @@ class PartClassifier:
 
 
 class TwoStage:
-    """Hard hat and vest classifiers together, with the decision threshold of each rule."""
+    """Hard hat and vest classifiers together, with the decision threshold and mode of each rule.
 
-    def __init__(self, helmet: str | Path, vest: str | Path, thresholds: dict[str, float] | None = None) -> None:
+    mode "two": the classifier decides alone. mode "both": the classifier and the detector's own item check must
+    both say the item is missing (used where the classifier alone raised more false alarms on validation)."""
+
+    def __init__(self, helmet: str | Path, vest: str | Path, thresholds: dict[str, float] | None = None,
+                 modes: dict[str, str] | None = None) -> None:
         self.parts = {"no_helmet": PartClassifier(helmet, "top"), "no_vest": PartClassifier(vest, "torso")}
         self.thresholds = {"no_helmet": 0.5, "no_vest": 0.5, **(thresholds or {})}
+        self.modes = {"no_helmet": "two", "no_vest": "two", **(modes or {})}
+
+    @classmethod
+    def bundled(cls, folder: str | Path) -> "TwoStage":
+        folder = Path(folder)
+        cfg = yaml.safe_load((folder / "twostage.yaml").read_text())
+        return cls(folder / cfg["no_helmet"]["model"], folder / cfg["no_vest"]["model"],
+                   {k: float(v["threshold"]) for k, v in cfg.items()}, {k: str(v.get("mode", "two")) for k, v in cfg.items()})
+
+    def vote(self, frame: np.ndarray, rule, spec, track, tracks, frame_wh) -> bool | None:
+        """A frame's vote for a hard hat or vest rule, or None for any other rule (left to the detector check)."""
+        if rule.name not in self.parts or frame is None:
+            return None
+        from p2e.runtime.rules import in_zone, violates
+        poly = rule.params.get("polygon")
+        if poly is not None and not in_zone(track.box, poly, frame_wh):
+            return False
+        flag = self.violates(frame, track.box, rule.name)
+        if self.modes[rule.name] == "both":
+            return flag and violates(rule, spec, track, tracks, frame_wh)
+        if self.modes[rule.name] == "either":
+            return flag or violates(rule, spec, track, tracks, frame_wh)
+        return flag
 
     def score(self, frame: np.ndarray, box: np.ndarray, rule: str) -> float | None:
         return self.parts[rule].missing(frame, box)

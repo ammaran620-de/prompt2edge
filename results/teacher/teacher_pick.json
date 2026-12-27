@@ -1,0 +1,9 @@
+{
+ "what": "Teacher for step 4, chosen on validation only (results/finetune/val_accurate.json)",
+ "candidates": {
+  "accurate model as shipped (YOLO26m, rebuilt from its demo copy)": {"test_like_val_map50": 0.906, "maryland_val_map50": 0.5154},
+  "accurate model fine-tuned with the Maryland frames (YOLO26m, gentle)": {"test_like_val_map50": 0.9117, "maryland_val_map50": 0.9678}
+ },
+ "chosen": "accurate model fine-tuned with the Maryland frames: higher on both validation sets",
+ "new_footage": "No unlabelled footage of building sites or yards that allows commercial use is reachable from this machine beyond what is already used (Hugging Face, Roboflow and Kaggle are blocked; of the Intel sample videos only the worker-zone clip shows a site, and it is a test video). So the teacher teaches the small model on the existing labelled images (Ultralytics distillation)."
+}
