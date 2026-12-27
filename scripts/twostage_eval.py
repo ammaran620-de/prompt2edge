@@ -33,6 +33,7 @@ from p2e.config import load_spec  # noqa: E402
 from p2e.metrics import box_iou  # noqa: E402
 from p2e.runtime.detector import Detector, filter_by_class  # noqa: E402
 from p2e.runtime.rules import has_item  # noqa: E402
+from p2e.runtime.tiles import TiledDetector  # noqa: E402
 from p2e.runtime.twostage import TwoStage  # noqa: E402
 
 spec_ = importlib.util.spec_from_file_location("rule_eval", ROOT / "scripts" / "rule_eval.py")
@@ -40,17 +41,21 @@ re_ = importlib.util.module_from_spec(spec_)
 spec_.loader.exec_module(re_)
 
 
-def collect(images, det, spec, two: TwoStage) -> list[dict]:
+def collect(images, det, spec, two: TwoStage, person_conf: float | None = None) -> list[dict]:
     """Per labelled-or-detected person: truth per rule, one-stage flag, two-stage score."""
     thr = spec.thresholds(0.35)
+    if person_conf is not None:
+        thr[spec.index("person")] = person_conf
     overl = {r.name: float(r.params.get("min_overlap", 0.3)) for r in spec.rules if r.name in re_.RULES}
     P = spec.index("person")
-    rows, t_two, n_two = [], 0.0, 0
+    rows, t_two, n_two, t_det = [], 0.0, 0, 0.0
     for p in images:
         frame = cv2.imread(str(p))
         h, w = frame.shape[:2]
         gt = re_._gt(p, w, h)
+        t0 = time.perf_counter()
         d = filter_by_class(det([frame])[0], thr)
+        t_det += time.perf_counter() - t0
         persons = [b for b, c in zip(d.boxes, d.classes) if c == P]
         gtp = gt.get(re_.GT_PERSON, np.zeros((0, 4), np.float32))
         ious = box_iou(np.stack(persons) if persons else np.zeros((0, 4), np.float32), gtp)
@@ -78,7 +83,7 @@ def collect(images, det, spec, two: TwoStage) -> list[dict]:
             for j, tv in enumerate(truth):
                 if tv and j not in hit:
                     rows.append({"rule": name, "truth": True, "matched": False, "missed_by_detector": True})
-    return rows, (1000 * t_two / max(n_two, 1))
+    return rows, (1000 * t_two / max(n_two, 1)), 1000 * t_det / max(len(images), 1), n_two / max(len(images), 1) / 2
 
 
 def count(rows, rule, flag) -> dict:
@@ -119,6 +124,8 @@ def main(argv=None) -> int:
     ap.add_argument("--vest", required=True)
     ap.add_argument("--pick")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--tiles", default="", help="tile layout such as 2x2 or top:1x2 (empty: full frame only)")
+    ap.add_argument("--person-conf", type=float, default=None, help="person threshold (default: the shipped one)")
     a = ap.parse_args(argv)
     spec = load_spec(ROOT / "p2e" / "assets" / "ppe.yaml")
     path = a.model
@@ -127,11 +134,15 @@ def main(argv=None) -> int:
         shutil.copytree(MODEL, path)
     images = sorted(Path(a.images[0]).glob("*.jpg")) if len(a.images) == 1 and Path(a.images[0]).is_dir() \
         else [Path(p) for p in a.images]
-    det = Detector(path, imgsz=640, conf=min(spec.thresholds(0.35)))
+    det = Detector(path, imgsz=640, conf=min(spec.thresholds(0.35) + ([a.person_conf] if a.person_conf else [])))
+    if a.tiles:
+        det = TiledDetector(det, a.tiles)
     two = TwoStage(a.helmet, a.vest)
-    rows, ms = collect(images, det, spec, two)
+    rows, ms, det_ms, people = collect(images, det, spec, two, a.person_conf)
     rep = {"what": __doc__.strip().splitlines()[0], "images": len(images), "detector": str(a.model),
-           "helmet_classifier": a.helmet, "vest_classifier": a.vest, "classifier_ms_per_crop": round(ms, 2), "rules": {}}
+           "helmet_classifier": a.helmet, "vest_classifier": a.vest, "classifier_ms_per_crop": round(ms, 2),
+           "tiles": a.tiles or None, "person_conf": a.person_conf, "detector_ms_per_frame": round(det_ms, 1),
+           "people_per_frame": round(people, 2), "rules": {}}
     for rule in re_.RULES:
         one = count(rows, rule, lambda r: r["one"])
         if a.cmd == "pick":
@@ -143,7 +154,8 @@ def main(argv=None) -> int:
                                   "sweep": {f"{k[0]} {k[1]}": {x: v[x] for x in ("precision", "recall", "f1")}
                                             for k, v in sweep.items()}}
         else:
-            chosen = json.loads(Path(a.pick).read_text())["rules"][rule]
+            picked = json.loads(Path(a.pick).read_text())
+            chosen = picked["rules"][rule]
             t, m = chosen["threshold"], chosen.get("mode", "two")
             rep["rules"][rule] = {"one_stage": one, "two_stage": count(rows, rule, two_flag(t, m)), "mode": m,
                                   "threshold": t,
