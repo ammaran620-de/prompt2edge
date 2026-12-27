@@ -109,7 +109,7 @@ globalThis.self = {location: {origin: 'https://x.test'}, skipWaiting() {}, clien
   addEventListener: (t, f) => handlers[t] = f};
 const deleted = [];
 globalThis.caches = {open: async () => ({match: async u => store.get(u)?.clone(), put: async (u, r) => store.set(u, r)}),
-  keys: async () => ['p2e-models-v0', 'p2e-models-v1', 'other'], delete: async k => deleted.push(k)};
+  keys: async () => ['p2e-models-v0', 'p2e-models-v1', 'p2e-models-v2', 'other'], delete: async k => deleted.push(k)};
 globalThis.fetch = async r => { fetched.push(r.url); return new Response('data', {status: 200}); };
 await import(process.argv[2] || 'SW');
 async function get(url, headers = {}) {
@@ -129,7 +129,7 @@ console.log(JSON.stringify({modelFetches: n1, total: fetched.length, coep: b.hea
     assert r["modelFetches"] == 1          # second visit served from the saved copy
     assert r["total"] == 4                 # videos and range requests are never saved
     assert r["coep"] == "require-corp" and r["coop"] == "same-origin" and r["body"] == "data"
-    assert r["deleted"] == ["p2e-models-v0"]
+    assert r["deleted"] == ["p2e-models-v0", "p2e-models-v1"]  # new model files: the old saved copies go
 
 
 def test_miss_analysis_uses_the_training_validation_split(tmp_path):
@@ -168,6 +168,64 @@ console.log(JSON.stringify({json.dumps(cases)}.map(([b, z]) => P2E.inZone(b, z, 
 """
     assert run_js(tmp_path, code) == expected
     assert True in expected and False in expected
+
+
+def test_browser_two_stage_check_matches_the_server(tmp_path):
+    """The demo's close-up crop and two-stage vote must match p2e/runtime/twostage.py and its settings file."""
+    import numpy as np
+    import yaml
+
+    from p2e.assets import TWOSTAGE
+    from p2e.runtime import twostage
+    from p2e.runtime.rules import violates
+    from p2e.config import load_spec
+
+    cfg = yaml.safe_load((TWOSTAGE / "twostage.yaml").read_text())
+    for name, region, size, model in (("no_helmet", "top", 160, "hardhat_cls"), ("no_vest", "torso", 128, "vest_cls")):
+        part = re.search(name + r": \{file: 'weights/" + model + r"\.onnx', size: (\d+), region: '(\w+)', threshold: ([\d.]+), mode: '(\w+)'\}", PAGE)
+        assert part, name
+        assert (int(part[1]), part[2], float(part[3]), part[4]) == (size, region, cfg[name]["threshold"], cfg[name]["mode"])
+        assert (DEMO / "weights" / (model + ".onnx")).stat().st_size > 1_000_000
+    # crop windows: record which pixels square_crop takes, by cropping an image whose pixels hold their own coordinates
+    w, h = 640, 360
+    boxes = [[100, 50, 160, 300], [600, 10, 640, 200], [0, 0, 30, 40], [300, 340, 310, 360], [10, 10, 12, 14]]
+    expected = []
+    for b in boxes:
+        for region in ("top", "torso"):
+            x1, y1, x2, y2 = twostage.region_box(np.array(b, np.float32), region)
+            cx, cy, side = (x1 + x2) / 2, (y1 + y2) / 2, max(x2 - x1, y2 - y1) * 1.3
+            a, bb, c, d = int(max(0, cx - side / 2)), int(max(0, cy - side / 2)), int(min(w, cx + side / 2)), int(min(h, cy + side / 2))
+            ok = twostage.square_crop(np.zeros((h, w, 3), np.uint8), np.array(b, np.float32), region, 8) is not None
+            expected.append({"x": a, "y": bb, "w": c - a, "h": d - bb} if ok else None)
+    # votes: mode both needs the detector check too; a person outside a rule's zone never votes
+    spec = load_spec(ROOT / "p2e" / "assets" / "ppe.yaml")
+    rule = next(r for r in spec.rules if r.name == "no_helmet")
+    person = np.array([100, 100, 200, 400], np.float32)
+    hat = np.array([120, 100, 180, 150], np.float32)
+    det_missing = [bool(violates(rule, spec, type("T", (), {"box": person, "cls": 0})(), tr, (w, h))) for tr in
+                   ([], [type("T", (), {"box": hat, "cls": spec.class_names.index("helmet")})()])]
+    assert det_missing == [True, False]
+    code = f"""
+import {{ createRequire }} from 'module'; const require = createRequire(import.meta.url);
+const P2E = require({json.dumps(str(DEMO / 'core.js'))});
+const crops = {json.dumps(boxes)}.flatMap(b => ['top', 'torso'].map(r => P2E.squareRegion(b, r, {w}, {h})));
+const names = {json.dumps(spec.class_names)}, rule = {{name: 'no_helmet', kind: 'missing_item', params: {{subject: 'person', item: 'helmet', region: 'top', min_overlap: 0.2}}}};
+const zoned = {{...rule, params: {{...rule.params, polygon: [[0.5, 0], [1, 0], [1, 1], [0.5, 1]]}}}};
+const p = {{cls: 0, box: [100, 100, 200, 400]}}, hat = [{{cls: names.indexOf('helmet'), box: [120, 100, 180, 150]}}];
+const votes = [P2E.twoStageVote(rule, names, p, [], [{w}, {h}], 0.3, 0.2, 'both'), P2E.twoStageVote(rule, names, p, hat, [{w}, {h}], 0.3, 0.2, 'both'),
+  P2E.twoStageVote(rule, names, p, hat, [{w}, {h}], 0.5, 0.45, 'two'), P2E.twoStageVote(rule, names, p, [], [{w}, {h}], 0.1, 0.2, 'both'),
+  P2E.twoStageVote(rule, names, p, [], [{w}, {h}], null, 0.2, 'two'), P2E.twoStageVote(zoned, names, p, [], [{w}, {h}], 0.9, 0.2, 'two')];
+const r = new P2E.Rules({{rules: [{{...rule, min_frames: 2, window: 3, cooldown_s: 30}}], classes: names}});
+const fired = [0, 1, 2].map(i => r.update([{{id: 7, ...p}}].concat(hat), i * 200, [{w}, {h}], () => true).length);
+console.log(JSON.stringify({{crops, votes, fired}}));
+"""
+    got = run_js(tmp_path, code)
+    assert got["crops"] == expected
+    assert None in expected
+    # both: classifier yes and detector yes -> alert vote; detector sees a hat -> no; two: classifier alone; zone
+    assert got["votes"] == [True, False, True, False, False, False]
+    # the judge overrides the detector check: a hat is in view, yet the classifier's votes raise the alert
+    assert got["fired"] == [0, 1, 0]
 
 
 def test_recorded_clip_shows_an_alert_within_three_seconds():

@@ -1,0 +1,31 @@
+{
+ "what": "Browser file scored on the 200 test images",
+ "file": "docs/demo/weights/safety.onnx",
+ "map50": 0.9176,
+ "map50_95": 0.7354,
+ "per_class": {
+  "person": {
+   "gt": 481,
+   "ap50": 0.9744,
+   "ap50_95": 0.8232
+  },
+  "helmet": {
+   "gt": 294,
+   "ap50": 0.8973,
+   "ap50_95": 0.7324
+  },
+  "vest": {
+   "gt": 340,
+   "ap50": 0.9503,
+   "ap50_95": 0.7693
+  },
+  "forklift": {
+   "gt": 73,
+   "ap50": 0.8484,
+   "ap50_95": 0.6166
+  }
+ },
+ "model": "safety.onnx",
+ "images": 200,
+ "ms_per_image": 80.4
+}

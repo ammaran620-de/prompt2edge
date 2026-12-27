@@ -28,7 +28,7 @@ img{max-width:100%;border:1px solid var(--line);border-radius:8px}
 <ul>
 <li>Alerts when a person in view has no hard hat, no vest, or stands too close to a forklift, with a snapshot of each one.</li>
 <li>A video wall for the control room, alert history, per-camera settings and zones.</li>
-<li>Every alert is checked twice: once on the full frame, then again on a zoomed crop around the person before it is raised.</li>
+<li>Hard hat and vest alerts are checked in two stages: the detector finds each person, then two small classifiers look at a close-up of the head and torso. Forklift and no-go-area alerts get a zoomed second look before they are raised.</li>
 <li>Shadow mode for the first weeks, so alerts are logged and reviewed before anyone is notified.</li>
 <li>The same system runs other detectors: a wildlife-camera model was trained with the same one command and runs in the same dashboard.</li>
 </ul></section>
@@ -37,15 +37,15 @@ img{max-width:100%;border:1px solid var(--line);border-radius:8px}
 <p>All numbers were measured on data the model never trained on. Nothing was tuned on the test sets.</p>
 <div class=tw><table>
 <tr><th>Check</th><th>Result</th></tr>
-<tr><td>Detection accuracy, accurate model (YOLO26m), 200 held-out construction images</td><td>92.0% mAP@50 (installed INT8 model); 91.7% for the full-precision copy in the browser demo</td></tr>
-<tr><td>Alert precision on the same 200 images</td><td>88% of no-hard-hat alerts and 85% of no-vest alerts are real violations</td></tr>
+<tr><td>Detection accuracy, accurate model (YOLO26m), 200 held-out construction images</td><td>92.0% mAP@50 (installed INT8 model); 91.8% for the full-precision copy in the browser demo</td></tr>
+<tr><td>Alert precision on the same 200 images, default model with the two-stage check</td><td>94.5% of no-hard-hat alerts and 96.1% of no-vest alerts are real violations (83.6% and 84.6% with the detector alone)</td></tr>
 <tr><td>Real video, everyone compliant (gate camera)</td><td>0 false alarms over the whole clip</td></tr>
-<tr><td>Real video, nobody in PPE (hall and corridor)</td><td>18 of 18 alerts right; 18 of 26 violations caught (people walking quickly through the edge of the frame are the misses)</td></tr>
-<tr><td>Held-out labelled photos on a camera feed</td><td>16 of 19 alerts right; 16 of 21 labelled violations caught</td></tr>
-<tr><td>Cameras per 4-core CPU at 5 checks a second</td><td>6 with the default model and alert clips on, 4 with the accurate model (measured before clips)</td></tr>
+<tr><td>Real video, nobody in PPE (hall and corridor)</td><td>19 of 19 alerts right; 19 of 26 violations caught, with either model (people walking quickly through the edge of the frame are the misses)</td></tr>
+<tr><td>Held-out labelled photos on a camera feed</td><td>16 of 19 alerts right; 16 of 21 labelled violations caught (measured before the two-stage check)</td></tr>
+<tr><td>Cameras per 4-core CPU at 5 checks a second</td><td>6 with the default model, the two-stage check and alert clips on; 4 with the accurate model (measured before clips)</td></tr>
 <tr><td>Wildlife model, trained with the same command, 216 held-out photos</td><td>97.0% mAP@50; 50 of 50 sightings right in the demo</td></tr>
 </table></div>
-<p class=muted>Real-video counts come from the browser demo's own detection code run over every frame the system checks (5 per second of video), with the hand counts in the repository. Server run on the same clips, with the two-stage hard hat and vest check: 20 of 20 alerts right.</p>
+<p class=muted>Real-video counts come from the browser demo's own model files and settings, with the two-stage hard hat and vest check and the 5-of-8-frames vote, over every frame the system checks (5 per second of video), against the hand counts in the repository (results/browser). The installed server on the same clips: 20 of 20 alerts right, 20 of 26 violations caught.</p>
 </section>
 
 <section id=accuracy><h2>Accuracy work, December 12</h2>

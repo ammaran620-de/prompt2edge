@@ -70,9 +70,9 @@ p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font
 <section class=view id=v-card><div class=cards id=cards></div></section>
 <section class=view id=v-about><div class=card>
 <h3>What runs here</h3>
-<p class=t>Everything you see is computed on your own device. The page downloads the full-precision detection models and runs them in the browser with ONNX Runtime Web, on your graphics card where the browser allows it (WebGPU) and otherwise on the CPU. The gate camera also has a restricted area, the marked bay behind the hazard tape: anyone whose feet are inside it raises an alert. Each camera is processed the way the installed system processes it: the same frames (5 per second of video for site safety, 3 for wildlife), the same per-class thresholds, a tracker that keeps an id on each person or animal, the same rules (a violation must hold in 5 of 8 checked frames; a sighting in 3 of 5), the zoomed second look before every safety alert, and one alert per subject every 30 seconds of video.</p>
+<p class=t>Everything you see is computed on your own device. The page downloads the full-precision detection models and runs them in the browser with ONNX Runtime Web, on your graphics card where the browser allows it (WebGPU) and otherwise on the CPU. The gate camera also has a restricted area, the marked bay behind the hazard tape: anyone whose feet are inside it raises an alert. Each camera is processed the way the installed system processes it: the same frames (5 per second of video for site safety, 3 for wildlife), the same per-class thresholds, a tracker that keeps an id on each person or animal, the same rules (a violation must hold in 5 of 8 checked frames; a sighting in 3 of 5), the two-stage hard hat and vest check (a small classifier looks at a close-up of each person's head and torso on every frame), the zoomed second look before forklift and restricted-area alerts, and one alert per subject every 30 seconds of video.</p>
 <p class=t>Accuracy comes first, so no frame is skipped on a slow device: each camera steps to its next frame only after the current one is checked. On a fast laptop with WebGPU the cameras play close to real time; on a phone or an older laptop they play slower. The Fast model in the header is about three times quicker for 2 points less accuracy.</p>
-<p class=t>Measured on the held-out test photos, as run on this page: site safety accurate model 91.7% mAP@50 on 200 images (fast model 89.8%), wildlife 96.8% mAP@50 on 216 photos.</p>
+<p class=t>Measured on the held-out test photos, as run on this page: site safety accurate model 91.8% mAP@50 on 200 images (fast model 89.7%), wildlife 96.8% mAP@50 on 216 photos.</p>
 <h3 style="margin-top:20px">Cameras</h3>
 <p class=t>Site safety: three real CCTV-style videos from Intel's sample-videos library (CC BY 4.0) and a camera that replays held-out Construction-PPE test photos (CC BY 4.0), 8 seconds each. Wildlife: 32 held-out photos from Ultralytics African Wildlife (CC BY 4.0), one kind of animal per photo, 6 seconds each, every feed cycling through all four animals.</p>
 <p class=m>Times are shown in <span id=tzname></span>; add <code>?tz=Europe/London</code> (or any zone) to the address to change it. Code and the installable system: <a href="https://github.com/ammaran620-de/prompt2edge">github.com/ammaran620-de/prompt2edge</a>. ONNX Runtime Web is MIT licensed (Microsoft).</p>
@@ -82,7 +82,7 @@ p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font
 <div class=rec><video id=recvid src="media/recorded.mp4" poster="media/recorded.jpg" autoplay muted loop playsinline preload=auto aria-label="Recorded run: restricted-area alerts on a site camera"></video><span class=recbadge>Recorded</span></div>
 <p class=lead>A recorded run on a sample warehouse camera: a worker steps into a marked bay and the alert follows.</p>
 <button id=go>Run it live on this device</button>
-<p class=small>Runs the same detection on your device. The first time it downloads <span id=dlsize>about 67 MB</span>; later visits use the saved copy.</p>
+<p class=small>Runs the same detection on your device. The first time it downloads <span id=dlsize>about 75 MB</span>; later visits use the saved copy.</p>
 <p class="small facts" id=facts>On real CCTV-style video: <b>20 of 20</b> hard hat and vest alerts were right, <b>3 of 3</b> people entering a no-go area were caught, and one ordinary 4-core PC runs <b>6 cameras</b>. It still misses about 1 in 4 violations. <a href="../#free-test">Free test on your own footage</a></p>
 <div id=prog hidden><div class=bar><i></i></div><p id=progtxt></p></div>
 <button id=retry hidden>Try the download again</button><p id=status></p></div></div>
@@ -118,9 +118,13 @@ const RULES = {min_frames: 5, window: 8, cooldown_s: 30};   // the server's site
 const SEEN = {min_frames: 3, window: 5, cooldown_s: 30};    // the server's wildlife rules
 const SYSTEMS = {
   safety: { title: 'Site safety', size: 640, step: 0.2, subject: ['person', 'people'], event: 'alert', classes: ['person', 'helmet', 'vest', 'forklift'],
-    models: { accurate: {file: 'weights/safety.onnx', name: 'YOLO26m, full precision', short: 'Accurate (YOLO26m)', conf: [0.6, 0.25, 0.2, 0.35], score: '91.7% mAP@50 on 200 test images', mb: 82},
-              fast: {file: 'weights/safety_fast.onnx', name: 'YOLO26s, full precision', short: 'Fast (YOLO26s)', conf: [0.6, 0.35, 0.25, 0.35], score: '89.8% mAP@50 on 200 test images', mb: 38} },
+    models: { accurate: {file: 'weights/safety.onnx', name: 'YOLO26m, full precision', short: 'Accurate (YOLO26m)', conf: [0.6, 0.25, 0.2, 0.35], score: '91.8% mAP@50 on 200 test images', mb: 82},
+              fast: {file: 'weights/safety_fast.onnx', name: 'YOLO26s, full precision', short: 'Fast (YOLO26s)', conf: [0.6, 0.35, 0.25, 0.35], score: '89.7% mAP@50 on 200 test images', mb: 38} },
     model: 'accurate', verify: true,
+    // The server's two-stage hard hat and vest check (p2e/assets/twostage/twostage.yaml): a small classifier looks at a
+    // close-up of each person's head or torso. Thresholds and modes were chosen on validation photos, not the test set.
+    twoStage: {no_helmet: {file: 'weights/hardhat_cls.onnx', size: 160, region: 'top', threshold: 0.2, mode: 'both'},
+               no_vest: {file: 'weights/vest_cls.onnx', size: 128, region: 'torso', threshold: 0.45, mode: 'two'}},
     rules: [{name: 'no_helmet', label: 'No hard hat', kind: 'missing_item', params: {subject: 'person', item: 'helmet', region: 'top', min_overlap: 0.2}, colour: RED, ...RULES},
             {name: 'no_vest', label: 'No vest', kind: 'missing_item', params: {subject: 'person', item: 'vest', region: 'torso', min_overlap: 0.2}, colour: AMBER, ...RULES},
             {name: 'person_near_forklift', label: 'Near forklift', kind: 'proximity', params: {subject: 'person', other: 'forklift', max_gap_heights: 0.5, skip_inside: 0.6}, colour: PLUM, ...RULES},
@@ -138,7 +142,7 @@ let active = 'safety', view = 'wall', ruleFilter = 'all', nextEvent = 1, started
 const sessions = {};
 
 function resetSystem(S) {
-  S.events = []; S.times = []; S.rr = 0; S.checked = 0; S.rejected = 0;
+  S.events = []; S.times = []; S.rr = 0; S.checked = 0; S.rejected = 0; S.closeups = 0;
   for (const c of S.cams) { c.tracker = new P2E.Tracker(0.1, 4, 1); c.rules = new P2E.Rules(S, c.zones); c.tracks = []; c.dets = []; c.alertUntil = new Map(); c.events = 0; c.t = 0; c.vclock = 0; }
 }
 for (const [key, S] of Object.entries(SYSTEMS)) {
@@ -212,7 +216,8 @@ async function gpuAgrees(sess, file) {
 }
 // Downloads with progress. Sizes are known in advance because a server may compress the file on the way.
 const SIZES = {'ort/ort-wasm-simd-threaded.asyncify.wasm': 28747738, 'weights/safety.onnx': 81715889,
-  'weights/safety_fast.onnx': 38160598, 'weights/wildlife.onnx': 9794736};
+  'weights/safety_fast.onnx': 38114537, 'weights/wildlife.onnx': 9794736,
+  'weights/hardhat_cls.onnx': 6143098, 'weights/vest_cls.onnx': 6143095};
 const RUNTIME = 'ort/ort-wasm-simd-threaded.asyncify.wasm', bytes = {};
 const MB = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0);
 async function fetchWithProgress(url, onBytes) {
@@ -249,6 +254,35 @@ async function session(file) {
   }
   const s = await sessions[file]; sessions[file].ep = s.ep; return s;
 }
+// The small hard hat and vest classifiers run on the CPU: each close-up is tiny, and this skips the graphics check.
+function clsSession(file) {
+  if (!sessions[file]) sessions[file] = ort.InferenceSession.create(bytes[file] || file, {executionProviders: ['wasm'], graphOptimizationLevel: 'all'})
+    .catch(e => { delete sessions[file]; throw e; });
+  return sessions[file];
+}
+const cropC = document.createElement('canvas'), cctx = cropC.getContext('2d', {willReadFrequently: true});
+// Chance that the item is missing, from a square close-up of the person's head or torso (null: too small to judge)
+async function partMissing(part, box) {
+  const reg = P2E.squareRegion(box, part.region, snapC.width, snapC.height);
+  if (!reg) return null;
+  cropC.width = cropC.height = part.size;
+  cctx.drawImage(snapC, reg.x, reg.y, reg.w, reg.h, 0, 0, part.size, part.size);
+  const sess = await clsSession(part.file);
+  const out = (await sess.run({images: new ort.Tensor('float32', P2E.toInput(cctx.getImageData(0, 0, part.size, part.size).data, part.size), [1, 3, part.size, part.size])})).output0;
+  return out.data[0]; // class 0 is "no"; the export ends in a softmax
+}
+// This frame's two-stage votes for every tracked person, for the rules' judge (as the server's engine does)
+async function twoStageJudge(S, c, tracked, wh) {
+  const votes = new Map();
+  for (const t of tracked) for (const [name, part] of Object.entries(S.twoStage)) {
+    const rule = c.rules.rules.find(r => r.name == name);
+    if (!rule) continue;
+    const poly = (rule.params || {}).polygon, p = poly && !P2E.inZone(t.box, poly, wh) ? null : await partMissing(part, t.box);
+    votes.set(name + '#' + t.id, P2E.twoStageVote(rule, S.classes, t, c.tracks, wh, p, part.threshold, part.mode));
+    S.closeups++;
+  }
+  return (rule, t) => votes.has(rule.name + '#' + t.id) ? votes.get(rule.name + '#' + t.id) : null;
+}
 // run the model on a region of an image source, letterboxed into the model input; boxes come back in source pixels
 async function detect(S, src, region, conf) {
   const size = M(S).size || S.size;
@@ -271,7 +305,7 @@ function seek(v, t) {
     v.addEventListener('seeked', fin); v.currentTime = t; setTimeout(fin, 4000);
   });
 }
-// One check: step this camera's video to its next frame, detect, track, apply the rules, second look, draw.
+// One check: step this camera's video to its next frame, detect, track, close-ups, apply the rules, second look, draw.
 async function step() {
   const S = SYSTEMS[active], myGen = gen;
   if (!S.live) return false; // this system's model is not loaded yet
@@ -292,8 +326,11 @@ async function step() {
   const tracked = c.tracker.update(dets.filter(d => subjects.has(d.cls)));
   c.tracks = tracked.concat(dets.filter(d => !subjects.has(d.cls)).map(d => ({id: -1, cls: d.cls, box: d.box, score: d.score})));
   c.dets = dets; c.vt = c.t;
-  for (const cand of c.rules.update(c.tracks, now, [vw, vh])) {
-    if (S.verify && !(await secondLook(S, c, cand))) { c.rules.reject(cand, now); continue; }
+  const judge = S.twoStage ? await twoStageJudge(S, c, tracked, [vw, vh]) : null;
+  if (myGen != gen) return true;
+  for (const cand of c.rules.update(c.tracks, now, [vw, vh], judge)) {
+    // hard hat and vest alerts were already judged on close-ups; the zoomed second look covers the other rules
+    if (S.verify && !(S.twoStage && S.twoStage[cand.rule.name]) && !(await secondLook(S, c, cand))) { c.rules.reject(cand, now); continue; }
     raise(S, c, cand, vw, vh, now);
   }
   for (const [k, a] of c.alertUntil) if (a.until < now) c.alertUntil.delete(k);
@@ -387,7 +424,7 @@ function renderSide() {
   const S = SYSTEMS[active], ev = S.events, r = S.rules;
   const kp = [[ev.length, S.event + 's', CREAM], ...r.slice(0, 2).map(q => [ev.filter(e => e.rule == q.name).length, q.label.toLowerCase(), q.colour])];
   $('kpis').innerHTML = kp.map(([n, l, col]) => '<div class=kpi><b style="color:' + col + '">' + n + '</b><span>' + esc(l) + '</span></div>').join('');
-  $('note').textContent = S.verify ? 'Second look stopped ' + S.rejected + ' of ' + S.checked + ' · ' + M(S).score : 'Test score ' + M(S).score;
+  $('note').textContent = S.twoStage ? 'Hard hat and vest close-ups checked: ' + S.closeups + ' · ' + M(S).score : S.verify ? 'Second look stopped ' + S.rejected + ' of ' + S.checked + ' · ' + M(S).score : 'Test score ' + M(S).score;
   $('latest').innerHTML = ev.length ? ev.slice(0, 4).map(e => '<div class=ev><img src="' + e.snap + '" alt=""><div><b style="color:' + e.colour + '">' + esc(e.label) + '</b><span>' + esc(e.camName) + '</span><small>' + fmt(e.at) + ' ' + esc(zoneShort) + '</small></div></div>').join('')
     : '<div class=empty>Waiting for the first ' + S.event + '. ' + (S.key == 'safety' ? 'People without a hard hat or vest show up here.' : 'Each confirmed animal shows up here.') + '</div>';
   $('legend').innerHTML = r.map(q => '<span><i style="background:' + q.colour + '"></i>' + esc(q.label) + '</span>').join('');
@@ -420,12 +457,12 @@ const pct = v => (100 * v).toFixed(1) + '%';
 function bars(obj, cols) { return '<div class=bars>' + Object.entries(obj).map(([k, v], i) => '<div><span>' + k + '</span><i><b style="width:' + (100 * v) + '%;background:' + cols[i % cols.length] + '"></b></i><span>' + pct(v) + '</span></div>').join('') + '</div>'; }
 function renderCard() {
   if (active == 'safety') $('cards').innerHTML =
-    '<div class=card><h3>Accuracy on 200 held-out test images</h3><div class=big>' + (SYSTEMS.safety.model == 'accurate' ? '91.7%' : '89.8%') + '<small>mAP@50, the model running here</small></div>' +
-    (SYSTEMS.safety.model == 'accurate' ? bars({person: .977, 'hard hat': .904, vest: .953, forklift: .845}, [CREAM, RED, AMBER, GREY]) : bars({person: .968, 'hard hat': .878, vest: .927, forklift: .822}, [CREAM, RED, AMBER, GREY])) +
-    '<table><tbody><tr><td>Accurate model (YOLO26m), this page</td><td>91.7% mAP@50</td></tr><tr><td>Fast model (YOLO26s), this page</td><td>89.8% mAP@50</td></tr><tr><td>Accurate model installed on the server (INT8)</td><td>92.0% mAP@50</td></tr><tr><td>No-hard-hat / no-vest alert precision (server, accurate)</td><td>86% / 84%</td></tr><tr><td>Cameras per 4-core CPU (server, accurate)</td><td>4 at 5 fps</td></tr></tbody></table>' +
-    '<p class=m>Per-class bars: the same model as OpenVINO INT8 on the server.</p></div>' +
-    '<div class=card><h3>Live run on the server</h3><table><tbody><tr><td>Real-video alerts that were right</td><td>20 of 20</td></tr><tr><td>Entry hall, violations caught</td><td>8 of 14</td></tr><tr><td>Corridor, violations caught</td><td>12 of 12</td></tr><tr><td>Worker zone, false alerts</td><td>0</td></tr></tbody></table><p class=m>Default model with the two-stage hard hat and vest check, each clip analysed at 5 frames a second, alerts checked against the hand counts.</p></div>' +
-    '<div class=card><h3>How it was built</h3><p class=t>Trained on the human labels of Ultralytics Construction-PPE. Thresholds and rule overlaps were tuned on held-in training images only; the 200 test images were never used to choose anything. This page runs the full-precision ONNX export of the same weights.</p></div>';
+    '<div class=card><h3>Accuracy on 200 held-out test images</h3><div class=big>' + (SYSTEMS.safety.model == 'accurate' ? '91.8%' : '89.7%') + '<small>mAP@50, the model running here</small></div>' +
+    (SYSTEMS.safety.model == 'accurate' ? bars({person: .974, 'hard hat': .897, vest: .950, forklift: .848}, [CREAM, RED, AMBER, GREY]) : bars({person: .968, 'hard hat': .872, vest: .940, forklift: .809}, [CREAM, RED, AMBER, GREY])) +
+    '<table><tbody><tr><td>Accurate model (YOLO26m), this page</td><td>91.8% mAP@50</td></tr><tr><td>Fast model (YOLO26s), this page</td><td>89.7% mAP@50</td></tr><tr><td>Default model installed on the server (INT8)</td><td>90.1% mAP@50</td></tr><tr><td>No-hard-hat / no-vest alerts that were right, two-stage check (server, default model)</td><td>94.5% / 96.1%</td></tr><tr><td>Cameras per 4-core CPU (server, default model, two-stage check on)</td><td>6 at 5 fps</td></tr></tbody></table>' +
+    '<p class=m>Per-class bars: this page\'s own model file on the 200 test images (results/browser in the repository).</p></div>' +
+    '<div class=card><h3>Live run on the server</h3><table><tbody><tr><td>Real-video alerts that were right</td><td>20 of 20</td></tr><tr><td>Entry hall, violations caught</td><td>8 of 14</td></tr><tr><td>Corridor, violations caught</td><td>12 of 12</td></tr><tr><td>Worker zone, false alerts</td><td>0</td></tr><tr><td>Same clips, the model files on this page</td><td>19 of 19 right, 19 of 26 caught</td></tr></tbody></table><p class=m>Default model with the two-stage hard hat and vest check, each clip analysed at 5 frames a second, alerts checked against the hand counts.</p></div>' +
+    '<div class=card><h3>How it was built</h3><p class=t>Trained on the human labels of Ultralytics Construction-PPE. Thresholds and rule overlaps were tuned on held-in training images only; the 200 test images were never used to choose anything. This page runs the full-precision ONNX export of the same weights, and the same hard hat and vest classifiers: the head and torso of each person are cut out, enlarged and checked by a small model, then the 5-of-8-frames vote decides.</p></div>';
   else $('cards').innerHTML =
     '<div class=card><h3>Accuracy on 216 held-out test photos</h3><div class=big>96.8%<small>mAP@50, the model running here</small></div>' + bars({buffalo: .952, elephant: .981, rhino: .996, zebra: .942}, [SLATE, AMBER, PLUM, SAND]) +
     '<table><tbody><tr><td>mAP@50-95</td><td>83.1%</td></tr><tr><td>Precision / recall</td><td>94.8% / 92.3%</td></tr><tr><td>Installed INT8 model (server)</td><td>97.0% mAP@50, 12.6 ms per photo</td></tr></tbody></table></div>' +
@@ -446,12 +483,13 @@ ort.env.wasm.wasmPaths = new URL('ort/', location.href).href;
 ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)) : 1;
 // Without graphics acceleration the accurate model takes about 3 s a frame on one CPU thread, the fast one under 1 s,
 // so the fast model is the default there. ?model=accurate or the model menu overrides it.
+const extraFiles = S => Object.values(S.twoStage || {}).map(p => p.file);
 async function pickModel() {
   const S = SYSTEMS.safety, asked = new URLSearchParams(location.search).get('model');
   if (asked && S.models[asked]) S.model = asked;
   else if (!S.picked && await pickBackend() != 'webgpu') S.model = 'fast';
   $('msel').value = S.model; modelPill(); renderCard();
-  $('dlsize').textContent = 'about ' + MB(SIZES[RUNTIME] + SIZES[M(S).file]) + ' MB';
+  $('dlsize').textContent = 'about ' + MB(SIZES[RUNTIME] + SIZES[M(S).file] + extraFiles(S).reduce((a, f) => a + SIZES[f], 0)) + ' MB';
 }
 pickModel().catch(() => {});
 // On a device without graphics acceleration every check is slow, so one camera runs live and the others wait.
@@ -464,7 +502,7 @@ function oneCameraIfSlow(S) {
 async function startLive(S) {
   $('go').disabled = true; $('status').textContent = '';
   try {
-    await prepare([RUNTIME, M(S).file], S.key == 'safety' ? 'the runtime and the ' + M(S).short.toLowerCase() + ' model' : 'the ' + S.title.toLowerCase() + ' model');
+    await prepare([RUNTIME, M(S).file, ...extraFiles(S)], S.key == 'safety' ? 'the runtime and the ' + M(S).short.toLowerCase() + ' model' : 'the ' + S.title.toLowerCase() + ' model');
     if (!ort.env.wasm.wasmBinary) ort.env.wasm.wasmBinary = bytes[RUNTIME]; // reuse the downloaded runtime, no second fetch
     let s = await session(M(S).file);
     const asked = new URLSearchParams(location.search).get('model');

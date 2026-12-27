@@ -1,0 +1,274 @@
+{
+ "what": "Alerts on the real videos with tracking and voting: the one-stage check against the two-stage check.",
+ "fps": 5.0,
+ "vote": {
+  "no_helmet": [
+   5,
+   8
+  ],
+  "no_vest": [
+   5,
+   8
+  ]
+ },
+ "settings": {
+  "one_stage": {
+   "total": {
+    "alerts": 16,
+    "right": 16,
+    "wrong": 0,
+    "violations": 26,
+    "caught": 16,
+    "alert_precision": 1.0,
+    "violations_caught_share": 0.6154
+   },
+   "videos": {
+    "worker-zone": {
+     "alerts": 0,
+     "right": 0,
+     "wrong": 0,
+     "log": []
+    },
+    "people-detection": {
+     "alerts": 7,
+     "right": 7,
+     "wrong": 0,
+     "violations": 14,
+     "caught": 7,
+     "log": [
+      {
+       "t": 16.67,
+       "rule": "no_vest",
+       "track": 9
+      },
+      {
+       "t": 17.83,
+       "rule": "no_helmet",
+       "track": 9
+      },
+      {
+       "t": 18.08,
+       "rule": "no_helmet",
+       "track": 13
+      },
+      {
+       "t": 18.08,
+       "rule": "no_vest",
+       "track": 13
+      },
+      {
+       "t": 30.25,
+       "rule": "no_helmet",
+       "track": 23
+      },
+      {
+       "t": 30.25,
+       "rule": "no_vest",
+       "track": 23
+      },
+      {
+       "t": 30.67,
+       "rule": "no_vest",
+       "track": 24
+      }
+     ]
+    },
+    "one-by-one-person-detection": {
+     "alerts": 9,
+     "right": 9,
+     "wrong": 0,
+     "violations": 12,
+     "caught": 9,
+     "log": [
+      {
+       "t": 7.6,
+       "rule": "no_helmet",
+       "track": 1
+      },
+      {
+       "t": 7.6,
+       "rule": "no_vest",
+       "track": 1
+      },
+      {
+       "t": 24.4,
+       "rule": "no_vest",
+       "track": 6
+      },
+      {
+       "t": 52.4,
+       "rule": "no_helmet",
+       "track": 10
+      },
+      {
+       "t": 52.4,
+       "rule": "no_vest",
+       "track": 10
+      },
+      {
+       "t": 76.0,
+       "rule": "no_vest",
+       "track": 12
+      },
+      {
+       "t": 94.6,
+       "rule": "no_helmet",
+       "track": 22
+      },
+      {
+       "t": 94.6,
+       "rule": "no_vest",
+       "track": 22
+      },
+      {
+       "t": 125.0,
+       "rule": "no_vest",
+       "track": 25
+      }
+     ]
+    }
+   },
+   "seconds": 54.1
+  },
+  "two_stage": {
+   "total": {
+    "alerts": 19,
+    "right": 19,
+    "wrong": 0,
+    "violations": 26,
+    "caught": 19,
+    "alert_precision": 1.0,
+    "violations_caught_share": 0.7308
+   },
+   "videos": {
+    "worker-zone": {
+     "alerts": 0,
+     "right": 0,
+     "wrong": 0,
+     "log": []
+    },
+    "people-detection": {
+     "alerts": 7,
+     "right": 7,
+     "wrong": 0,
+     "violations": 14,
+     "caught": 7,
+     "log": [
+      {
+       "t": 16.67,
+       "rule": "no_vest",
+       "track": 9
+      },
+      {
+       "t": 17.83,
+       "rule": "no_helmet",
+       "track": 9
+      },
+      {
+       "t": 18.08,
+       "rule": "no_helmet",
+       "track": 13
+      },
+      {
+       "t": 18.08,
+       "rule": "no_vest",
+       "track": 13
+      },
+      {
+       "t": 30.25,
+       "rule": "no_helmet",
+       "track": 23
+      },
+      {
+       "t": 30.25,
+       "rule": "no_vest",
+       "track": 23
+      },
+      {
+       "t": 30.67,
+       "rule": "no_vest",
+       "track": 24
+      }
+     ]
+    },
+    "one-by-one-person-detection": {
+     "alerts": 12,
+     "right": 12,
+     "wrong": 0,
+     "violations": 12,
+     "caught": 12,
+     "log": [
+      {
+       "t": 7.6,
+       "rule": "no_vest",
+       "track": 1
+      },
+      {
+       "t": 8.0,
+       "rule": "no_helmet",
+       "track": 1
+      },
+      {
+       "t": 24.4,
+       "rule": "no_vest",
+       "track": 6
+      },
+      {
+       "t": 27.0,
+       "rule": "no_helmet",
+       "track": 6
+      },
+      {
+       "t": 52.4,
+       "rule": "no_helmet",
+       "track": 10
+      },
+      {
+       "t": 52.4,
+       "rule": "no_vest",
+       "track": 10
+      },
+      {
+       "t": 76.0,
+       "rule": "no_helmet",
+       "track": 12
+      },
+      {
+       "t": 76.0,
+       "rule": "no_vest",
+       "track": 12
+      },
+      {
+       "t": 94.6,
+       "rule": "no_helmet",
+       "track": 22
+      },
+      {
+       "t": 94.6,
+       "rule": "no_vest",
+       "track": 22
+      },
+      {
+       "t": 125.0,
+       "rule": "no_helmet",
+       "track": 25
+      },
+      {
+       "t": 125.0,
+       "rule": "no_vest",
+       "track": 25
+      }
+     ]
+    }
+   },
+   "seconds": 56.9
+  }
+ },
+ "model": "docs/demo/weights/safety_fast.onnx (browser file, converted unchanged to OpenVINO full precision)",
+ "conf": [
+  0.6,
+  0.35,
+  0.25,
+  0.35
+ ]
+}

@@ -3,7 +3,7 @@
       GitHub Pages cannot set headers itself; every file of the demo is same-origin.
    2. Keep the models and the runtime file after the first download, so a second visit starts quickly.
       Bump CACHE when a model file changes, so old copies are dropped. */
-const CACHE = 'p2e-models-v1';
+const CACHE = 'p2e-models-v2';
 const KEEP = /\/(weights\/[^/]+\.onnx|ort\/[^/]+\.(wasm|mjs))$/;
 
 self.addEventListener('install', () => self.skipWaiting());

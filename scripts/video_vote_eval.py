@@ -118,11 +118,19 @@ def main(argv=None) -> int:
     ap.add_argument("--helmet", required=True)
     ap.add_argument("--vest", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--model", default="installed", help="'installed' or an OpenVINO model folder")
+    ap.add_argument("--conf", help="per-class thresholds, comma separated (default: the installed system's)")
+    ap.add_argument("--settings", nargs="+", default=["one_frame_one_stage", "one_stage", "one_frame_two_stage", "two_stage"])
     a = ap.parse_args(argv)
     spec = load_spec(ROOT / "p2e" / "assets" / "ppe.yaml")
     thr = spec.thresholds(0.35)
-    path = Path(tempfile.mkdtemp()) / "installed_openvino_model"
-    shutil.copytree(MODEL, path)
+    if a.conf:
+        thr = [float(v) for v in a.conf.split(",")]
+        assert len(thr) == len(spec.class_names)
+    path = Path(a.model)
+    if a.model == "installed":
+        path = Path(tempfile.mkdtemp()) / "installed_openvino_model"
+        shutil.copytree(MODEL, path)
     det = Detector(path, imgsz=640, conf=min(thr))
     verifier = CropVerifier(det, spec, subject_conf=thr)
     two = TwoStage(a.helmet, a.vest)
@@ -133,7 +141,9 @@ def main(argv=None) -> int:
                                             TRUTH["one-by-one-person-detection"]["loop_s"])}
     rep = {"what": __doc__.strip().splitlines()[0], "fps": FPS, "vote": {r.name: [r.min_frames, r.window] for r in spec.rules
                                                                         if r.name in PPE}, "settings": {}}
-    for setting in ("one_frame_one_stage", "one_stage", "one_frame_two_stage", "two_stage"):
+    rep["model"] = a.model if a.model == "installed" else Path(a.model).name
+    rep["conf"] = list(thr)
+    for setting in a.settings:
         per, tot = {}, {"alerts": 0, "right": 0, "wrong": 0, "violations": 0, "caught": 0}
         t0 = time.perf_counter()
         for name, (vp, secs) in vids.items():

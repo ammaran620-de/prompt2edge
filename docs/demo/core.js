@@ -154,7 +154,9 @@
       this.rules = spec.rules.filter(r => r.kind !== 'zone_presence' || zones[r.name])
         .map(r => zones[r.name] ? Object.assign({}, r, {params: Object.assign({}, r.params, {polygon: zones[r.name]})}) : r);
     }
-    update(tracks, now, wh) {
+    // `judge(rule, track, tracks, wh)` may give a frame's vote for a rule (the two-stage hard hat and vest check);
+    // null or undefined leaves it to the detector check, as on the server.
+    update(tracks, now, wh, judge) {
       const out = [], names = this.spec.classes;
       for (const rule of this.rules) {
         const subj = names.indexOf((rule.params || {}).subject || 'person');
@@ -162,7 +164,8 @@
           if (t.cls !== subj) continue;
           const key = rule.name + '#' + t.id;
           const h = this.hist.get(key) || [];
-          h.push(violates(rule, names, t, tracks, wh));
+          const v = judge ? judge(rule, t, tracks, wh) : null;
+          h.push(v === null || v === undefined ? violates(rule, names, t, tracks, wh) : !!v);
           while (h.length > (rule.window || 8)) h.shift();
           this.hist.set(key, h);
           const held = h.filter(Boolean).length;
@@ -194,6 +197,28 @@
     return { x: cx1, y: cy1, w: Math.max(1, cx2 - cx1), h: Math.max(1, cy2 - cy1) };
   }
 
-  const api = { letterbox, toInput, decode, toFrame, Tracker, Rules, violates, iou, cropRegion, pointInPolygon, inZone };
+  // Square close-up of a body region for the second-stage classifier (p2e/runtime/twostage.py square_crop):
+  // the region of the person box, padded 15% on each side, clipped to the frame. Null when too small.
+  function squareRegion(box, region, w, h, pad = 0.15) {
+    const [x1, y1, x2, y2] = regionBox(box, region);
+    const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, side = Math.max(x2 - x1, y2 - y1) * (1 + 2 * pad);
+    const a = Math.trunc(Math.max(0, cx - side / 2)), b = Math.trunc(Math.max(0, cy - side / 2));
+    const c = Math.trunc(Math.min(w, cx + side / 2)), d = Math.trunc(Math.min(h, cy + side / 2));
+    if (c - a < 4 || d - b < 4) return null;
+    return { x: a, y: b, w: c - a, h: d - b };
+  }
+
+  // A frame's two-stage vote (TwoStage.vote): p is the classifier's chance the item is missing (null: no crop).
+  // mode "two": the classifier alone; "both": the classifier and the detector check must both say missing.
+  function twoStageVote(rule, names, subject, tracks, wh, p, threshold, mode) {
+    const poly = (rule.params || {}).polygon;
+    if (poly && wh && !inZone(subject.box, poly, wh)) return false;
+    const flag = p !== null && p !== undefined && p >= threshold;
+    if (mode === 'both') return flag && violates(rule, names, subject, tracks, wh);
+    if (mode === 'either') return flag || violates(rule, names, subject, tracks, wh);
+    return flag;
+  }
+
+  const api = { squareRegion, twoStageVote, regionBox, letterbox, toInput, decode, toFrame, Tracker, Rules, violates, iou, cropRegion, pointInPolygon, inZone };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.P2E = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -47,6 +47,8 @@ def collect(results: Path) -> dict:
         prod_rules = {r: {"with_verifier": v["two_stage"], "without_verifier": v["one_stage"]} for r, v in tw["rules"].items()}
     cap = _load(results, "twostage/capacity") or cap
     return {
+        "browser_acc": _load(results, "browser/accurate_map") or {},
+        "browser_fast": _load(results, "browser/fast_map") or {},
         "acc": exp.get("edge_human_m openvino_int8", {}),
         "acc_fp32": exp.get("edge_human_m openvino_fp32", {}),
         "acc_rules": (rules.get("accurate_model") or {}).get("rules", {}),
@@ -390,9 +392,11 @@ def update_readme(results: Path, readme: Path) -> None:
              "was trained or tuned on. Full tables on the project page.", "",
              "| | Result |", "|---|---|",
              f"| Detection accuracy, accurate model (YOLO26m INT8, `model: accurate`) | {_pct(d['acc'].get('map50'))} mAP@50, "
-             f"{d['acc_cap'].get('max_cameras_motion_on', 'n/a')} cameras per 4-core CPU, {_num(d['acc'].get('size_mb'), 1)} MB |",
+             f"{d['acc_cap'].get('max_cameras_motion_on', 'n/a')} cameras per 4-core CPU, {_num(d['acc'].get('size_mb'), 1)} MB"
+             + (f" (the full-precision copy in the browser demo: {_pct(d['browser_acc']['map50'])})" if d["browser_acc"].get("map50") else "") + " |",
              f"| Detection accuracy, default model (YOLO26s INT8) | {_pct(prod.get('map50'))} mAP@50 (hard hat {_pct((pc.get('helmet') or {}).get('ap50'))}, "
-             f"vest {_pct((pc.get('vest') or {}).get('ap50'))}, forklift {_pct((pc.get('forklift') or {}).get('ap50'))}), {_num(prod.get('size_mb'), 1)} MB |"]
+             f"vest {_pct((pc.get('vest') or {}).get('ap50'))}, forklift {_pct((pc.get('forklift') or {}).get('ap50'))}), {_num(prod.get('size_mb'), 1)} MB"
+             + (f" (the full-precision copy in the browser demo: {_pct(d['browser_fast']['map50'])})" if d["browser_fast"].get("map50") else "") + " |"]
     for key, label in [("no_helmet", "No-hard-hat alerts"), ("no_vest", "No-vest alerts")]:
         w = (rules.get(key) or {}).get("with_verifier", {})
         if w:

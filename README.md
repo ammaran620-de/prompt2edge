@@ -48,8 +48,9 @@ Please do not attach footage there, because that page is public; we will agree a
 
 The operator video wall running four cameras at once on a 4-core CPU ([140 s recording](docs/assets/wall/wall.mp4)).
 Cameras 1 to 3 are real CCTV-style videos; camera 4 replays held-out test photos with human labels. Every alert in the
-recording was checked by hand: 34 of 36 alerts on the real videos were right. The browser demo uses the newer alert
-rules (5 of 8 checks); its own counts, measured the same way, are on the summary page.
+recording was checked by hand: 34 of 36 alerts on the real videos were right. The browser demo runs the newer rules
+(the two-stage hard hat and vest check and the 5-of-8 vote): on the three real videos its own model files gave 19 of
+19 alerts right and caught 19 of 26 violations (`results/browser/`).
 
 Project page: **https://ammaran620-de.github.io/prompt2edge/**
 
@@ -62,8 +63,8 @@ needs bandwidth, a GPU budget and sending footage off site, which many sites wil
 ## The system
 
 - **Runs on what the site has:** RTSP sub-streams in, one process for every camera, OpenVINO INT8 on an ordinary
-  4-core CPU. No GPU, no cloud, no PyTorch at runtime. 6 cameras per CPU with the default model and alert clips on
-  (8 in an earlier run without clips), 4 with the accurate one.
+  4-core CPU. No GPU, no cloud, no PyTorch at runtime. 6 cameras per CPU with the default model, the two-stage check and
+  alert clips on, 4 with the accurate one.
 - **Alerts people can trust:** the detector finds people, then two small classifiers look at each person's enlarged
   head and torso and decide hard hat and vest, yes or no. A violation must hold in 5 of the last 8 analysed frames
   before an alert goes out. On the 200 test photos this two-stage check raised 12 false hard hat or vest alerts where
@@ -86,8 +87,9 @@ flowchart LR
   M --> S[Scheduler<br>5 fps per camera, batched]
   S --> D[Detector<br>OpenVINO INT8, CPU]
   D --> T[Tracker]
-  T --> R[Rules<br>5 of 8 frames]
-  R --> V[Second look<br>zoomed re-check]
+  T --> P[Close-up check<br>hard hat and vest classifiers]
+  P --> R[Rules<br>5 of 8 frames]
+  R --> V[Second look<br>forklift and zone alerts]
   V --> A[Alerts]
   A --> DB[(History and reviews)]
   A --> W[Webhook]
@@ -101,10 +103,10 @@ training or for choosing any setting.
 
 | | Default: YOLO26s | Accurate: YOLO26m |
 |---|---|---|
-| Detection accuracy (mAP@50, 200 held-out images) | 89.8% | 92.0% (server, INT8); 91.7% in the browser demo (full precision) |
-| No-hard-hat / no-vest alert precision | 88% / 85% | 86% / 84% |
-| Cameras per 4-core CPU at 5 fps | 6 with alert clips on (8 in an earlier run without clips) | 4 (not rechecked with clips) |
-| Model file | 10 MB | 21 MB |
+| Detection accuracy (mAP@50, 200 held-out images) | 90.1% (server, INT8); 89.7% in the browser demo (full precision) | 92.0% (server, INT8); 91.8% in the browser demo (full precision) |
+| No-hard-hat / no-vest alerts that were right (200 test photos) | 94.5% / 96.1% with the two-stage check (83.6% / 84.6% without it) | 86% / 84% (one-stage check; the two-stage check has not been scored with this model) |
+| Cameras per 4-core CPU at 5 fps | 6 with the two-stage check and alert clips on | 4 (not rechecked with clips) |
+| Model files | 10 MB, plus 12 MB for the hard hat and vest classifiers | 21 MB |
 
 **Live run, four cameras at once (accurate model, 140 s, shadow mode).** People in the real videos were counted
 by hand, second by second, and every alert was checked against that (`scripts/analyse_wall.py`). The videos are
@@ -145,8 +147,8 @@ Measured on a 4-core CPU with no GPU. Accuracy is on 200 held-out human-labelled
 
 | | Result |
 |---|---|
-| Detection accuracy, accurate model (YOLO26m INT8, `model: accurate`) | 92.0% mAP@50, 4 cameras per 4-core CPU, 21.5 MB (the full-precision copy in the browser demo: 91.7%) |
-| Detection accuracy, default model (YOLO26s INT8) | 90.1% mAP@50 (hard hat 87.4%, vest 93.7%, forklift 82.6%), 9.7 MB |
+| Detection accuracy, accurate model (YOLO26m INT8, `model: accurate`) | 92.0% mAP@50, 4 cameras per 4-core CPU, 21.5 MB (the full-precision copy in the browser demo: 91.8%) |
+| Detection accuracy, default model (YOLO26s INT8) | 90.1% mAP@50 (hard hat 87.4%, vest 93.7%, forklift 82.6%), 9.7 MB (the full-precision copy in the browser demo: 89.7%) |
 | No-hard-hat alerts, default model with the two-stage check | precision 94.5%, recall 78.3% |
 | No-vest alerts, default model with the two-stage check | precision 96.1%, recall 81.0% |
 | Hard hat and vest alerts on 3 real videos (hand-counted, 5-of-8-frame vote) | 20 of 20 alerts right, 20 of 26 violations caught |
