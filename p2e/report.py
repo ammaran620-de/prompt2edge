@@ -73,6 +73,9 @@ def collect(results: Path) -> dict:
     }
 
 
+OLD_CAP_NOTE = """<p>That table is the run of 11 December, before alert clips existed. Rechecked on 26 December with alert clips on: {cams_with_clips} cameras passed with the default model; 8 did not pass that day, even with clips off (results/clips/capacity_with_clips.json).</p>"""
+
+
 def build_report(results: Path, out: Path) -> Path:
     d = collect(results)
     prod, rules, cap, soak, demo = d["prod"], d["rules"], d["cap"], d["soak"], d["demo"]
@@ -109,8 +112,15 @@ def build_report(results: Path, out: Path) -> Path:
     passing = [n for n in {lv["cameras"] for lv in with_clips}
                if all(lv.get("pass") for lv in with_clips if lv["cameras"] == n)]
     cams_with_clips = max(passing) if passing else None
+    if cap.get("note"):
+        cap_note = (f"<p>That table is the run of {html.escape(cap['note'])} "
+                    "(results/twostage/capacity.json). The earlier runs are kept in results/capacity.json and "
+                    "results/clips/capacity_with_clips.json.</p>")
+    else:
+        cap_note = OLD_CAP_NOTE.format(cams_with_clips=cams_with_clips)
     hero = [
-        (f"{real_right} of {real_alerts}", "hard hat and vest alerts on real CCTV-style video were right, each checked by hand"),
+        (f"{real_right} of {real_alerts}", "hard hat and vest alerts on real CCTV-style video were right, "
+         + ("each checked against a hand count" if vv.get("total") else "each checked by hand")),
         (f"{zone.get('correct', 'n/a')} of {zone.get('entries', 'n/a')}",
          f"people stepping into a marked no-go area were caught, with {zone.get('false_alarms', 'n/a')} false alarms"
          + (f", alert within {max(zone_delays):.1f} s" if zone_delays else "")),
@@ -344,7 +354,7 @@ docker compose up             # dashboard at http://localhost:8080</code></pre>
 <h3>Cameras per CPU</h3>
 <p>Simulated cameras play public CCTV sample clips at 640×360, 15 fps (a typical analytics sub-stream), in real time. A level passes when every camera is served at 4.5 fps or more with p95 latency under 1 s. Decoding, tracking, rules, the second look, alert writing and the live view all run inside the measured process, using the shipped runtime and each bundled model, with nothing else running on the machine.</p>
 {cap_table}
-<p>That table is the run of 11 December, before alert clips existed. Rechecked on 26 December with alert clips on: {cams_with_clips if cams_with_clips else 'n/a'} cameras passed with the default model; 8 did not pass that day, even with clips off (results/clips/capacity_with_clips.json).</p>
+{cap_note}
 <p>Soak test (default model): {soak.get('cameras', 'n/a')} cameras for {_num(soak.get('minutes'), 0)} minutes. Memory went from {_num(soak.get('rss_mb_start'), 0)} MB to {_num(soak.get('rss_mb_end'), 0)} MB. A network camera was killed mid-run and restarted (like a camera or NVR reboot) and reconnected on its own: {html.escape(str(soak.get('network_reconnect', 'n/a')))}.</p>
 
 <h3>Speed of the model itself</h3>

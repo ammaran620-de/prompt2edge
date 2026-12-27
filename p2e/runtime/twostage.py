@@ -78,17 +78,19 @@ class TwoStage:
     both say the item is missing (used where the classifier alone raised more false alarms on validation)."""
 
     def __init__(self, helmet: str | Path, vest: str | Path, thresholds: dict[str, float] | None = None,
-                 modes: dict[str, str] | None = None) -> None:
-        self.parts = {"no_helmet": PartClassifier(helmet, "top"), "no_vest": PartClassifier(vest, "torso")}
+                 modes: dict[str, str] | None = None, threads: int | None = None) -> None:
+        self.parts = {"no_helmet": PartClassifier(helmet, "top", threads), "no_vest": PartClassifier(vest, "torso", threads)}
         self.thresholds = {"no_helmet": 0.5, "no_vest": 0.5, **(thresholds or {})}
         self.modes = {"no_helmet": "two", "no_vest": "two", **(modes or {})}
 
     @classmethod
-    def bundled(cls, folder: str | Path) -> "TwoStage":
+    def bundled(cls, folder: str | Path, threads: int | None = 1) -> "TwoStage":
+        """One CPU thread per classifier by default: a crop is tiny, and more threads only compete with the detector."""
         folder = Path(folder)
         cfg = yaml.safe_load((folder / "twostage.yaml").read_text())
         return cls(folder / cfg["no_helmet"]["model"], folder / cfg["no_vest"]["model"],
-                   {k: float(v["threshold"]) for k, v in cfg.items()}, {k: str(v.get("mode", "two")) for k, v in cfg.items()})
+                   {k: float(v["threshold"]) for k, v in cfg.items()}, {k: str(v.get("mode", "two")) for k, v in cfg.items()},
+                   threads)
 
     def vote(self, frame: np.ndarray, rule, spec, track, tracks, frame_wh) -> bool | None:
         """A frame's vote for a hard hat or vest rule, or None for any other rule (left to the detector check)."""

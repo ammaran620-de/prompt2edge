@@ -14,17 +14,19 @@ live on your own laptop or phone) · **[Ask for a free test on your footage](#fr
 
 | | Measured on real CCTV-style video |
 |---|---|
-| **34 of 36** | hard hat and vest alerts were right, each one checked by hand |
+| **20 of 20** | hard hat and vest alerts were right, each one checked against a hand count |
 | **3 of 3** | people stepping into a marked no-go area were caught, with no false alarms |
-| **6 cameras** | on one ordinary 4-core computer with no graphics card, each checked at least 4.5 times a second |
+| **6 cameras** | on one ordinary 4-core computer with no graphics card, each checked at least 4.5 times a second, with alert clips and the two-stage check on |
 
-Where the numbers come from: `results/wall_analysis.json`, `results/zones/gate_eval_builtin.json` and
-`results/clips/capacity_with_clips.json`. Each is written by a script in `scripts/`.
+Where the numbers come from: `results/twostage/video_vote.json`, `results/zones/gate_eval_builtin.json` and
+`results/twostage/capacity.json`. Each is written by a script in `scripts/`.
 
 **Known limits**
 
-- It does not catch everything. In the same videos it caught 34 of 52 violations (65%). Most misses were people
-  in dark clothes filmed from straight above, or far from the camera.
+- It does not catch everything. In the same videos it caught 20 of 26 violations (77%), and on the 200 test photos
+  it finds 81% of people without a vest and 78% of people without a hard hat. Most misses are people the person
+  detector never finds: in dark clothes, partly hidden, or far from the camera.
+- The real-video sample is small (3 public clips, 26 violations). A site's own footage is the real test.
 - It has been tested on public sample videos and photos, not yet on a working site. On a new site it runs in
   review-only mode first (on in the example setup), so you can check its alerts before anyone is alerted.
 - A person walking in right under the camera, with only their head in view, is usually picked up a second later.
@@ -62,8 +64,10 @@ needs bandwidth, a GPU budget and sending footage off site, which many sites wil
 - **Runs on what the site has:** RTSP sub-streams in, one process for every camera, OpenVINO INT8 on an ordinary
   4-core CPU. No GPU, no cloud, no PyTorch at runtime. 6 cameras per CPU with the default model and alert clips on
   (8 in an earlier run without clips), 4 with the accurate one.
-- **Alerts people can trust:** a violation must hold in 5 of the last 8 analysed frames, then a zoomed second look
-  re-checks the person before an alert goes out. Forklift drivers are not flagged as "near a forklift".
+- **Alerts people can trust:** the detector finds people, then two small classifiers look at each person's enlarged
+  head and torso and decide hard hat and vest, yes or no. A violation must hold in 5 of the last 8 analysed frames
+  before an alert goes out. On the 200 test photos this two-stage check raised 12 false hard hat or vest alerts where
+  the detector alone raised 45 (`results/twostage/test.json`). Forklift drivers are not flagged as "near a forklift".
 - **Restricted areas:** draw a zone on a camera, in the site file or by clicking on the camera image in the
   dashboard, and anyone whose feet are inside it raises an alert with a snapshot and a 10 s clip. A zone can also limit the other
   rules to one area, for example "near forklift" only in the loading lane.
@@ -143,9 +147,10 @@ Measured on a 4-core CPU with no GPU. Accuracy is on 200 held-out human-labelled
 |---|---|
 | Detection accuracy, accurate model (YOLO26m INT8, `model: accurate`) | 92.0% mAP@50, 4 cameras per 4-core CPU, 21.5 MB (the full-precision copy in the browser demo: 91.7%) |
 | Detection accuracy, default model (YOLO26s INT8) | 90.1% mAP@50 (hard hat 87.4%, vest 93.7%, forklift 82.6%), 9.7 MB |
-| No-hard-hat alerts, default model | precision 88.1%, recall 76.0% |
-| No-vest alerts, default model | precision 85.2%, recall 71.1% |
-| Cameras per 4-core CPU, default model (5 fps target, 4.5 fps pass mark) | 8 with the motion gate, 8 with every frame analysed (11 Dec, before alert clips; 6 with clips on when rechecked 26 Dec, results/clips/capacity_with_clips.json) |
+| No-hard-hat alerts, default model with the two-stage check | precision 94.5%, recall 78.3% |
+| No-vest alerts, default model with the two-stage check | precision 96.1%, recall 81.0% |
+| Hard hat and vest alerts on 3 real videos (hand-counted, 5-of-8-frame vote) | 20 of 20 alerts right, 20 of 26 violations caught |
+| Cameras per 4-core CPU, default model (5 fps target, 4.5 fps pass mark) | 6 with the motion gate, 6 with every frame analysed (27 Dec, two-stage check on (one CPU thread per classifier), alert clips on, shipped default model) |
 | Soak test | 5 cameras, 20 min, memory 333 to 348 MB, network camera reconnect pass |
 | New detector from text prompts only (no hand labels) | 82.7% mAP@50 |
 <!-- RESULTS:END -->

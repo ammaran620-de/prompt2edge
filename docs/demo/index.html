@@ -83,7 +83,7 @@ p.t{max-width:860px;color:var(--text)}p.m{max-width:860px;color:var(--mute);font
 <p class=lead>A recorded run on a sample warehouse camera: a worker steps into a marked bay and the alert follows.</p>
 <button id=go>Run it live on this device</button>
 <p class=small>Runs the same detection on your device. The first time it downloads <span id=dlsize>about 67 MB</span>; later visits use the saved copy.</p>
-<p class="small facts" id=facts>On real CCTV-style video: <b>34 of 36</b> hard hat and vest alerts were right, <b>3 of 3</b> people entering a no-go area were caught, and one ordinary 4-core PC runs <b>6 cameras</b>. It still misses about 1 in 3 violations. <a href="../#free-test">Free test on your own footage</a></p>
+<p class="small facts" id=facts>On real CCTV-style video: <b>20 of 20</b> hard hat and vest alerts were right, <b>3 of 3</b> people entering a no-go area were caught, and one ordinary 4-core PC runs <b>6 cameras</b>. It still misses about 1 in 4 violations. <a href="../#free-test">Free test on your own footage</a></p>
 <div id=prog hidden><div class=bar><i></i></div><p id=progtxt></p></div>
 <button id=retry hidden>Try the download again</button><p id=status></p></div></div>
 <div id=lb><img alt=""></div>
@@ -424,7 +424,7 @@ function renderCard() {
     (SYSTEMS.safety.model == 'accurate' ? bars({person: .977, 'hard hat': .904, vest: .953, forklift: .845}, [CREAM, RED, AMBER, GREY]) : bars({person: .968, 'hard hat': .878, vest: .927, forklift: .822}, [CREAM, RED, AMBER, GREY])) +
     '<table><tbody><tr><td>Accurate model (YOLO26m), this page</td><td>91.7% mAP@50</td></tr><tr><td>Fast model (YOLO26s), this page</td><td>89.8% mAP@50</td></tr><tr><td>Accurate model installed on the server (INT8)</td><td>92.0% mAP@50</td></tr><tr><td>No-hard-hat / no-vest alert precision (server, accurate)</td><td>86% / 84%</td></tr><tr><td>Cameras per 4-core CPU (server, accurate)</td><td>4 at 5 fps</td></tr></tbody></table>' +
     '<p class=m>Per-class bars: the same model as OpenVINO INT8 on the server.</p></div>' +
-    '<div class=card><h3>Live run on the server</h3><table><tbody><tr><td>Real-video alerts that were right</td><td>34 of 36</td></tr><tr><td>Entry hall, violations caught</td><td>24 of 40</td></tr><tr><td>Corridor, violations caught</td><td>10 of 12</td></tr><tr><td>Delay behind the video (p95)</td><td>265 to 295 ms</td></tr></tbody></table><p class=m>Accurate model, four cameras at once, 140 s, every alert checked by hand.</p></div>' +
+    '<div class=card><h3>Live run on the server</h3><table><tbody><tr><td>Real-video alerts that were right</td><td>20 of 20</td></tr><tr><td>Entry hall, violations caught</td><td>8 of 14</td></tr><tr><td>Corridor, violations caught</td><td>12 of 12</td></tr><tr><td>Worker zone, false alerts</td><td>0</td></tr></tbody></table><p class=m>Default model with the two-stage hard hat and vest check, each clip analysed at 5 frames a second, alerts checked against the hand counts.</p></div>' +
     '<div class=card><h3>How it was built</h3><p class=t>Trained on the human labels of Ultralytics Construction-PPE. Thresholds and rule overlaps were tuned on held-in training images only; the 200 test images were never used to choose anything. This page runs the full-precision ONNX export of the same weights.</p></div>';
   else $('cards').innerHTML =
     '<div class=card><h3>Accuracy on 216 held-out test photos</h3><div class=big>96.8%<small>mAP@50, the model running here</small></div>' + bars({buffalo: .952, elephant: .981, rhino: .996, zebra: .942}, [SLATE, AMBER, PLUM, SAND]) +
