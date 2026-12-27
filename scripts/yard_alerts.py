@@ -39,7 +39,7 @@ def labels(img: Path, w: int, h: int) -> dict[int, list]:
     return by
 
 
-def run(det, spec, frames: list[Path]) -> dict:
+def run(det, spec, frames: list[Path], two=None, pick=None) -> dict:
     thr = spec.thresholds(0.25)
     rules = {r.name: r.params for r in spec.rules if r.kind == "missing_item"}
     P, F = spec.index("person"), spec.index("forklift")
@@ -60,6 +60,15 @@ def run(det, spec, frames: list[Path]) -> dict:
             iou = box_iou(np.array([b], np.float32), gp)[0] if len(gp) else np.zeros(0)
             j = int(iou.argmax()) if len(iou) and iou.max() >= 0.5 else None
             fired = [n for n, prm in rules.items() if not has_item(b, prm["_items"], prm["region"], float(prm["min_overlap"]))]
+            if two is not None:  # second stage, with the setting chosen on validation
+                keep = []
+                for n in rules:
+                    sc = two.score(im, b, n)
+                    flag2 = sc is not None and sc >= pick[n]["threshold"]
+                    mode = pick[n].get("mode", "two")
+                    if (flag2 and n in fired) if mode == "both" else (flag2 or n in fired) if mode == "either" else flag2:
+                        keep.append(n)
+                fired = keep
             if j is None:
                 c["alerts_on_unlabelled_people"] += bool(fired)
                 continue
@@ -85,6 +94,9 @@ def main(argv=None) -> int:
     ap.add_argument("--frames", required=True)
     ap.add_argument("--models", required=True, nargs="+")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--helmet", help="with --vest and --pick: also run the two-stage check")
+    ap.add_argument("--vest")
+    ap.add_argument("--pick")
     a = ap.parse_args(argv)
     spec = load_spec(ROOT / "p2e" / "assets" / "ppe.yaml")
     frames = list_images(a.frames)
@@ -96,6 +108,12 @@ def main(argv=None) -> int:
             shutil.copytree(MODEL, path)
         rep["results"][m] = run(Detector(path, conf=0.01), spec, frames)
         print(m, json.dumps(rep["results"][m]))
+        if a.helmet:
+            from p2e.runtime.twostage import TwoStage
+            pick = json.loads(Path(a.pick).read_text())["rules"]
+            key = m + " + two-stage"
+            rep["results"][key] = run(Detector(path, conf=0.01), spec, frames, TwoStage(a.helmet, a.vest), pick)
+            print(key, json.dumps(rep["results"][key]))
     Path(a.out).write_text(json.dumps(rep, indent=1) + "\n")
     return 0
 

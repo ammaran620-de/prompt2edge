@@ -1,0 +1,68 @@
+{
+ "what": "Person-level hard hat and vest alerts: the one-stage check against the two-stage check, on one image set.",
+ "images": 200,
+ "detector": "installed",
+ "helmet_classifier": "/home/user/work/train/cls_helmet_160/weights/best_openvino_model",
+ "vest_classifier": "/home/user/work/train/cls_vest/weights/best_openvino_model",
+ "classifier_ms_per_crop": 1.32,
+ "rules": {
+  "no_vest": {
+   "one_stage": {
+    "tp": 93,
+    "fp": 16,
+    "fn": 28,
+    "tn": 306,
+    "false_alarm_unmatched": 1,
+    "false_alarms": 17,
+    "precision": 0.8455,
+    "recall": 0.7686,
+    "f1": 0.8052,
+    "violators_in_truth": 121
+   },
+   "two_stage": {
+    "tp": 98,
+    "fp": 4,
+    "fn": 23,
+    "tn": 318,
+    "false_alarm_unmatched": 0,
+    "false_alarms": 4,
+    "precision": 0.9608,
+    "recall": 0.8099,
+    "f1": 0.8789,
+    "violators_in_truth": 121
+   },
+   "mode": "two",
+   "threshold": 0.45,
+   "detector_misses": 15
+  },
+  "no_helmet": {
+   "one_stage": {
+    "tp": 143,
+    "fp": 27,
+    "fn": 32,
+    "tn": 242,
+    "false_alarm_unmatched": 1,
+    "false_alarms": 28,
+    "precision": 0.8363,
+    "recall": 0.8171,
+    "f1": 0.8266,
+    "violators_in_truth": 175
+   },
+   "two_stage": {
+    "tp": 137,
+    "fp": 8,
+    "fn": 38,
+    "tn": 261,
+    "false_alarm_unmatched": 0,
+    "false_alarms": 8,
+    "precision": 0.9448,
+    "recall": 0.7829,
+    "f1": 0.8562,
+    "violators_in_truth": 175
+   },
+   "mode": "both",
+   "threshold": 0.2,
+   "detector_misses": 20
+  }
+ }
+}

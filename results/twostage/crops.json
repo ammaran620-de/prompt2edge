@@ -1,0 +1,18 @@
+{
+ "what": "Build hard hat and vest crop sets for the two-stage check, from labelled people only.",
+ "crop_size": 128,
+ "counts": {
+  "helmet/train/no": 582,
+  "helmet/train/yes": 1387,
+  "helmet/val/no": 52,
+  "helmet/val/yes": 195,
+  "vest/train/no": 383,
+  "vest/train/yes": 1603,
+  "vest/val/no": 41,
+  "vest/val/yes": 212
+ },
+ "left_out": {
+  "unknown": 169,
+  "too_small": 0
+ }
+}
